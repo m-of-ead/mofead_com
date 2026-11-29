@@ -60,10 +60,10 @@ def run(b,url):
         p.locator('#clear').click();assert p.evaluate("localStorage.getItem('mofead-chromatic-context')") is None
         assert not errors,errors;assert not outside,outside
         record(str(w),{'contrast':ratios,'font':'actual','content':'unchanged','no_overflow':True,'no_external_requests':True,'aperture_recompose':True,'preference_reload_clear':True,'reduced_motion':True});c.close()
-    c=b.new_context(viewport={'width':1440,'height':900},reduced_motion='no-preference');p=c.new_page();p.goto(url+'?palette=cobalt&seed=4021');ready(p)
+    c=b.new_context(viewport={'width':1440,'height':900},reduced_motion='no-preference',record_video_dir=str(ART/'motion'),record_video_size={'width':960,'height':600});p=c.new_page();p.goto(url+'?palette=cobalt&seed=4021');ready(p)
     a=p.locator('#ribbons path').first.get_attribute('d');p.wait_for_timeout(300);assert p.locator('#ribbons path').first.get_attribute('d')!=a
     p.locator('#motion').click();a=p.locator('#ribbons path').first.get_attribute('d');p.wait_for_timeout(300);assert p.locator('#ribbons path').first.get_attribute('d')==a
-    record('motion','live geometry and actual pause passed');c.close()
+    p.locator('#refract').click();p.wait_for_timeout(750);p.locator('#motion').click();p.wait_for_timeout(900);p.locator('[data-scene="trace"]').click();p.wait_for_timeout(750);p.locator('[data-scene="open"]').click();p.wait_for_timeout(750);record('motion','live geometry and actual pause passed; screen recording captured');c.close()
     c=b.new_context(java_script_enabled=False,viewport={'width':390,'height':844});p=c.new_page();p.goto(url);assert p.locator('#source-title').is_visible();assert all(cl['text'] in p.locator('#source').inner_text() for cl in D['claims']);record('no_js','source readable');c.close()
     c=b.new_context();p=c.new_page();p.route('**/bricolage-variable.woff2',lambda r:r.abort());p.goto(url,wait_until='domcontentloaded');p.wait_for_function("document.documentElement.dataset.gate==='failed'");assert p.locator('.wrap').is_hidden();assert p.locator('.gate a').is_visible();p.unroute('**/bricolage-variable.woff2');p.locator('#retry').click();ready(p);record('font_failure','retry passed');c.close()
     record('status','PASS')
