@@ -1,0 +1,34 @@
+name: Creative coding lab acceptance
+on:
+  pull_request:
+    paths:
+      - 'experiments/creative/001/**'
+      - '.github/workflows/creative-coding-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: creative-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install browser test dependencies
+        run: |
+          python3 -m venv /tmp/mofead-qa
+          /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
+          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium
+      - name: Test offline code-native experiments
+        run: /tmp/mofead-qa/bin/python experiments/creative/001/test.py
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: creative-coding-lab-evidence
+          path: experiments/creative/001/qa-evidence/
+          if-no-files-found: warn
+          retention-days: 14
