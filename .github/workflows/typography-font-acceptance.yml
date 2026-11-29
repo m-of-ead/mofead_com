@@ -1,0 +1,39 @@
+name: Typography font acceptance
+on:
+  pull_request:
+    paths:
+      - 'experiments/typography/003/**'
+      - '.github/workflows/typography-font-acceptance.yml'
+  push:
+    branches: [exploration/typography-font-preload]
+    paths:
+      - 'experiments/typography/003/**'
+      - '.github/workflows/typography-font-acceptance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: typography-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          python3 -m venv /tmp/mofead-qa
+          /tmp/mofead-qa/bin/pip install 'playwright==1.57.0' 'fonttools==4.63.0' 'brotli==1.2.0'
+          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium
+      - name: Verify the actual typography
+        run: /tmp/mofead-qa/bin/python experiments/typography/003/test_fonts.py
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: typography-browser-evidence
+          path: experiments/typography/003/qa-evidence/
+          if-no-files-found: warn
+          retention-days: 14
