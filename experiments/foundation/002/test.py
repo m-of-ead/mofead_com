@@ -81,6 +81,13 @@ def run(browser,url):
     c=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});p=c.new_page();p.goto(url);assert p.locator('h1').is_visible()
     verify_content(p);record('no_js','all core text and source links visible');c.close()
     c=browser.new_context();p=c.new_page();p.route('**/bricolage-variable.woff2',lambda r:r.abort());p.goto(url,wait_until='domcontentloaded');p.wait_for_function("document.documentElement.dataset.gate==='failed'");assert p.locator('.wrap').is_hidden();p.unroute('**/bricolage-variable.woff2');p.locator('#retry').click();ready(p);record('font_failure','explicit gate and retry recovery passed');c.close()
+    c=browser.new_context(viewport={'width':390,'height':844},reduced_motion='no-preference');p=c.new_page();p.goto(url+'?view=encounter');ready(p)
+    def animation(sel):return p.locator(sel).first.evaluate("(e)=>getComputedStyle(e).animationName")
+    p.locator('[data-choice="encounter"]').click();assert animation('h1 span')=='unfold-type'
+    p.locator('[data-choice="examine"]').click();assert animation('.evidence .claim')=='evidence-arrive'
+    p.locator('[data-choice="read"]').click();assert animation('h1 span')=='none'
+    p.locator('[data-choice="encounter"]').click();p.locator('#motion').click();assert animation('h1 span')=='none'
+    assert not overflow(p);verify_content(p);record('motion_grammar','encounter variable axes, evidence reveal, still reading and pause verified');c.close()
     record('status','PASS')
 
 if __name__=='__main__':
