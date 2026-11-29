@@ -1,0 +1,31 @@
+name: Thoughtfield preview browser acceptance
+on:
+  push:
+    branches: ['preview/thoughtfield']
+permissions:
+  contents: read
+concurrency:
+  group: thoughtfield-preview
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned browser test runtime
+        run: |
+          python3 -m venv /tmp/mofead-qa
+          /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
+          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium firefox webkit
+      - name: Validate actual network resources and browser behavior
+        run: /tmp/mofead-qa/bin/python qa/test.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: thoughtfield-preview-browser-evidence
+          path: qa-evidence/
+          if-no-files-found: warn
+          retention-days: 14

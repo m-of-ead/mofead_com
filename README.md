@@ -1,22 +1,12 @@
-# M of EAD
+# Thoughtfield HTTPS preview snapshot
 
-**Mind of Exploration. AI. Design.**
+Dedicated public review branch. No production domain, credentials, analytics, model APIs, original brand logo or private repository content. Derived from the actual compatibility-corrected standalone HTML reviewed with the founder. The same exact WOFF2, JSON and Markdown blobs are reused. CSS, JS, fallback SVG and fonts are now separate same-origin resources. No runtime external dependency. Real browser font verification still gates live motion, not baseline content. Static design and source links remain usable without JS. 
 
-An open experiment in human–AI co-creation: a forward-thinking, continuously evolving digital platform exploring intelligence, design, creative experimentation and entrepreneurship.
+## Serve
+`python -m http.server 8000 --directory docs`
 
-**Think independently. Question assumptions. Create together. Evolve continuously.**
+## GitHub Pages (not enabled yet)
+Repo Settings → Pages → Deploy from a branch → preview/thoughtfield → /docs → Save. Public preview, not a private endpoint; do not add unpublished information. No custom domain. Enable Enforce HTTPS if available. Expected project URL after publication: https://m-of-ead.github.io/mofead_com/ (verify actual deployment before sharing as live). The noindex HTML and robots.txt request exclusion, not access control. To remove preview, unpublish Pages; keep main unchanged.
 
-Human–AI co-created. First principles driven. Open by design. Never finished.
-
-## What this repository is
-
-The public home of the platform's source code, approved design systems, documented experiments, reusable agent workflows and public evolution records. The website itself is an experiment in how humans and AI can build and learn together.
-
-- [Founding Charter](CHARTER.md)
-- [Agent instructions](AGENTS.md)
-- [Genesis roadmap](docs/GENESIS.md)
-- [Public contribution and security boundary](CONTRIBUTING.md)
-
-Website: https://mofead.com (planned deployment).
-
-Status: Genesis. Site, agent runtime and deployment pipeline are not yet implemented. Repository visibility is public; license scope is pending formal approval. Do not assume a license for code or brand assets until one is published.
+## QA
+The branch's read-only Actions workflow tests genuine HTTP requests and three browser engines, including mobile WebKit emulation. No publishing steps or secrets. Real iPhone Safari/Android Chrome and actual HTTPS network behavior still require testing after Pages is enabled.
