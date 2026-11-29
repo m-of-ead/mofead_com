@@ -4,11 +4,6 @@ on:
     paths:
       - 'experiments/typography/003/**'
       - '.github/workflows/typography-font-acceptance.yml'
-  push:
-    branches: [exploration/typography-font-preload]
-    paths:
-      - 'experiments/typography/003/**'
-      - '.github/workflows/typography-font-acceptance.yml'
 permissions:
   contents: read
 concurrency:
@@ -16,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
