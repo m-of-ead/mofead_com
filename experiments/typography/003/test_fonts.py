@@ -75,7 +75,7 @@ def variation(page):
       probe.remove();return data;
     }""")
 
-def run(browser,url):
+def run(browser,url,server):
     for w,h in [(1440,1000),(390,844),(320,768)]:
         context=browser.new_context(viewport={"width":w,"height":h},reduced_motion="reduce")
         page=context.new_page()
@@ -123,13 +123,20 @@ def run(browser,url):
     page=context.new_page()
     errors=[]
     page.on("pageerror",lambda err:errors.append(str(err)))
-    # Use a real HTTP request delayed in the browser; only the loading UI may be visible.
-    page.route("**/*.woff2",lambda route: (time.sleep(.65),route.continue_()))
-    page.goto(url,wait_until="domcontentloaded")
-    assert page.locator(".shell").is_hidden()
-    assert page.locator("#font-gate").is_visible()
-    ready(page)
-    page.unroute("**/*.woff2")
+    # Delay actual HTTP responses on the threaded server rather than blocking the
+    # synchronous Playwright route callback, which can mask the pending state.
+    server.slow_fonts = True
+    try:
+        page.goto(url,wait_until="commit")
+        page.locator(".shell").wait_for(state="attached")
+        page.locator("#font-gate").wait_for(state="visible")
+        assert page.locator("html").get_attribute("data-font-gate")=="pending"
+        assert page.locator(".shell").is_hidden()
+        assert not page.evaluate("() => [...document.fonts].every(f => f.status === 'loaded')")
+        page.screenshot(path=str(ART/"font-loading.png"))
+        ready(page)
+    finally:
+        server.slow_fonts = False
     page.locator("#play").click()
     page.wait_for_function("document.getElementById('stage').dataset.scene === 'question'",timeout=6500)
     page.locator("#play").click()
@@ -152,15 +159,22 @@ def run(browser,url):
     record("failed_font_recovery","blocked font -> explicit failure -> retry -> loaded")
     context.close()
 
+class FontReviewHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if getattr(self.server,"slow_fonts",False) and self.path.split("?")[0].endswith(".woff2"):
+            time.sleep(2.5)
+        super().do_GET()
+
 if __name__=="__main__":
     check_files()
-    server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(FontReviewHandler,directory=str(ROOT)))
+    server.slow_fonts = False
     threading.Thread(target=server.serve_forever,daemon=True).start()
     try:
         with sync_playwright() as p:
             browser=p.chromium.launch()
             try:
-                run(browser,f"http://127.0.0.1:{server.server_port}/")
+                run(browser,f"http://127.0.0.1:{server.server_port}/",server)
             finally:
                 browser.close()
     finally:
