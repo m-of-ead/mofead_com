@@ -45,8 +45,9 @@ def run(b,url):
         for seed,layout in [(23,'split'),(284,'fold'),(158,'split')]:
             p.goto(url+f'?seed={seed}&layout={layout}');ready(p)
             assert p.locator('html').get_attribute('data-layout')==layout
+            assert p.locator('.nav').evaluate("e=>getComputedStyle(e).display")=='flex'
             assert p.locator('html').get_attribute('data-motion')=='off'
-            content(p);minimum=min(minimum,min(colors(p).values()));assert minimum>=4.5
+            content(p);minimum=min(minimum,min(colors(p).values()));assert minimum>=5.5
             assert not overflow(p),(w,seed,layout,overflow(p))
             p.screenshot(path=str(ART/f'{w}-{seed}-{layout}.png'),animations='disabled')
             for value in ['0','100','44']:

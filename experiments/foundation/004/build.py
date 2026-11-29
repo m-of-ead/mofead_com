@@ -35,5 +35,5 @@ for name,mime in [('object.md','text/markdown'),('object.json','application/json
 # Preserve licensing information in the standalone app itself.
 license_dir=P.parent.parent/'typography'/'003'/'fonts'
 notices='\n\n'.join((license_dir/name).read_text() for name in ('Bricolage-OFL.txt','Instrument-Serif-OFL.txt'))
-t=t.replace('</body>','<details style="padding:16px;font-size:12px"><summary>Embedded typeface licenses</summary><pre style="white-space:pre-wrap">'+e(notices)+'</pre></details></body>')
+t=t.replace('</body>','<details style="padding:16px;font-size:12px"><summary>Embedded typeface licenses</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+e(notices)+'</pre></details></body>')
 (out/'living-sentence.html').write_text(t,encoding='utf-8')
