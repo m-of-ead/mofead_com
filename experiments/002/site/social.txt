@@ -1,0 +1,5 @@
+What if the web no longer needed a page?
+
+A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.
+
+Open inquiry, not a conclusion. Source ID inquiry-002, v0.1.0. Draft for review; do not publish before source URL is live and content approved.

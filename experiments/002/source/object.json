@@ -1,0 +1,26 @@
+{
+  "id": "inquiry-002",
+  "version": "0.1.0",
+  "type": "inquiry",
+  "status": "experimental-draft",
+  "language": "en",
+  "title": "What if the web no longer needed a page?",
+  "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.",
+  "question": "Can one stable knowledge object support multiple useful, independently accessible expressions without losing its meaning?",
+  "date": "2026-11-29",
+  "publisher": "M of EAD",
+  "contribution": "AI-assisted concept draft for human–AI review; not a published conclusion.",
+  "rights": "Review prototype; reuse and training permissions are not granted by this metadata.",
+  "proposedCanonical": "https://mofead.com/explorations/002/",
+  "claims": [
+    {"kind":"Evidence", "text":"Google's guidance for AI features retains ordinary search eligibility and accessible textual content as foundations; special AI markup is not required.", "source":"google"},
+    {"kind":"Evidence", "text":"Cloudflare documents optional HTTP content negotiation to serve Markdown from enabled websites to clients requesting it.", "source":"cloudflare"},
+    {"kind":"Hypothesis", "text":"Separating knowledge from presentation could let people and agents encounter the same ideas through different media while retaining context and attribution.", "source":null},
+    {"kind":"Open question", "text":"Will adaptive representations improve comprehension and discovery enough to justify their complexity? This requires user and retrieval testing.", "source":null}
+  ],
+  "sources": [
+    {"id":"google", "title":"Google Search Central — AI features and your website", "url":"https://developers.google.com/search/docs/appearance/ai-features", "retrieved":"2026-11-29"},
+    {"id":"cloudflare", "title":"Cloudflare — Markdown for Agents", "url":"https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/", "retrieved":"2026-11-29"},
+    {"id":"wcag", "title":"W3C — Web Content Accessibility Guidelines 2.2", "url":"https://www.w3.org/TR/wcag/", "retrieved":"2026-11-29"}
+  ]
+}
