@@ -1,0 +1,66 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+import threading,json,hashlib
+ROOT=Path(__file__).resolve().parents[1]; SITE=ROOT/'docs'; OUT=ROOT/'qa-branching-evidence';OUT.mkdir(exist_ok=True)
+d=json.loads((SITE/'beyond-the-prompt/object.json').read_text());md=(SITE/'beyond-the-prompt/object.md').read_text()
+for g in d['goals']: assert g['body'] in md
+for s in d['sources']: assert s['text'] in md and s['limit'] in md
+for name,sha in [('bricolage-variable.woff2','5cfb00e01fa459dd188c694de27028830acc9ce7'),('instrument-serif-italic.woff2','e1f3123a86f0196825de76d34f32fc02b6bb6b12')]:
+ b=(SITE/'narrative-002/assets/fonts'/name).read_bytes();assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==sha
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(SITE)));threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}';url=base+'/beyond-the-prompt/'
+def ready(p):
+ expect(p.locator('#experience')).to_have_attribute('data-ready','true',timeout=18000)
+ assert p.title()=='M of EAD — Beyond the Prompt'
+ assert p.evaluate("JSON.parse(document.getElementById('knowledge').textContent)")==d
+ assert all(f[1]=='loaded' for f in p.evaluate("Array.from(document.fonts,f=>[f.family,f.status])"))
+def click(p,key):p.locator(f'[data-choice="{key}"]').click()
+def node(p,name):expect(p.locator('#experience')).to_have_attribute('data-node',name)
+def fit(p):
+ x=p.evaluate("""()=>{const v=visualViewport,h=v?.height||innerHeight,w=v?.width||innerWidth;const a=document.querySelector('header').getBoundingClientRect(),b=document.querySelector('footer').getBoundingClientRect();return {h,w,header:[a.top,a.bottom],footer:[b.top,b.bottom],scroll:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth}}""")
+ assert x['header'][0]>=-1 and x['footer'][1]<=x['h']+2 and x['scroll']<=x['h']+2 and x['width']<=x['w']+2,x
+def task(p,goal,approach):
+ click(p,'payload-'+goal);node(p,'detail')
+ expect(p.locator('.device .detail p')).to_have_text(next(g['body'] for g in d['goals'] if g['id']==goal))
+ expect(p.locator('.feedback')).to_contain_text('found')
+def start(p,goal):
+ click(p,'start');node(p,'goals');click(p,'goal-'+goal);node(p,'decision')
+try:
+ with sync_playwright() as pw:
+  for engine in ['chromium','firefox','webkit']:
+   b=getattr(pw,engine).launch()
+   for w,h in [(1440,900),(390,844),(390,620),(320,568),(844,390)]:
+    c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce')
+    p=c.new_page();errors=[];external=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:external.append(r.url) if not r.url.startswith(base) else None)
+    p.goto(url);ready(p);fit(p);p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
+    start(p,'route');fit(p);click(p,'direct');node(p,'trial');fit(p)
+    p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-topic.png'))
+    click(p,'payload-offline');node(p,'detail');expect(p.locator('.feedback')).to_contain_text('not the current task');click(p,'retry');task(p,'route','topic');click(p,'compare');node(p,'trial');fit(p)
+    expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-intent.png'))
+    task(p,'route','intent');click(p,'evidence');click(p,'evidence-synergy');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][0]['title']);click(p,'finish');node(p,'end');fit(p)
+    expect(p.locator('.decision')).to_contain_text('City guide: 2 selection(s)');expect(p.locator('.decision')).to_contain_text('Next useful step: 1 selection(s)')
+    assert p.evaluate("localStorage.getItem('mofead:inquiry-003:v1')") is None
+    click(p,'remember');assert p.evaluate("JSON.parse(localStorage.getItem('mofead:inquiry-003:v1')).goal")=='route'
+    p.reload();ready(p);expect(p.locator('[data-choice=resume]')).to_contain_text('different need')
+    click(p,'resume');node(p,'decision');expect(p.locator('#experience')).to_have_attribute('data-goal','offline')
+    click(p,'question');node(p,'challenge');expect(p.locator('.story')).to_contain_text(next(x['question'] for x in d['goals'] if x['id']=='offline'))
+    click(p,'approach-intent');task(p,'offline','intent');click(p,'evidence');click(p,'evidence-agency');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][2]['title']);click(p,'finish');expect(p.locator('.decision')).to_contain_text('Questioned before choosing')
+    p.locator('#reset').click();node(p,'start');click(p,'forget');assert p.evaluate("localStorage.getItem('mofead:inquiry-003:v1')") is None
+    p.locator('#source-link').click();assert p.locator('#source').is_visible()
+    for s in d['sources']:expect(p.locator('#source')).to_contain_text(s['text'])
+    p.locator('#return').click();fit(p)
+    assert not errors and not external,(errors,external)
+    print(engine,w,h,'PASS two approaches, actual details, evidence, opt-in revisit, clear, source',flush=True);c.close()
+   # Every goal and evidence route; explicit back restores state.
+   c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
+   for goal in ['help','nearby']:
+    p.locator('#reset').click();start(p,goal);click(p,'question');p.locator('#back').click();node(p,'decision');click(p,'question');click(p,'approach-topic');task(p,goal,'topic');click(p,'evidence');click(p,'evidence-diversity');expect(p.locator('.story h1')).to_have_text(d['sources'][1]['title']);click(p,'finish');click(p,'remember');p.reload();ready(p);expect(p.locator('[data-choice=resume]')).to_contain_text('other approach');click(p,'resume');node(p,'trial');expect(p.locator('#experience')).to_have_attribute('data-goal',goal);expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.locator('#reset').click();click(p,'forget')
+   c.close()
+   phone=({**pw.devices['iPhone 13'],'reduced_motion':'no-preference'} if engine=='webkit' else {'viewport':{'width':390,'height':844},'has_touch':True,'reduced_motion':'no-preference'});phone.pop('default_browser_type',None)
+   c=b.new_context(**phone);p=c.new_page();p.goto(url);ready(p);p.wait_for_timeout(600);old=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_function("x=>document.getElementById('field').toDataURL()!==x",arg=old,polling=200,timeout=6000)
+   p.locator('#motion').click();expect(p.locator('#motion')).to_have_accessible_name('Play motion');frozen=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_timeout(300);assert frozen==p.locator('#field').evaluate('c=>c.toDataURL()');p.locator('#motion').click();expect(p.locator('#motion')).to_have_accessible_name('Pause motion')
+   p.set_viewport_size({'width':390,'height':610});p.wait_for_function("Math.abs(document.getElementById('experience').getBoundingClientRect().height-visualViewport.height)<=2",polling=100);fit(p);c.close()
+   c=b.new_context(java_script_enabled=False,viewport={'width':390,'height':620});p=c.new_page();p.goto(url);assert p.locator('#source').is_visible();expect(p.locator('#source')).to_contain_text(d['limitation']);c.close();b.close();print(engine,'PASS branches, actual motion, resize, no-JS source',flush=True)
+finally:server.shutdown()
+print('ALL PASS',flush=True)
