@@ -38,7 +38,10 @@ try:
     p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-topic.png'))
     click(p,'payload-offline');node(p,'detail');expect(p.locator('.feedback')).to_contain_text('not the current task');click(p,'retry');task(p,'route','topic');click(p,'compare');node(p,'trial');fit(p)
     expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-intent.png'))
-    task(p,'route','intent');click(p,'evidence');node(p,'reveal');expect(p.locator('#experience')).to_have_attribute('data-chapter','evidence');expect(p.locator('figure[data-art=synergy]')).to_be_visible();expect(p.locator('.story h1')).to_have_text('How can 1 + 1 > 2?');expect(p.locator('#trail')).to_contain_text('The synergy');expect(p.locator('.synergy-part')).to_have_count(2);expect(p.locator('.synergy-part').nth(0)).to_contain_text(d['goals'][0]['label']);expect(p.locator('.synergy-part').nth(1)).to_contain_text(d['goals'][0]['question']);p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-reveal.png'));expect(p.locator('.research-note')).to_contain_text(d['sources'][0]['text']);expect(p.locator('.research-note')).to_contain_text(d['sources'][0]['limit']);p.locator('.research-note summary').click();expect(p.locator('.research-note p').first).to_be_visible();click(p,'explore-lenses');click(p,'evidence-synergy');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][0]['title']);click(p,'finish');node(p,'end');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','reflection');expect(p.locator('figure[data-art=reflection]')).to_be_visible();p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-reflection.png'))
+    task(p,'route','intent');click(p,'evidence');node(p,'reveal');expect(p.locator('#experience')).to_have_attribute('data-chapter','evidence');expect(p.locator('figure[data-art=synergy]')).to_be_visible();expect(p.locator('.story h1')).to_have_text('How can 1 + 1 > 2?');expect(p.locator('figure[data-art=synergy]')).to_have_attribute('data-fusion-signature','route-intent-direct');assert p.locator('[data-fusion-shape]').count()==1;
+    if (w,h)==(390,620):
+     expect(p.locator('[data-choice=compose]')).to_be_in_viewport(ratio=0.8)
+    expect(p.locator('#trail')).to_contain_text('The synergy');expect(p.locator('.synergy-part')).to_have_count(2);expect(p.locator('.synergy-part').nth(0)).to_contain_text(d['goals'][0]['label']);expect(p.locator('.synergy-part').nth(1)).to_contain_text(d['goals'][0]['question']);p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-reveal.png'));expect(p.locator('.research-note')).to_contain_text(d['sources'][0]['text']);expect(p.locator('.research-note')).to_contain_text(d['sources'][0]['limit']);p.locator('.research-note summary').click();expect(p.locator('.research-note p').first).to_be_visible();click(p,'explore-lenses');click(p,'evidence-synergy');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][0]['title']);click(p,'finish');node(p,'end');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','reflection');expect(p.locator('figure[data-art=reflection]')).to_be_visible();expect(p.locator('.shared-brief')).to_contain_text(d['goals'][0]['task']);expect(p.locator('.shared-brief')).to_contain_text('Proposed, not validated');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-reflection.png'))
     expect(p.locator('.decision')).to_contain_text('City guide: 2 selection(s)');expect(p.locator('.decision')).to_contain_text('Next useful step: 1 selection(s)')
     assert p.evaluate("localStorage.getItem('mofead:inquiry-003:v1')") is None
     click(p,'remember');assert p.evaluate("JSON.parse(localStorage.getItem('mofead:inquiry-003:v1')).goal")=='route'
@@ -52,6 +55,17 @@ try:
     p.locator('#return').click();fit(p)
     assert not errors and not external,(errors,external)
     print(engine,w,h,'PASS two approaches, actual details, evidence, opt-in revisit, clear, source',flush=True);c.close()
+   # The primary creative outcome is reachable without a compulsory evidence detour.
+   c=b.new_context(viewport={'width':390,'height':620},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
+   signatures=[];outlines=[]
+   for goal in ['route','offline','help','nearby']:
+    p.locator('#reset').click();start(p,goal);click(p,'question');click(p,'approach-intent');task(p,goal,'intent');click(p,'evidence');node(p,'reveal')
+    fig=p.locator('figure[data-art=synergy]');expect(fig).to_have_attribute('data-fusion-signature',goal+'-intent-questioned')
+    signatures.append(fig.get_attribute('data-fusion-signature'));outlines.append(fig.locator('[data-fusion-shape]').get_attribute('d'))
+    click(p,'compose');node(p,'end');expect(p.locator('.shared-brief')).to_contain_text(next(x['situation'] for x in d['goals'] if x['id']==goal));expect(p.locator('.shared-brief')).to_contain_text(next(x['question'] for x in d['goals'] if x['id']==goal));expect(p.locator('.shared-brief')).to_contain_text('Next useful step');expect(p.locator('figure[data-art=reflection]')).to_have_attribute('data-fusion-signature',signatures[-1]);assert p.locator('[data-fusion-shape]').get_attribute('d')==outlines[-1]
+    p.screenshot(path=str(OUT/f'{engine}-shared-brief-{goal}.png'))
+   assert len(set(signatures))==len(set(outlines))==4
+   c.close()
    # Every goal and evidence route; explicit back restores state.
    c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
    for goal in ['help','nearby']:

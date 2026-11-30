@@ -48,11 +48,60 @@ const stageArt={
  reflection:{caption:'Return to the original decision with more context, not a score.',markup:'<g class="art-fine"><circle cx="180" cy="110" r="90"/><circle cx="180" cy="110" r="70"/></g><g class="art-strong"><path d="M78 110a102 102 0 1 1 102 102m0 0-18-18m18 18-23 7"/><path d="M180 48v124m-62-62h124"/><circle cx="180" cy="110" r="34"/><path d="m168 110 10 10 19-23"/></g><g class="art-accent"><circle cx="180" cy="48" r="9"/><circle cx="242" cy="110" r="9"/><circle cx="180" cy="172" r="9"/><circle cx="118" cy="110" r="9"/></g>'}
 };
 function artFor(node){if(node==='start'||node==='goals')return 'city';if(node==='decision')return 'fork';if(node==='challenge')return 'question';if(node==='end')return 'reflection';if(node==='reveal')return 'synergy';if(node==='finding'&&['agency','diversity'].includes(state.evidence))return state.evidence;return 'evidence'}
+
+// Deterministic visual grammar: the selected goal controls topology, the chosen
+// interface controls orientation, and visited questioning controls the input path.
+// These are editorial encodings, not scores, predictions or research measurements.
+function fusionModel(){
+ const g=byId(data.goals,state.goal),a=byId(data.approaches,state.approach);
+ const lobes={route:3,offline:4,help:5,nearby:6}[g.id],phase=a.id==='intent'?Math.PI/lobes:0;
+ return {g,a,lobes,phase,asked:state.asked,signature:g.id+'-'+a.id+'-'+(state.asked?'questioned':'direct')};
+}
+function fusionMarkup(m){
+ const point=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
+ const contour=(scale,twist=0)=>{
+  let d='';
+  for(let i=0;i<=144;i++){
+   const t=i/144*Math.PI*2,theta=t+m.phase+twist,r=39+11*Math.cos(m.lobes*t)+5*Math.sin(2*t+.4);
+   d+=(i?'L':'M')+point(180+scale*r*Math.cos(theta),111+scale*r*Math.sin(theta))+' ';
+  }return d+'Z';
+ };
+ const lines=(side)=>{
+  let r='';const left=side==='human';
+  for(let i=0;i<7;i++){
+   const off=(i-3)*8,y=left?67+off:155+off,xx=left?26:334,near=left?119:241;
+   const first=left?75:285,second=left?101:259,targetY=111+off*.66;
+   r+='<path class="fusion-input '+side+'" d="M'+point(xx,y)+' C'+point(first,y)+' '+point(second,targetY)+' '+point(near,targetY)+'" opacity="'+(i===3?'.92':'.44')+'"/>';
+  }return r;
+ };
+ let rings='';for(let i=1;i<6;i++)rings+='<path class="fusion-ring" d="'+contour(1-i*.126,i*.027)+'" opacity="'+(.21+i*.075).toFixed(2)+'"/>';
+ return '<defs><linearGradient id="fusion-color" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="var(--fusion-human)"/><stop offset=".48" stop-color="var(--fusion-light)"/><stop offset="1" stop-color="var(--fusion-ai)"/></linearGradient></defs>'+
+ '<g class="art-fine fusion-guides"><circle cx="180" cy="111" r="72"/><circle cx="180" cy="111" r="82" stroke-dasharray="1 7"/><path d="M180 18v186M92 111h176"/></g>'+
+ '<g class="fusion-streams">'+lines('human')+lines('ai')+'</g>'+
+ '<g class="fusion-core"><path data-fusion-shape="true" d="'+contour(1.17)+'" fill="url(#fusion-color)" stroke="currentColor" stroke-width="1.4"/>'+rings+'<circle cx="180" cy="111" r="3.5" fill="currentColor"/></g>'+
+ '<g class="fusion-origins"><circle cx="26" cy="67" r="5" fill="var(--fusion-human)"/><rect x="329" y="150" width="10" height="10" rx="1" transform="rotate(45 334 155)" fill="var(--fusion-ai)"/></g>'+
+ '<g class="fusion-svg-labels" font-family="Bricolage,system-ui,sans-serif" font-size="10" font-weight="600" fill="currentColor"><text x="17" y="29">HUMAN</text><text x="343" y="198" text-anchor="end">AI</text></g>'+
+ '<path class="art-dash" d="M'+(m.asked?'334 131 Q276 84 250 111':'334 131 Q284 115 250 111')+'"/>';
+}
+function sharedBrief(g,a){
+ const q=el('section',undefined,'shared-brief');q.setAttribute('aria-labelledby','shared-brief-title');
+ const h=el('h2','A shared design brief');h.id='shared-brief-title';q.append(h,el('p','Composed from this exploration · Proposed, not validated','brief-status'));
+ const dl=el('dl');for(const [label,value] of [
+  ['Human insight',g.situation],
+  [state.asked?'Question considered':'Question to consider',g.question],
+  ['Design direction',a.name+' — '+a.description],
+  ['Next test',g.task+' Compare both approaches with the same information; observe task completion and clarity.']
+ ]){dl.append(el('dt',label),el('dd',value))}
+ q.append(dl,el('p','The brief is assembled from your choices and the authored example. It is not a new AI-generated design or a proven performance result.','brief-status'));
+ return q;
+}
+
 function illustrate(n,node){
  const entry=stageArt[artFor(node)],figure=el('figure',undefined,'narrative-art');figure.dataset.art=artFor(node);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 220');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.innerHTML=entry.markup;
- figure.append(svg,el('figcaption',entry.caption));
- const children=Array.from(n.children),i=children.findIndex(c=>c.classList.contains('choices'));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 220');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');const fused=node==='reveal'||node==='end';let caption=entry.caption;
+ if(fused){const m=fusionModel();svg.innerHTML=fusionMarkup(m);figure.dataset.fusionSignature=m.signature;figure.classList.add('fusion-art');caption='A visual synthesis of '+m.g.label.toLowerCase()+' and '+m.a.name.toLowerCase()+'. Proposed, not measured.';}else svg.innerHTML=entry.markup;
+ figure.append(svg,el('figcaption',caption));
+ const children=Array.from(n.children),i=node==='end'?Math.min(3,children.length):children.findIndex(c=>c.classList.contains('choices'));
  const copy=el('div',undefined,'scene-copy'),actions=el('div',undefined,'scene-actions');
  children.forEach((c,j)=>(i<0||j<i?copy:actions).append(c));
  n.classList.add('visual-story');n.append(copy,figure,actions);
@@ -80,7 +129,7 @@ function render(focus=false){
  let world='start',n,options=[];
  switch(state.node){
  case 'start':
-  n=story('What if the brief','An AI is asked to design a city guide. Should it build what was requested, or first question what a traveler really needs? You are the designer. Step into the traveler’s shoes, choose an approach, then test it.','Beyond the Prompt','is wrong?');
+  n=story('What if the brief','You are the designer. AI can follow your brief — or help you rethink it. Step into a traveler’s shoes, choose an approach and test it.','Beyond the Prompt','is wrong?');
   if(remembered){
     const old=byId(data.goals,remembered.goal),other=approaches.find(x=>!remembered.complete.includes(x));
     n.append(el('p','Last time you explored: '+old.label+'.','compact'));
@@ -93,10 +142,9 @@ function render(focus=false){
   world='choice';n=story('You just arrived.','Imagine you are the traveler at Central Station in Meridian, a fictional city. What would you need first?','Step into the traveler’s shoes');
   n.append(choiceList(data.goals.map(x=>[x.label,'goal-'+x.id,()=>begin(x.id)])));break;
  case 'decision':
-  world='choice';n=story('Now design for them.',g.situation,'The traveler’s need: '+g.label);
-  n.append(el('p','The original brief: '+data.brief));
-  n.append(el('p','Your AI collaborator could follow the brief or ask a question before building. Which path would you take?','compact'));
-  n.append(choiceList([['Build the guide','direct',()=>trial('topic'),'Start from the usual topic-led interpretation.'],['Question the brief','question',()=>move('challenge',{asked:true}),'Examine the underlying need before choosing.']]));break;
+  world='choice';n=story('Build it. Or question it?',g.situation,'The traveler’s need: '+g.label);
+  n.append(el('p','The original brief: design a mobile city guide.','compact'));
+  n.append(choiceList([['Build the guide','direct',()=>trial('topic'),'Organize by topic.'],['Question the brief','question',()=>move('challenge',{asked:true}),'Start with the underlying need.']]));const brief=el('details',undefined,'research-note');brief.append(el('summary','Read the full brief'),el('p',data.brief));n.append(brief);break;
  case 'challenge':
   world='challenge';n=story('What are we really solving?',g.question,'The AI challenges one assumption');
   n.append(el('p','Both designs are possible. Choose how you want the information organized.','compact'));
@@ -115,22 +163,23 @@ function render(focus=false){
   n.append(device);break;}
  case 'reveal':{
   const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'The possibility of synergy');
+  n.append(el('p',a.name+' · '+g.label,'fusion-direction'));
+  n.append(choiceList([[graph.reveal.composeLabel,'compose',()=>move('end')],[graph.reveal.nextLabel,'explore-lenses',()=>move('evidence')]]));
   const pair=el('div',undefined,'synergy-pair');pair.setAttribute('aria-label','Complementary contributions');
   const human=el('section',undefined,'synergy-part');human.append(el('h2','Human · lived context'),el('p','You identified a need: '+g.label+'.','compact'));
   const ai=el('section',undefined,'synergy-part');ai.append(el('h2','AI · alternative perspectives'),el('p',(state.asked?'The question you considered: ':'A question you could explore: ')+g.question,'compact'));
-  pair.append(human,ai);n.append(pair,el('p','Together, turn the need and the question into a more considered design decision.','synergy-result'));
-  const proof=el('details',undefined,'research-note');proof.append(el('summary','Evidence and limits'),el('p',s.text),el('p',s.limit,'compact'));const link=el('a',s.citation+' ↗','text-action');link.href=s.url;proof.append(link);n.append(proof,el('p','This is a possible collaborative process, not proof that this design outperforms either contributor alone.','compact'));
-  n.append(choiceList([[graph.reveal.nextLabel,'explore-lenses',()=>move('evidence')]]));break;}
+  pair.append(human,ai);n.append(pair);
+  const proof=el('details',undefined,'research-note');proof.append(el('summary','Evidence and limits'),el('p',s.text),el('p',s.limit,'compact'));const link=el('a',s.citation+' ↗','text-action');link.href=s.url;proof.append(link);n.append(proof,el('p','This is a possible collaborative process, not proof that this design outperforms either contributor alone.','compact'));break;}
  case 'evidence':
   world='evidence';n=story('What makes us better together?','The ambition is synergy. Explore what research can teach us about performance, creative diversity and human agency.','Three lenses on collaboration');n.append(choiceList(data.sources.map(s=>[s.label,'evidence-'+s.id,()=>move('finding',{evidence:s.id,seen:[...new Set([...state.seen,s.id])]})])));break;
  case 'finding':{
   world='evidence';const s=byId(data.sources,state.evidence);n=story(s.title,s.text,'Research · '+s.citation);n.append(el('p',s.limit,'compact'));const a=el('a','Read the study ↗','text-action');a.href=s.url;n.append(a,choiceList([['Reflect on my choices','finish',()=>move('end')],['Explore another finding','other-evidence',()=>move('evidence')]]));break;}
  case 'end':{
-  world='end';n=story('Create together.',g.reflection,'From possibility to a better question');n.className='outcome';const results=el('div',undefined,'decision');
+  world='end';n=story('Create together.','One direction to take forward, one question to test.','From possibility to a shared brief');n.className='outcome';const results=el('div',undefined,'decision');
   results.append(el('p','Need: '+g.label),el('p','Brief: '+(state.asked?'Questioned before choosing':'Used directly')));
   for(const id of approaches){if(state.attempts[id].length)results.append(el('p',byId(data.approaches,id).name+': '+state.attempts[id].length+' selection(s) · '+(state.complete.includes(id)?'task found':'not completed')))}
   if(state.evidence)results.append(el('p','Explored: '+byId(data.sources,state.evidence).label));
-  n.append(results,el('p','The goal is not to make AI obey, or to make it win. It is to bring different strengths together, choose thoughtfully, and test what we create.','synergy-result'),el('p','These are your own choices, not a design-quality score. '+data.limitation,'compact'));
+  n.append(sharedBrief(g,a),el('p',g.reflection,'compact'),results,el('p','The goal is to bring different strengths together, choose thoughtfully, and test what we create.','synergy-result'),el('p','These are your own choices, not a design-quality score. '+data.limitation,'compact'));
   options=[];if(state.complete.length<2)options.push(['Try the alternative','compare',()=>trial(approaches.find(x=>!state.complete.includes(x)))]);
   options.push(['Choose another perspective','other-evidence',()=>move('evidence')],['Remember this exploration','remember',()=>{if(remember()){const b=scene.querySelector('[data-choice=remember]');b.textContent='Saved on this browser';b.disabled=true}}],['Start a new exploration','restart',()=>restart()]);
   if(remembered)options.push(['Forget saved exploration','forget',()=>{clearMemory();render(true)}]);
@@ -148,7 +197,7 @@ function draw(){if(!ctx||!W||!H||reading)return;ctx.setTransform(dpr,0,0,dpr,0,0
  for(let i=0;i<bands;i++){const v=i/(bands-1)-.5;ctx.beginPath();for(let j=0;j<=80;j++){const u=j/80,t=(u-.5)*3.1,spread=s*(state.approach==='intent'?.37:.25),split=state.node==='challenge'?Math.sign(v)*Math.pow(u,2)*s*.25:0,x=cx+s*.45*Math.sin(t+phase*.2)+spread*v*Math.cos(t*1.8+phase)+split,y=cy+s*.49*t+spread*v*Math.sin(t*2.2-phase*.3);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=i%7===0?accent:color;ctx.lineWidth=i%7===0?2:1;ctx.globalAlpha=.24+.54*Math.sin(Math.PI*i/(bands-1));ctx.stroke()}ctx.globalAlpha=1}
 function frame(t){raf=0;if(paused||reading||document.hidden)return;if(!last)last=t;if(t-last>=40){time+=Math.min(.1,(t-last)/1000);last=t;draw()}raf=requestAnimationFrame(frame)}
 function sync(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(!paused&&!reading&&!document.hidden)raf=requestAnimationFrame(frame)}
-function motion(v){paused=v;const b=$('#motion'),label=v?'Play motion':'Pause motion';b.dataset.action=v?'play':'pause';b.setAttribute('aria-label',label);b.title=label;$('#motion-label').textContent=label;if(v&&anim){anim.cancel();anim=null}draw();sync()}
+function motion(v){paused=v;exp.dataset.motion=v?'paused':'playing';const b=$('#motion'),label=v?'Play motion':'Pause motion';b.dataset.action=v?'play':'pause';b.setAttribute('aria-label',label);b.title=label;$('#motion-label').textContent=label;if(v&&anim){anim.cancel();anim=null}draw();sync()}
 function read(v){reading=v;root.classList.toggle('reading',v);if(anim)anim.cancel();if(v){$('#source h2').tabIndex=-1;$('#source h2').focus({preventScroll:true});window.scrollTo(0,0)}else{window.scrollTo(0,0);resize();scene.querySelector('h1')?.focus({preventScroll:true})}sync()}
 async function fonts(){const deadline=performance.now()+12000;let timer;try{await Promise.race([(async()=>{let f=[];while(performance.now()<deadline){f=Array.from(document.fonts||[]);if(['Bricolage','Instrument'].every(n=>f.some(x=>x.family.replace(/["']/g,'')===n)))break;await new Promise(r=>setTimeout(r,60))}for(const name of ['Bricolage','Instrument']){const face=f.find(x=>x.family.replace(/["']/g,'')===name);if(!face)throw Error('Missing '+name);await face.load();if(face.status!=='loaded')throw Error('Font failed '+name)}})(),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Font deadline')),12000))])}finally{clearTimeout(timer)}}
 (async()=>{try{await fonts();ctx=$('#field').getContext('2d');measure();root.classList.add('ready');exp.dataset.ready='true';$('#motion').hidden=!ctx;$('#footer').hidden=false;$('#back').onclick=()=>{if(stack.length){state=stack.pop();render(true)}};$('#reset').onclick=()=>restart();$('.brand').onclick=e=>{e.preventDefault();restart()};$('#motion').onclick=()=>motion(!paused);$('#source-link').onclick=e=>{e.preventDefault();read(true)};$('#return').onclick=e=>{e.preventDefault();read(false)};space.addEventListener('scroll',updateCue,{passive:true});window.addEventListener('resize',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});mq.addEventListener?.('change',e=>motion(e.matches));document.addEventListener('visibilitychange',sync);render();motion(paused);if(location.hash==='#source')read(true)}catch(e){root.classList.remove('ready');exp.dataset.error=String(e.message||e);status('Interactive view unavailable. Full source remains available.');console.warn('[M of EAD]',exp.dataset.error)}})()

@@ -72,7 +72,8 @@
       "role": "synthesis",
       "world": "evidence",
       "next": [
-        "evidence"
+        "evidence",
+        "end"
       ],
       "claims": [
         "evidence-synergy"
@@ -121,10 +122,11 @@
   ],
   "reveal": {
     "title": "How can 1 + 1 > 2?",
-    "lead": "Two different forms of intelligence. One shared problem. The opportunity is to create something neither could achieve alone.",
+    "lead": "Your insight. AI's perspective. One new direction to explore.",
     "sourceId": "synergy",
     "claimId": "evidence-synergy",
-    "nextLabel": "Explore what makes collaboration work"
+    "nextLabel": "Explore the research",
+    "composeLabel": "Create our shared brief"
   },
   "chapters": [
     {

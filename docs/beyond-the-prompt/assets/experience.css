@@ -70,3 +70,48 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
 .research-note summary{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;font-size:14px;font-weight:620}
 .research-note p{font-size:14px!important;margin-bottom:10px!important}
 @media(max-width:400px){.synergy-pair{grid-template-columns:1fr;gap:8px;margin:10px 0}.synergy-part{padding-top:6px}}
+
+/* 012c: state-derived illustration and a tangible shared brief. */
+.experience{--fusion-human:#a82d27;--fusion-ai:#2816b6;--fusion-light:#f9f8ef}
+.experience[data-world=end]{--fusion-human:#ff916d;--fusion-ai:#b3a4ff;--fusion-light:#dcf979}
+.fusion-art svg{overflow:visible;max-height:430px}
+.fusion-input{fill:none;stroke-width:1.5;stroke-linecap:round}
+.fusion-input.human{stroke:var(--fusion-human)}.fusion-input.ai{stroke:var(--fusion-ai)}
+.fusion-ring{fill:none;stroke:currentColor;stroke-width:1}
+.fusion-core{transform-box:fill-box;transform-origin:center}
+.fusion-streams,.fusion-core{animation:none}
+.experience[data-motion=playing] .fusion-streams{animation:fusion-stream .62s cubic-bezier(.22,.68,.32,1) both}
+.experience[data-motion=playing] .fusion-core{animation:fusion-emerge .78s .12s cubic-bezier(.22,.68,.32,1) both}
+@keyframes fusion-stream{from{opacity:0}to{opacity:1}}
+@keyframes fusion-emerge{from{opacity:.35;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+.story .fusion-direction{font-size:14px;font-weight:650;line-height:1.32;margin:8px 0 10px}
+[data-node=reveal] .choice[data-choice=compose] .choice-glyph{color:var(--accent)}
+[data-node=reveal] .synergy-pair{margin-top:24px}
+.shared-brief{border-top:2px solid currentColor;padding:14px 0 12px;margin:8px 0 20px;text-align:left}
+.shared-brief h2{font-size:clamp(21px,2.4vw,28px);line-height:1.1;margin:0 0 6px}
+.outcome .brief-status{font-size:12px;line-height:1.38;font-weight:500;margin:4px 0 10px}
+.shared-brief dl{margin:12px 0}
+.shared-brief dt{font-size:12px;font-weight:680;margin:12px 0 3px}
+.shared-brief dd{font-size:15px;line-height:1.38;margin:0;max-width:64ch}
+@media(max-width:760px){
+ [data-node=reveal] .visual-story,.experience[data-node=end] .visual-story{gap:9px}
+ [data-node=reveal] .visual-story .scene-copy h1{font-size:clamp(36px,9vw,55px);margin-bottom:8px}
+ [data-node=reveal] .scene-copy .context{margin-bottom:9px!important}
+ [data-node=reveal] .scene-copy p{margin-bottom:7px}
+ [data-node=reveal] .fusion-art svg,.experience[data-node=end] .fusion-art svg{max-height:174px}
+ [data-node=reveal] .scene-actions .choices{margin-top:0}
+ [data-node=reveal] .choice{min-height:48px;padding:9px 0}
+ [data-node=reveal] .narrative-art figcaption{max-width:42ch;font-size:11px}
+ [data-node=decision] .narrative-art svg{max-height:145px}
+ .shared-brief{margin-top:4px}
+}
+@media(max-height:650px) and (max-width:760px){
+ [data-node=reveal] .fusion-art svg,.experience[data-node=end] .fusion-art svg{max-height:132px}
+ [data-node=reveal] .visual-story .scene-copy h1{font-size:clamp(32px,6.8vh,48px)}
+ [data-node=reveal] .scene-copy .fusion-direction{font-size:12px}
+ [data-node=decision] .narrative-art svg{max-height:85px}
+ [data-node=decision] .visual-story .scene-copy h1{font-size:clamp(32px,6.5vh,44px);margin-bottom:8px}
+ [data-node=decision] .narrative-art figcaption{display:none}
+ [data-node=decision] .scene-copy .context{margin-bottom:8px!important}
+}
+@media(prefers-reduced-motion:reduce){.fusion-streams,.fusion-core{animation:none!important}}
