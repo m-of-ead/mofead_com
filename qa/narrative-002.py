@@ -11,8 +11,11 @@ if not SITE.exists():SITE=Path(__file__).resolve().parent
 for name,sha in {'assets/brand/MofEAD_logo_blk@1x.svg':'7341784651e32e2af6f0418c9577b3207258c6cb','object.json':'c618478f9c32db16b965535cb9ab2915db2eade8','object.md':'e86534c7b09a8c4fc61b9b31056d3aabeb238f9f','assets/fonts/bricolage-variable.woff2':'5cfb00e01fa459dd188c694de27028830acc9ce7','assets/fonts/instrument-serif-italic.woff2':'e1f3123a86f0196825de76d34f32fc02b6bb6b12'}.items():
  b=(SITE/name).read_bytes();assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==sha,name
 orig=ET.parse(SITE/'assets/brand/MofEAD_logo_blk@1x.svg').getroot()
-core_path=next(e.attrib['d'] for e in orig.iter() if e.attrib.get('id')=='形状结合')
-for variant,fill in [('positive','#000000'),('negative','#ffffff')]:
+original_path=next(e.attrib['d'] for e in orig.iter() if e.attrib.get('id')=='形状结合')
+left_lower,right_lower,left_upper,right_upper=[s if s.endswith(' Z') else s+' Z' for s in original_path.split(' Z ')]
+rear=right_upper[:right_upper.index(' L168.942057,101.882608')]+right_lower[right_lower.index(' L202.82918,169.658359'):right_lower.index(' L125.498521,109.002621')]+right_upper[right_upper.index(' L146.316718,67.3665631'):]
+core_path=' '.join([left_lower,rear,left_upper])
+for variant,fill in [('positive','#000000'),('negative','#ffffff'),('adaptive','currentColor')]:
  m=ET.parse(SITE/f'assets/brand/mofead-mark-{variant}.svg').getroot()
  assert m.attrib['viewBox']=='36 64 168 112' and m.attrib['fill']==fill
  path=next(e for e in m.iter() if e.tag.endswith('}path'))
@@ -35,14 +38,17 @@ def viewport_fit(p,label):
  info=p.evaluate("""()=>{const v=window.visualViewport||{height:innerHeight,width:innerWidth,offsetTop:0};
  const r=id=>{const e=document.querySelector(id),b=e.getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right}};
  const s=document.getElementById('space');
- return {height:v.height,width:v.width,stage:r('#stage'),head:r('.chrome'),nav:r('#navigation'),space:r('#space'),next:r('#next'),motion:r('#auto'),scroll:s.scrollHeight,client:s.clientHeight,outer:document.documentElement.scrollHeight,fit:document.getElementById('stage').dataset.viewportHeight,alpha:Number(getComputedStyle(document.getElementById('field')).opacity),mark:getComputedStyle(document.querySelector('.brand-mark')).fill,act:document.getElementById('stage').dataset.act}}""")
+ return {height:v.height,width:v.width,stage:r('#stage'),head:r('.chrome'),nav:r('#navigation'),space:r('#space'),next:r('#next'),motion:r('#auto'),scroll:s.scrollHeight,client:s.clientHeight,outer:document.documentElement.scrollHeight,fit:document.getElementById('stage').dataset.viewportHeight,alpha:Number(getComputedStyle(document.getElementById('field')).opacity),mark:getComputedStyle(document.querySelector('.brand-mark path')).fill,titleColor:getComputedStyle(document.querySelector('#headline .word:not(.accent)')).color,brandColor:getComputedStyle(document.querySelector('.brand-name')).color,pause:r('#pause'),sourceLink:r('#read'),pauseLabel:r('#pause-label'),sourceLabel:r('#read .utility-label'),act:document.getElementById('stage').dataset.act}}""")
  assert abs(info['stage']['bottom']-info['height'])<=2 and abs(float(info['fit'])-info['height'])<=2,(label,info)
  for key in ['head','nav','next','motion']:
   box=info[key];assert box['top']>=-1 and box['bottom']<=info['height']+1 and box['left']>=-1 and box['right']<=info['width']+1,(label,key,info)
  assert info['space']['top']>=info['head']['bottom']-1 and info['space']['bottom']<=info['nav']['top']+1,(label,info)
  assert info['outer']<=info['height']+2,(label,info)
  assert .25<=info['alpha']<=.40,(label,info)
- assert info['mark']==('rgb(0, 0, 0)' if int(info['act']) in [1,2,4] else 'rgb(255, 255, 255)'),(label,info)
+ assert info['mark']==info['titleColor']==info['brandColor'],(label,'foreground color mismatch',info)
+ # Same baseline at rest: identical label font, height, center and utility target size.
+ assert abs(info['pauseLabel']['top']-info['sourceLabel']['top'])<=1 and abs(info['pauseLabel']['bottom']-info['sourceLabel']['bottom'])<=1,(label,'utility text alignment',info)
+ assert abs(info['pause']['top']-info['sourceLink']['top'])<=1 and abs(info['pause']['bottom']-info['sourceLink']['bottom'])<=1 and info['pause']['bottom']-info['pause']['top']>=43,(label,'utility control alignment',info)
  return info
 def swipe(p,dy,dx=0,scroll_to=None):
  # DOM touch event injection exercises the production listener; actual browser touch transport is tested separately with Chromium CDP.
@@ -61,11 +67,12 @@ try:
    for w,h in [(1440,900),(390,844),(390,620),(320,568),(844,390)]:
     c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce');p,errors,resources=openpage(c);fs=ready(p)
     assert p.title()=='M of EAD — The Idea Is Not the Page';assert p.locator('.brand-name').inner_text()=='M of EAD.';assert p.evaluate("JSON.parse(document.getElementById('object-data').textContent)")==d
-    # Original path geometry and even-odd negative space are exact; compact viewBox crops transparent margins.
+    # Preserve exact original left peak and right exterior, close the second slit; verify all exported variants.
     mark=p.locator('.brand-mark')
     assert mark.locator('path').get_attribute('d')==core_path
     assert mark.locator('path').get_attribute('fill-rule')=='evenodd'
     assert mark.get_attribute('viewBox')=='36 64 168 112'
+    assert mark.locator('path').evaluate("e=>{const p=(x,y)=>{const s=e.ownerSVGElement.createSVGPoint();s.x=x;s.y=y;return e.isPointInFill(s)};return p(83,100)&&!p(83,128)&&p(150,104)&&p(150,90)}"),(engine,w,'front gap or filled rear peak incorrect')
     bmark=mark.bounding_box()
     assert bmark and bmark['width']>=35 and abs(bmark['width']/bmark['height']-1.5)<.03,(engine,w,bmark)
     assert p.locator('.brand-symbol').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
@@ -78,6 +85,7 @@ try:
     for i in range(6):
      assert p.locator('#stage').get_attribute('data-act')==str(i);assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(engine,w,i)
      layout=viewport_fit(p,(engine,w,h,i))
+     if i in [0,2,4] and w==390 and h==620:p.locator('.chrome').screenshot(path=str(OUT/f'{engine}-header-act-{i}.png'))
      # Explicitly check settled glyph bounding boxes rather than relying on overflow:hidden.
      bounds=p.locator('#headline .word').evaluate_all("es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right]})")
      assert all(a>=-2 and z<=w+2 for a,z in bounds),(engine,w,i,bounds)
@@ -133,7 +141,7 @@ try:
     expect(p.locator('#stage')).to_have_attribute('data-act','1')
     session.detach()
     record('chromium-trusted-touch','CDP touch swipe advanced chapter')
-   record(engine+'-viewport-swipe','visible chrome at measured height; resize; swipe next/back; horizontal ignored; long-content scrolling; end boundary; source reading');c.close()
+   record(engine+'-viewport-swipe','visible aligned chrome and mark matches title color; resize; swipe next/back; horizontal ignored; long-content scrolling; end boundary; source reading');c.close()
    c=b.new_context(viewport={'width':390,'height':844},java_script_enabled=False);p=c.new_page();p.goto(url);assert p.locator('#stage').is_visible() and p.locator('#source').is_visible();p.locator('#read').click();assert p.url.endswith('#source');c.close();record(engine+'-no-js','visible stage and source links');b.close()
  record('status','PASS')
 finally:server.shutdown()
