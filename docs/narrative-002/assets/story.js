@@ -1,12 +1,13 @@
 (async()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),root=document.documentElement,stage=$('#stage'),canvas=$('#field'),d=JSON.parse($('#object-data').textContent),mq=matchMedia('(prefers-reduced-motion: reduce)');
 const acts=[
-{name:'Container',lines:[['One','idea.'],['One','page.']],accent:[1,1],n:'You write a question: What if the web no longer needed a page? You publish it as a page. For now, the idea and its appearance travel together.',next:'Break the frame',seconds:7},
+{name:'Container',lines:[['One','idea.'],['One','page.']],accent:[1,1],n:'At M of EAD, we explore what humans and AI can think and create together. Start with a question: What if the web no longer needed a page? Publish it, and the idea and its appearance travel together.',next:'Break the frame',seconds:11},
 {name:'Conflict',lines:[['The','page'],['became','the'],['boundary.']],accent:[2,0],n:'Imagine a person who wants to explore the idea, and an AI agent that needs the underlying text. If the page is our only expression, changing the experience means rebuilding the container.',next:'Release the idea',seconds:10},
 {name:'Release',lines:[['What','if'],['the','idea'],['could','move?']],accent:[2,1],n:'Give the thought its own stable source: words, evidence and attribution. Then let the experience evolve around it.',next:'See two expressions',seconds:7},
 {name:'Expression',lines:[['One','source.'],['Many','lives.']],accent:[1,1],n:'Try the same idea in two forms. Its wording stays fixed, even when the medium changes.',next:'Check the evidence',seconds:13},
 {name:'Evidence',lines:[['Not','just'],['a','metaphor.']],accent:[1,1],n:'Two documented capabilities suggest that presentation and accessible content need not be the same thing.',next:'Ask what remains',seconds:15},
 {name:'Question',lines:[['Change','the'],['experience.'],['Keep','the','meaning.']],accent:[2,2],n:d.claims[3].text,next:'Replay',seconds:10}];
+// Provisional palette roles (not fixed universal color meanings): cobalt = inquiry/continuity; coral = tension; citron = release; lilac = reflection/evidence. Related violet/blue hues express the alternate lens.
 const colors=[['#2420ce','#6651ff','#ba92ff','#efff57','#f9f8ef'],['#ff633a','#e52d6d','#ffb044','#fff394','#4521cf'],['#dcf979','#99e72e','#4428f0','#20b5d1','#2420ce'],['#3c28ef','#8d43ff','#f45fa5','#e9ff52','#f8f6ed'],['#e5dfff','#ad99ff','#ff835a','#4726ef','#27169c'],['#2420ce','#7f46ff','#ef76cf','#dfff50','#f9f8ef']];
 const machine=['#0d174b','#144ddc','#32aeff','#77faff','#c8f3ff'];let ctx,act=0,lens='human',paused=mq.matches,reading=false,auto=false,raf=0,last=0,time=0,entered=0,W=0,H=0,DPR=1,px=.66,py=.5,tx=.66,ty=.5,anims=[],transitionFrom=0,fromAct=0;
 const tau=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=t=>t*t*(3-2*t);
@@ -30,7 +31,32 @@ const q=get(.13+(time*.065)%.74,.61);ctx.fillStyle=p[3];ctx.beginPath();ctx.arc(
 function frame(now){raf=0;if(paused||reading||document.hidden)return;if(!last)last=now;const dt=Math.min(.09,(now-last)/1000);if(dt>=.032){time+=dt;last=now;px+=(tx-px)*.09;py+=(ty-py)*.09;draw();if(auto&&time-entered>=acts[act].seconds){if(act===5)setAuto(false);else go(act+1)}}if(!raf)raf=requestAnimationFrame(frame)}
 function sync(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(!paused&&!reading&&!document.hidden)raf=requestAnimationFrame(frame)}
 function settle(){anims.forEach(a=>{try{a.cancel()}catch{}});anims=[]}
-function kinetic(){settle();if(paused||mq.matches||!Element.prototype.animate)return;const list=$$('#headline .word');list.forEach((n,i)=>{let sign=i%2?1:-1,f=act===1?{transform:'translate3d(0,-1.25em,0) rotateX(72deg) scaleY(.62)',opacity:0}:act===2?{transform:`translate3d(${sign*.8}em,.42em,0) rotate(${sign*12}deg) scale(.75)`,opacity:0}:act===3?{transform:`translate3d(${sign*.45}em,1.2em,0) rotateY(${sign*50}deg)`,opacity:0}:act===4?{transform:'translate3d(0,.64em,0) scaleY(.42)',opacity:0}:{transform:`translate3d(${sign*.34}em,1.08em,0) rotateX(-56deg)`,opacity:0};if(!n.classList.contains('accent')){const target=getComputedStyle(n).fontVariationSettings;if(target!=='normal'){anims.push(n.animate([{fontVariationSettings:"'wght' 275,'wdth' 75,'opsz' 26"},{fontVariationSettings:target}],{duration:1000,delay:i*125,easing:'cubic-bezier(.17,.72,.21,1)',fill:'backwards'}))}}anims.push(n.animate([f,{transform:'translate3d(0,-.035em,0) rotate(0deg) scale(1.015)',opacity:1,offset:.76},{transform:'none',opacity:1}],{duration:850+i*24,delay:i*125,easing:'cubic-bezier(.17,.72,.21,1)',fill:'backwards'}))});const delay=list.length*125+240;anims.push($('#narration').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:670,delay,easing:'ease-out',fill:'backwards'}));for(const x of ['#branch','#expression','#evidence'])if(!$(x).hidden)anims.push($(x).animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:650,delay:delay+180,fill:'backwards',easing:'ease-out'}))}
+// A coherent motion grammar: preserve the already typeset phrase; no width, weight, rotation or scale animation.
+let firstEntrance=true;
+function kinetic(){
+ settle();
+ const first=firstEntrance;firstEntrance=false;
+ if(paused||mq.matches||!Element.prototype.animate)return;
+ const lines=$$('#headline .line'), compact=innerWidth<=760;
+ const rise=compact?12:20, direction=act<fromAct?-1:1;
+ const curve='cubic-bezier(.22,.68,.32,1)';
+ // Opening static text is already visible: avoid a flash back to invisible after fonts load.
+ // The next phrase arrives in the same direction with overlapping timing.
+ lines.forEach((line,i)=>{
+   const travel=first?rise*.48:rise;
+   const offset=first?0:i*95;
+   const a=line.animate([
+      {transform:'translateY('+(direction*travel)+'px)',opacity:first?.76:.10},
+      {transform:'translateY(0px)',opacity:1}
+   ],{duration:first?560:690,delay:offset,easing:curve,fill:'backwards'});
+   anims.push(a);
+ });
+ const textDelay=first?40:Math.min(240,Math.max(90,(lines.length-1)*95+70));
+ const targets=[$('#narration'),...['#branch','#expression','#evidence'].map($).filter(x=>!x.hidden)];
+ targets.forEach((n,i)=>{
+    anims.push(n.animate([{opacity:first?.82:.2,transform:'translateY('+(compact?5:8)+'px)'},{opacity:1,transform:'translateY(0px)'}],{duration:480,delay:textDelay+i*65,easing:curve,fill:'backwards'}));
+ });
+}
 function expression(){stage.dataset.lens=lens;$$('#branch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lens===lens)));const el=$('#expression');el.replaceChildren();if(lens==='human'){const p=document.createElement('p');p.textContent=d.summary;el.append(p)}else{const pre=document.createElement('pre');pre.textContent='# '+d.title+'\n\n'+d.summary;el.append(pre);const a=document.createElement('a');a.href=$('#source .links a').href;a.download='object.md';a.textContent='Read the complete Markdown ↗';el.append(a)}draw()}
 function evidence(){const el=$('#evidence');el.replaceChildren();d.claims.slice(0,2).forEach(c=>{const section=document.createElement('section'),small=document.createElement('small'),p=document.createElement('p'),a=document.createElement('a'),s=d.sources.find(x=>x.id===c.source);small.textContent=c.kind;p.textContent=c.text;a.href=s.url;a.textContent=s.title+' ↗';section.append(small,p,a);el.append(section)})}
 function render(){const a=acts[act];stage.dataset.act=String(act);$('#headline').replaceChildren();a.lines.forEach((line,j)=>{const span=document.createElement('span');span.className='line';line.forEach((word,i)=>{if(i)span.append(' ');let s=document.createElement('span');s.className='word'+(a.accent[0]===j&&a.accent[1]===i?' accent':'');s.textContent=word;span.append(s)});$('#headline').append(span)});$('#headline').setAttribute('aria-label',a.lines.flat().join(' '));$('#narration').textContent=a.n;$('#branch').hidden=act!==3;$('#expression').hidden=act!==3;$('#evidence').hidden=act!==4;if(act===3)expression();if(act===4)evidence();$('#count').textContent=String(act+1).padStart(2,'0')+' / 06';$('#next').firstChild.textContent=a.next+' ';$('#prev').disabled=act===0;$$('#timeline button').forEach((b,i)=>{if(i===act)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});fit();resize();kinetic();status(a.name+'. '+a.n);entered=time;}

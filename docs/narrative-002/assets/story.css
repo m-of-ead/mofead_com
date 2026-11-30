@@ -8,3 +8,16 @@
 @media(max-width:760px){.stage{--pad:20px;min-height: max(700px,100vh);min-height:max(700px,100svh)}.chrome{padding-top:calc(12px + env(safe-area-inset-top))}.brand{font-size:20px}.utils{gap:12px;font-size:12px}.space{padding:40px var(--pad) 36px;align-items:center}.chapter h1{font-size:clamp(56px,14vw,105px);line-height:.98;font-variation-settings:'wght' 590,'wdth' 90,'opsz' 68}.stage[data-act="0"] .chapter{margin-top:0}.stage[data-act="0"] .line:nth-child(2){padding-left:7vw}.stage[data-act="1"] h1,.stage[data-act="2"] h1,.stage[data-act="3"] h1,.stage[data-act="4"] h1,.stage[data-act="5"] h1{font-size:clamp(46px,12vw,84px)}.stage[data-act="2"] .chapter,.stage[data-act="5"] .chapter{margin-left:0}.stage[data-act="2"] .line:nth-child(2){padding-left:5vw}.stage[data-act="1"] .narration{margin-left:0;margin-right:0}.narration{font-size:17px;max-width:32ch;margin-top:32px}.stage[data-act="3"] .narration{margin-top:16px}.branch{margin-top:20px;gap:8px}.branch button{padding:8px 12px;font-size:12px}.expression{font-size:15px;padding-left:11px}.evidence{grid-template-columns:1fr;gap:13px;margin-top:22px}.evidence section{padding-top:9px}.evidence p{font-size:15px;line-height:1.44;margin:4px 0 6px}.evidence a{font-size:12px}.navigation{flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:calc(15px + env(safe-area-inset-bottom))}.sequence{width:100%;display:flex;gap:14px;align-items:center}.sequence #count{margin-bottom:0;white-space:nowrap}.sequence #timeline{gap:5px}.moves{width:100%;justify-content:space-between;gap:8px}.next{min-height:48px;padding:10px 15px;font-size:13px}.moves #auto{font-size:12px}.moves #prev{min-width:36px}.source{padding:30px 20px}.source h2{font-size:38px}}
 @media(max-width:350px){.stage{--pad:15px;min-height:730px}.utils{gap:10px}.chapter h1{font-size:50px}.stage[data-act="1"] h1,.stage[data-act="2"] h1,.stage[data-act="3"] h1,.stage[data-act="4"] h1,.stage[data-act="5"] h1{font-size:43px}.narration{font-size:16px}.moves #auto{font-size:11px}.next{gap:8px}.sequence #timeline button{min-width:24px}.sequence #timeline button:before{width:19px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Brand lockup: the original black/white-gradient mark is unmodified. Neutral carrier keeps it legible on changing chromatic grounds. */
+.brand{display:inline-flex;align-items:center;gap:10px;min-width:0;min-height:44px}
+.brand-symbol{flex:0 0 auto;display:block;width:52px;height:52px;background:#f9f8ef}
+.brand-symbol img{display:block;width:100%;height:100%;object-fit:contain}
+.brand-name{white-space:nowrap}
+.brand-context{border-bottom:1px solid #bbb8ca;padding:8px 0 24px}
+.brand-context h3{font-size:20px;margin-top:18px}
+.brand-context p{font-size:15px;line-height:1.6}
+.brand-context a{color:#2514b9}
+.word{will-change:auto}
+.line{transform-origin:50% 100%}
+@media(max-width:760px){.brand{gap:6px}.brand-symbol{width:44px;height:44px}.brand-name{font-size:20px}.utils{gap:10px}}
+@media(max-width:350px){.brand-name{font-size:18px}.brand-symbol{width:40px;height:40px}.utils{gap:8px;font-size:11px}.brand{gap:5px}}
