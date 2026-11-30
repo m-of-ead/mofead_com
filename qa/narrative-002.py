@@ -31,7 +31,16 @@ try:
    b=getattr(pw,engine).launch(**({'executable_path':'/usr/bin/chromium','args':['--no-sandbox']} if os.getenv('ONLY_CHROMIUM') else {}))
    for w,h in [(1440,900),(390,844),(320,640),(844,390)]:
     c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce');p,errors,resources=openpage(c);fs=ready(p)
-    assert p.title()=='M of EAD — The Idea Is Not the Page';assert p.locator('.brand-symbol img').evaluate('e=>e.complete && e.naturalWidth===240 && e.naturalHeight===240');assert p.locator('.brand-name').inner_text()=='M of EAD.';assert p.evaluate("JSON.parse(document.getElementById('object-data').textContent)")==d
+    assert p.title()=='M of EAD — The Idea Is Not the Page';assert p.locator('.brand-name').inner_text()=='M of EAD.';assert p.evaluate("JSON.parse(document.getElementById('object-data').textContent)")==d
+    # Original asset byte equality is verified above. Wait for actual SVG decoding, then verify its aspect ratio and rendered size.
+    p.wait_for_function("()=>{const i=document.querySelector('.brand-symbol img');return i.complete&&i.naturalWidth>0&&i.naturalHeight>0}",polling=100,timeout=10000)
+    mark=p.locator('.brand-symbol img').evaluate("e=>({natural:[e.naturalWidth,e.naturalHeight],rect:[e.getBoundingClientRect().width,e.getBoundingClientRect().height]})")
+    assert abs(mark['natural'][0]/mark['natural'][1]-1)<.01 and abs(mark['rect'][0]-mark['rect'][1])<1 and mark['rect'][0]>=38,(engine,w,mark)
+    for selector in ['.brand','.utils']:
+     box=p.locator(selector).bounding_box()
+     assert box and box['x']>=-1 and box['x']+box['width']<=w+1,(engine,w,selector,box)
+    brand=p.locator('.brand').bounding_box();utils=p.locator('.utils').bounding_box()
+    assert brand['x']+brand['width']<=utils['x']+1,(engine,w,brand,utils)
     for k in ['assets/story.css','assets/story.js','assets/fonts/bricolage-variable.woff2','assets/fonts/instrument-serif-italic.woff2','assets/brand/MofEAD_logo_blk@1x.svg']:assert resources[k][0]==200,(k,resources)
     for i in range(6):
      assert p.locator('#stage').get_attribute('data-act')==str(i);assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(engine,w,i)
