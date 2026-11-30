@@ -49,49 +49,67 @@ function atlasRoute(id,bend=0){
 }
 function atlasPath(p){return 'M'+p[0].toFixed(2)+' '+p[1].toFixed(2)+' C'+p.slice(2).map(v=>v.toFixed(2)).join(' ')}
 function atlasIcon(key,size,color){return '<svg x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'" viewBox="0 0 256 256" fill="'+color+'">'+(glyphs[iconNames[key]]||'')+'</svg>'}
+// 014B — chromatic sculpture. The palette is derived from the established
+// scene colours, not a separate realistic-city colour system.
+const atlasPalette=Object.freeze({cobalt:'#2420ce',ink:'#201454',violet:'#5131e7',purple:'#8b72ff',lilac:'#e5dfff',ivory:'#f9f8ef',coral:'#ff633a',lime:'#dcf979'});
 function cityGeometry(){
- const p=atlasProject,quad=(x,y,w,h,z=0)=>[p(x,y,z),p(x+w,y,z),p(x+w,y+h,z),p(x,y+h,z)];
- let s='<g opacity=".82">'+atlasPoly(quad(0,0,414,254),'#233b4c','stroke="#496674" stroke-width=".8"')+atlasPoly([p(0,254),p(414,254),p(414,254,-11),p(0,254,-11)],'#172b3a')+atlasPoly([p(414,0),p(414,254),p(414,254,-11),p(414,0,-11)],'#10232f')+'</g>';
- // Sparse survey grid, streets, planted courtyards and tiny architectural roof details.
- s+='<g stroke="#769297" stroke-width=".45" fill="none" opacity=".29">';
- for(let x=0;x<=414;x+=16)s+=atlasLine(p(x,0),p(x,254),'');
- for(let y=0;y<=254;y+=16)s+=atlasLine(p(0,y),p(414,y),'');
- s+='</g>';
- for(const [x,y,w,h] of [[0,60,414,14],[0,99,414,17],[0,157,414,18],[0,193,414,10],[103,0,15,254],[201,0,16,254],[349,0,13,254]])s+=atlasPoly(quad(x,y,w,h),'#395463','opacity=".82"');
- for(const y of [67,107,166,198])s+=atlasLine(p(0,y),p(414,y),'stroke="#9bb6b8" stroke-width=".8" stroke-dasharray="3 5" opacity=".46"');
- for(const x of [110,209,355])s+=atlasLine(p(x,0),p(x,254),'stroke="#9bb6b8" stroke-width=".8" stroke-dasharray="3 5" opacity=".46"');
+ const P=atlasPalette,p=atlasProject,quad=(x,y,w,h,z=0)=>[p(x,y,z),p(x+w,y,z),p(x+w,y+h,z),p(x,y+h,z)];
+ // A free-standing axonometric object. No dark rectangle, realistic asphalt,
+ // beige materials, terrain texture, or detached map application chrome.
+ let s=atlasPoly(quad(-2,3,418,256,-14),P.ink,'opacity=".13" transform="translate(7 8)"');
+ s+=atlasPoly([p(0,254),p(414,254),p(414,254,-9),p(0,254,-9)],P.violet);
+ s+=atlasPoly([p(414,0),p(414,254),p(414,254,-9),p(414,0,-9)],P.cobalt);
+ s+=atlasPoly(quad(0,0,414,254),P.lilac,'stroke="'+P.cobalt+'" stroke-width="1.2" stroke-linejoin="round"');
+ // Light cuts and a sparse perspective grid, not realistic road textures.
+ for(const [x,y,w,h] of [[0,60,414,14],[0,99,414,17],[0,157,414,18],[0,193,414,10],[103,0,15,254],[201,0,16,254],[349,0,13,254]])s+=atlasPoly(quad(x,y,w,h),P.ivory);
+ for(const y of [67,107,166,198])s+=atlasLine(p(0,y),p(414,y),'stroke="'+P.cobalt+'" stroke-width=".65" stroke-dasharray="2 5" opacity=".22"');
+ for(const x of [110,209,355])s+=atlasLine(p(x,0),p(x,254),'stroke="'+P.cobalt+'" stroke-width=".65" stroke-dasharray="2 5" opacity=".22"');
  const buildings=atlasBlocks.slice().sort((a,b)=>a[1]+a[0]*.34-b[1]-b[0]*.34);
+ // Controlled hierarchy: quiet lilac masses, blue sculptural anchors, three
+ // coral objects. Lime is reserved for the station and the shared direction.
+ const anchors=new Set([2,8,16,23]),coral=new Set([5,12,20]);
  for(let i=0;i<buildings.length;i++){
-  const [x,y,w,h,z0]=buildings[i],z=z0*.88+(i%4)*2.8,roof=['#aabdc3','#c0c9c4','#a4b8b7','#b6c5c9'][i%4];
-  s+=atlasPoly(quad(x+5,y+7,w,h),'#091b28','opacity=".38"');
-  s+=atlasPoly([p(x,y+h,z),p(x+w,y+h,z),p(x+w,y+h),p(x,y+h)],'#647f8c');
-  s+=atlasPoly([p(x+w,y,z),p(x+w,y+h,z),p(x+w,y+h),p(x+w,y)],'#3f5e70');
-  s+=atlasPoly(quad(x,y,w,h,z),roof,'stroke="#d9e2dc" stroke-width=".6" stroke-linejoin="round"');
-  s+=atlasPoly(quad(x+4,y+4,Math.max(5,w-8),Math.max(5,h-8),z+.25),'none','stroke="#6d8a92" stroke-width=".55" opacity=".62"');
-  for(let k=6;k<w-3;k+=8)s+=atlasLine(p(x+k,y+h,z-3),p(x+k,y+h,z-7),'stroke="#d2e1d9" stroke-width="1.5" opacity=".65"');
-  if(i%3===0)s+=atlasPoly(quad(x+w*.32,y+h*.28,w*.32,h*.34,z+2.8),'#e0d9bf','stroke="#e9e7d3" stroke-width=".45"');
+  const [x,y,w,h,z0]=buildings[i],isBlue=anchors.has(i),isCoral=coral.has(i),z=z0*.8+(isBlue?17:isCoral?11:(i%3)*3);
+  const roof=isBlue?P.purple:isCoral?P.coral:i%3===0?P.ivory:P.lilac;
+  const front=isBlue?P.violet:isCoral?P.coral:P.purple,side=isBlue?P.cobalt:isCoral?P.ink:P.violet;
+  s+=atlasPoly(quad(x+4,y+6,w,h),P.cobalt,'opacity=".14"');
+  s+=atlasPoly([p(x,y+h,z),p(x+w,y+h,z),p(x+w,y+h),p(x,y+h)],front,'stroke="'+P.cobalt+'" stroke-width=".6"');
+  s+=atlasPoly([p(x+w,y,z),p(x+w,y+h,z),p(x+w,y+h),p(x+w,y)],side,'stroke="'+P.cobalt+'" stroke-width=".6"');
+  s+=atlasPoly(quad(x,y,w,h,z),roof,'stroke="'+P.cobalt+'" stroke-width=".65" stroke-linejoin="round"');
+  // Planar incision and a few deliberate roof objects preserve visual rhythm.
+  if(isBlue||isCoral){
+   s+=atlasPoly(quad(x+5,y+5,Math.max(5,w-10),Math.max(5,h-10),z+.3),'none','stroke="'+(isBlue?P.ivory:P.ink)+'" stroke-width=".75" opacity=".75"');
+   s+=atlasPoly(quad(x+w*.29,y+h*.29,w*.38,h*.34,z+3.2),isBlue?P.ivory:P.lilac,'stroke="'+P.cobalt+'" stroke-width=".55"');
+  }else if(i%3===0){
+   s+=atlasLine(p(x+5,y+5,z+.2),p(x+w-5,y+5,z+.2),'stroke="'+P.violet+'" stroke-width=".8"');
+  }
+  if(isBlue)for(let k=7;k<w-4;k+=9)s+=atlasLine(p(x+k,y+h,z-5),p(x+k,y+h,z-12),'stroke="'+P.ivory+'" stroke-width="1.6" opacity=".8"');
  }
  const trees=[[17,61],[15,175],[51,187],[98,113],[141,183],[158,113],[245,182],[299,116],[358,116],[396,177],[395,64],[211,41],[211,223]];
- for(let i=0;i<trees.length;i++){const [x,y]=trees[i],a=p(x,y),b=p(x,y,4+i%3);s+='<ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="4.8" ry="2.3" fill="#122a2e" opacity=".7"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+(3.4+i%3*.6)+'" fill="#73a58e"/><circle cx="'+(b[0]-1.2)+'" cy="'+(b[1]-1.7)+'" r="1.4" fill="#b6caa6"/>'}
- const station=quad(168,119,72,34,15);
- s+=atlasPoly([p(168,153,15),p(240,153,15),p(240,153),p(168,153)],'#957f56')+atlasPoly([p(240,119,15),p(240,153,15),p(240,153),p(240,119)],'#7b6749')+atlasPoly(station,'#e6d2a3','stroke="#ffefc3" stroke-width="1"');
- for(let i=0;i<6;i++)s+=atlasLine(p(174,123+i*4.3,15.3),p(234,123+i*4.3,15.3),'stroke="#877953" stroke-width=".9" opacity=".8"');
+ for(let i=0;i<trees.length;i++){const [x,y]=trees[i],a=p(x,y),b=p(x,y,4+i%3);s+='<ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="4.8" ry="2.3" fill="'+P.violet+'" opacity=".24"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+(3.8+i%3*.5)+'" fill="'+(i%3===0?P.coral:P.purple)+'" stroke="'+P.cobalt+'" stroke-width=".6"/>'}
+ // The station is the recognizable, high-chroma protagonist.
+ const station=quad(168,119,72,34,17);
+ s+=atlasPoly([p(168,153,17),p(240,153,17),p(240,153),p(168,153)],P.lime,'stroke="'+P.ink+'" stroke-width="1"')+atlasPoly([p(240,119,17),p(240,153,17),p(240,153),p(240,119)],P.cobalt)+atlasPoly(station,P.lime,'stroke="'+P.ink+'" stroke-width="1.1"');
+ for(let i=0;i<5;i++)s+=atlasLine(p(174,123+i*5.2,17.4),p(234,123+i*5.2,17.4),'stroke="'+P.ink+'" stroke-width="1.15"');
  return s;
 }
 let living=null,lastLiving=0;
 function createLiving(){
  const figure=el('figure',undefined,'narrative-art living-atlas'),svg=document.createElementNS(atlasNS,'svg');
  svg.setAttribute('viewBox','0 0 460 300');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('data-living-atlas','true');
- const markers=Object.entries(atlasGoals).map(([id,g])=>{const [x,y]=atlasProject(g.x,g.y);return '<g data-atlas-marker="'+id+'" transform="translate('+x+' '+y+')"><circle class="atlas-halo" r="20" fill="#d9f7d5" opacity="0"/><circle class="atlas-pin" r="11" fill="#263f50" stroke="#a5c7c3" stroke-width="1.1"/>'+atlasIcon(id,13,'#f0f6e9')+'</g>'}).join('');
- const network=Object.keys(atlasGoals).map(id=>'<path d="'+atlasPath(atlasRoute(id))+'" stroke="#9ab4b8" stroke-width=".9" stroke-dasharray="2.2 5" fill="none" opacity=".32"/>').join('');
- svg.innerHTML='<defs><radialGradient id="living-paper" cx=".5" cy=".48" r=".8"><stop stop-color="#355869"/><stop offset="1" stop-color="#132637"/></radialGradient><linearGradient id="living-shared" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9f5dc"/><stop offset="1" stop-color="#e5d6a6"/></linearGradient><clipPath id="living-clip"><rect x="0" y="0" width="460" height="300" rx="20"/></clipPath></defs><rect width="460" height="300" rx="20" fill="url(#living-paper)"/><g clip-path="url(#living-clip)"><g data-atlas-camera="true"><g data-atlas-city="true">'+cityGeometry()+'</g>'+network+
- '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-atlas-route="human" stroke="#e5d6a6" stroke-width="3.5" pathLength="1"/><path data-atlas-route="ai" stroke="#80ded0" stroke-width="3.4" pathLength="1"/><path data-atlas-route="shared" stroke="url(#living-shared)" stroke-width="7" pathLength="1"/><path data-atlas-route="observed" stroke="#f0a98b" stroke-width="2.8" stroke-dasharray="5 5"/></g>'+markers+
- '<g data-atlas-traveler="true" transform="translate('+atlasStation.join(' ')+')"><circle r="8.5" fill="#142a3a" stroke="#f5e5bd" stroke-width="1.8"/><circle r="3.1" fill="#f5e5bd"/></g></g></g>'+
- '<g fill="#dce8df" font-family="Bricolage,system-ui,sans-serif"><text x="19" y="21" font-size="9" letter-spacing="2.1" font-weight="650">M E R I D I A N</text><text x="19" y="34" font-size="7.8" opacity=".64" letter-spacing="1">A FICTIONAL CITY</text><text x="440" y="22" text-anchor="end" font-size="8" letter-spacing="1">LIVING ATLAS</text><text data-atlas-stage="true" x="19" y="282" font-size="10" font-weight="600"></text><text data-atlas-need="true" x="440" y="282" text-anchor="end" font-size="10" font-weight="550"></text></g>';
+ const P=atlasPalette;
+ const markers=Object.entries(atlasGoals).map(([id,g])=>{const [x,y]=atlasProject(g.x,g.y);return '<g data-atlas-marker="'+id+'" transform="translate('+x+' '+y+')"><circle class="atlas-halo" r="20" fill="'+P.lime+'" opacity="0"/><circle class="atlas-pin" r="11" fill="'+P.ivory+'" stroke="'+P.cobalt+'" stroke-width="1.4"/>'+atlasIcon(id,13,P.cobalt)+'</g>'}).join('');
+ const network=Object.keys(atlasGoals).map(id=>'<path d="'+atlasPath(atlasRoute(id))+'" stroke="'+P.cobalt+'" stroke-width="1.05" stroke-dasharray="2.2 5" fill="none" opacity=".36"/>').join('');
+ const stroke=(id,color,w,halo,hw,dash='')=>'<path data-atlas-underlay="'+id+'" stroke="'+halo+'" stroke-width="'+hw+'" pathLength="1" '+dash+'/><path data-atlas-route="'+id+'" stroke="'+color+'" stroke-width="'+w+'" pathLength="1" '+dash+'/>';
+ svg.dataset.artSystem='mofead-chromatic-014b';
+ svg.innerHTML='<g fill="none" stroke="currentColor" opacity=".22"><ellipse cx="231" cy="151" rx="207" ry="91" transform="rotate(-16 231 151)" stroke-width=".85" stroke-dasharray="2 7"/><path d="M22 177 Q105 30 437 111" stroke-width=".7"/></g><g data-atlas-camera="true"><g data-atlas-city="true">'+cityGeometry()+'</g>'+network+
+ '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+stroke('human',P.cobalt,4.1,P.ivory,7.2)+stroke('ai',P.coral,4.3,P.ink,6.5)+stroke('shared',P.lime,7,P.cobalt,10.2)+stroke('observed',P.ink,2.8,P.ivory,5.2,'stroke-dasharray=".075 .06"')+'</g>'+markers+
+ '<g data-atlas-traveler="true" transform="translate('+atlasStation.join(' ')+')"><circle r="8.5" fill="'+P.cobalt+'" stroke="'+P.ivory+'" stroke-width="2.2"/><circle r="3.3" fill="'+P.lime+'"/></g></g>'+
+ '<g fill="currentColor" font-family="Bricolage,system-ui,sans-serif"><text x="15" y="19" font-size="10.5" letter-spacing="2.1" font-weight="650">M E R I D I A N</text><text x="15" y="32" font-size="8.5" opacity=".72" letter-spacing="1">FICTIONAL CITY</text><text x="445" y="20" text-anchor="end" font-size="9" letter-spacing=".7">LIVING ATLAS</text><text data-atlas-stage="true" x="15" y="286" font-size="10.5" font-weight="600"></text><text data-atlas-need="true" x="445" y="286" text-anchor="end" font-size="10.5" font-weight="550"></text></g>';
  const caption=el('figcaption'),legend=el('div',undefined,'atlas-legend');legend.setAttribute('aria-hidden','true');
  for(const [key,label] of [['human','Human context'],['ai','AI perspective'],['observed','Observed choice'],['shared','Shared direction']]){const v=el('span',label,'atlas-key');v.dataset.key=key;legend.append(v)}
  figure.append(svg,legend,caption);
- return {figure,svg,caption,legend,camera:svg.querySelector('[data-atlas-camera]'),city:svg.querySelector('[data-atlas-city]'),routes:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-route='+id+']')])),markers:Object.fromEntries(Object.keys(atlasGoals).map(id=>[id,svg.querySelector('[data-atlas-marker='+id+']')])),traveler:svg.querySelector('[data-atlas-traveler]'),stage:svg.querySelector('[data-atlas-stage]'),need:svg.querySelector('[data-atlas-need]'),current:null,from:null,target:null,progress:1};
+ return {figure,svg,caption,legend,camera:svg.querySelector('[data-atlas-camera]'),city:svg.querySelector('[data-atlas-city]'),routes:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-route='+id+']')])),underlays:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-underlay='+id+']')])),markers:Object.fromEntries(Object.keys(atlasGoals).map(id=>[id,svg.querySelector('[data-atlas-marker='+id+']')])),traveler:svg.querySelector('[data-atlas-traveler]'),stage:svg.querySelector('[data-atlas-stage]'),need:svg.querySelector('[data-atlas-need]'),current:null,from:null,target:null,progress:1};
 }
 function atlasModel(node){
  const goal=state.goal,focus=atlasGoals[goal],attempts=state.approach?state.attempts[state.approach]:[],observed=state.selected||attempts.at(-1)||null;
@@ -113,8 +131,8 @@ function atlasModel(node){
 function paintLiving(v){
  const l=living;if(!l||!v)return;
  l.camera.setAttribute('transform','translate('+v.tx.toFixed(3)+' '+v.ty.toFixed(3)+') scale('+v.zoom.toFixed(4)+')');l.city.setAttribute('opacity',v.cityOpacity.toFixed(3));
- for(const id of ['human','ai','shared','observed']){const path=l.routes[id];path.setAttribute('d',atlasPath(v[id]));path.setAttribute('opacity',v[id+'Opacity'].toFixed(3));if(id!=='observed'){path.setAttribute('stroke-dasharray','1 1');path.setAttribute('stroke-dashoffset',(1-v[id+'Draw']).toFixed(4))}}
- for(const [id,g] of Object.entries(atlasGoals)){const [x,y]=atlasProject(g.x,g.y),[scale,opacity,halo]=v['marker-'+id],mark=l.markers[id];mark.setAttribute('transform','translate('+x+' '+y+') scale('+scale.toFixed(3)+')');mark.setAttribute('opacity',opacity.toFixed(3));mark.querySelector('.atlas-halo').setAttribute('opacity',(.20*halo).toFixed(3));mark.querySelector('.atlas-pin').setAttribute('stroke',halo>.5?'#f4e5b9':'#a5c7c3')}
+ for(const id of ['human','ai','shared','observed']){for(const path of [l.underlays[id],l.routes[id]]){path.setAttribute('d',atlasPath(v[id]));path.setAttribute('opacity',v[id+'Opacity'].toFixed(3));if(id!=='observed'){path.setAttribute('stroke-dasharray','1 1');path.setAttribute('stroke-dashoffset',(1-v[id+'Draw']).toFixed(4))}}}
+ for(const [id,g] of Object.entries(atlasGoals)){const [x,y]=atlasProject(g.x,g.y),[scale,opacity,halo]=v['marker-'+id],mark=l.markers[id];mark.setAttribute('transform','translate('+x+' '+y+') scale('+scale.toFixed(3)+')');mark.setAttribute('opacity',opacity.toFixed(3));mark.querySelector('.atlas-halo').setAttribute('opacity',(.20*halo).toFixed(3));mark.querySelector('.atlas-pin').setAttribute('stroke',halo>.5?atlasPalette.ink:atlasPalette.cobalt);mark.querySelector('.atlas-pin').setAttribute('fill',halo>.5?atlasPalette.lime:atlasPalette.ivory)}
  l.traveler.setAttribute('transform','translate('+v.person.map(n=>n.toFixed(2)).join(' ')+')');
 }
 function blendLiving(a,b,t){const v={};for(const k of Object.keys(b))v[k]=Array.isArray(b[k])?b[k].map((x,i)=>a[k][i]+(x-a[k][i])*t):a[k]+(b[k]-a[k])*t;return v}
@@ -131,7 +149,7 @@ function prepareLiving(node){
  if(synergy)l.figure.dataset.fusionSignature=goal+'-'+state.approach+'-'+(state.asked?'questioned':'direct');else delete l.figure.dataset.fusionSignature;
  l.legend.querySelector('[data-key=human]').hidden=!model.humanOpacity;l.legend.querySelector('[data-key=ai]').hidden=!model.aiOpacity;l.legend.querySelector('[data-key=observed]').hidden=!model.observedOpacity;l.legend.querySelector('[data-key=shared]').hidden=!model.sharedOpacity;
  l.caption.textContent=stageArt[artFor(node)].caption;
- if(['trial','detail'].includes(node))l.caption.textContent=observed?'The highlighted need stays fixed; the coral line follows the last choice you actually explored.':'The same need stays in view while you try this guide.';
+ if(['trial','detail'].includes(node))l.caption.textContent=observed?'The highlighted need stays fixed; the dashed line follows the last choice you actually explored.':'The same need stays in view while you try this guide.';
  if(synergy)l.caption.textContent='The human context and AI perspective converge into a proposed direction. The illustration is fictional, not a navigation or performance result.';
  l.target=model;l.from=l.current||model;
  if(!l.current||paused||mq.matches){l.current=model;l.progress=1;paintLiving(model);l.svg.dataset.transition='settled'}else{l.progress=0;l.svg.dataset.transition='moving';paintLiving(l.current)}

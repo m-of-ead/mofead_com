@@ -89,6 +89,13 @@ try:
    # Continuous visual state: same SVG and path nodes, not swapped illustrations.
    c=b.new_context(viewport={'width':390,'height':844},reduced_motion='no-preference');p=c.new_page();p.goto(url);ready(p)
    p.evaluate("()=>{window.__atlas=document.querySelector('[data-living-atlas]');window.__human=__atlas.querySelector('[data-atlas-route=human]');window.__city=__atlas.querySelector('[data-atlas-city]')}")
+   # Art direction contract: no detached map panel, only established chromatic
+   # palette on static city geometry, exact semantic route colours.
+   expect(p.locator('[data-living-atlas]')).to_have_attribute('data-art-system','mofead-chromatic-014b')
+   assert p.locator('[data-living-atlas] > rect').count()==0
+   assert p.evaluate("""()=>{const svg=document.querySelector('[data-living-atlas]'),allowed=new Set(['#2420ce','#201454','#5131e7','#8b72ff','#e5dfff','#f9f8ef','#ff633a','#dcf979','none','currentColor']);return [...svg.querySelectorAll('[fill],[stroke]')].every(n=>['fill','stroke'].every(k=>!n.hasAttribute(k)||allowed.has(n.getAttribute(k))))}""")
+   for key,color in [('human','#2420ce'),('ai','#ff633a'),('observed','#201454'),('shared','#dcf979')]:expect(p.locator('[data-atlas-route='+key+']')).to_have_attribute('stroke',color)
+
    click(p,'start');node(p,'goals');before=p.locator('[data-atlas-route=human]').get_attribute('d');click(p,'goal-route');node(p,'decision')
    assert p.evaluate("document.querySelector('[data-living-atlas]')===__atlas && document.querySelector('[data-atlas-route=human]')===__human && document.querySelector('[data-atlas-city]')===__city")
    p.wait_for_function("x=>document.querySelector('[data-atlas-route=human]').getAttribute('d')!==x && document.querySelector('[data-living-atlas]').dataset.transition==='moving'",arg=before,timeout=3000)
