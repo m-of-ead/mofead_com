@@ -1,0 +1,10 @@
+# M of EAD
+
+> Public review prototypes exploring human–AI co-creation, design and knowledge representation. Findings are draft, illustrative or source-qualified; read limitations. No training or reuse permission is granted by this index.
+
+## Knowledge inquiries
+- [Beyond the Page](https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md): A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.
+- [Beyond the Prompt](https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md): Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief.
+
+## Optional
+- [Structured catalog](https://m-of-ead.github.io/mofead_com/catalog.json): IDs, versions, direct reading, JSON, narrative definitions and related inquiries.

@@ -1,12 +1,8 @@
 (async()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),root=document.documentElement,stage=$('#stage'),canvas=$('#field'),d=JSON.parse($('#object-data').textContent),mq=matchMedia('(prefers-reduced-motion: reduce)');
-const acts=[
-{name:'Container',lines:[['One','idea.'],['One','page.']],accent:[1,1],n:'At M of EAD, we explore what humans and AI can think and create together. Start with a question: What if the web no longer needed a page? Publish it, and the idea and its appearance travel together.',next:'Break the frame',seconds:11},
-{name:'Conflict',lines:[['The','page'],['became','the'],['boundary.']],accent:[2,0],n:'Imagine a person who wants to explore the idea, and an AI agent that needs the underlying text. If the page is our only expression, changing the experience means rebuilding the container.',next:'Release the idea',seconds:10},
-{name:'Release',lines:[['What','if'],['the','idea'],['could','move?']],accent:[2,1],n:'Give the thought its own stable source: words, evidence and attribution. Then let the experience evolve around it.',next:'See two expressions',seconds:7},
-{name:'Expression',lines:[['One','source.'],['Many','lives.']],accent:[1,1],n:'Try the same idea in two forms. Its wording stays fixed, even when the medium changes.',next:'Check the evidence',seconds:13},
-{name:'Evidence',lines:[['Not','just'],['a','metaphor.']],accent:[1,1],n:'Two documented capabilities suggest that presentation and accessible content need not be the same thing.',next:'Ask what remains',seconds:15},
-{name:'Question',lines:[['Change','the'],['experience.'],['Keep','the','meaning.']],accent:[2,2],n:d.claims[3].text,next:'Replay',seconds:10}];
+// Authored sequence compiled from the separate narrative definition.
+const narrative=JSON.parse($('#narrative-data').textContent);
+const acts=narrative.nodes.map(a=>({...a,next:a.nextLabel,n:a.nRef?d.claims[Number(a.nRef.split('/')[2])].text:a.n}));
 // Provisional palette roles (not fixed universal color meanings): cobalt = inquiry/continuity; coral = tension; citron = release; lilac = reflection/evidence. Related violet/blue hues express the alternate lens.
 const colors=[['#2420ce','#6651ff','#ba92ff','#efff57','#f9f8ef'],['#ff633a','#e52d6d','#ffb044','#fff394','#4521cf'],['#dcf979','#99e72e','#4428f0','#20b5d1','#2420ce'],['#3c28ef','#8d43ff','#f45fa5','#e9ff52','#f8f6ed'],['#e5dfff','#ad99ff','#ff835a','#4726ef','#27169c'],['#2420ce','#7f46ff','#ef76cf','#dfff50','#f9f8ef']];
 const machine=['#0d174b','#144ddc','#32aeff','#77faff','#c8f3ff'];let ctx,act=0,lens='human',paused=mq.matches,reading=false,auto=false,raf=0,last=0,time=0,entered=0,W=0,H=0,DPR=1,px=.66,py=.5,tx=.66,ty=.5,anims=[],transitionFrom=0,fromAct=0;

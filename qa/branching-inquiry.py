@@ -38,14 +38,14 @@ try:
     p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-topic.png'))
     click(p,'payload-offline');node(p,'detail');expect(p.locator('.feedback')).to_contain_text('not the current task');click(p,'retry');task(p,'route','topic');click(p,'compare');node(p,'trial');fit(p)
     expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-intent.png'))
-    task(p,'route','intent');click(p,'evidence');click(p,'evidence-synergy');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][0]['title']);click(p,'finish');node(p,'end');fit(p)
+    task(p,'route','intent');click(p,'evidence');node(p,'reveal');expect(p.locator('.story')).to_contain_text(d['sources'][0]['text']);click(p,'explore-lenses');click(p,'evidence-synergy');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][0]['title']);click(p,'finish');node(p,'end');fit(p)
     expect(p.locator('.decision')).to_contain_text('City guide: 2 selection(s)');expect(p.locator('.decision')).to_contain_text('Next useful step: 1 selection(s)')
     assert p.evaluate("localStorage.getItem('mofead:inquiry-003:v1')") is None
     click(p,'remember');assert p.evaluate("JSON.parse(localStorage.getItem('mofead:inquiry-003:v1')).goal")=='route'
     p.reload();ready(p);expect(p.locator('[data-choice=resume]')).to_contain_text('different need')
     click(p,'resume');node(p,'decision');expect(p.locator('#experience')).to_have_attribute('data-goal','offline')
     click(p,'question');node(p,'challenge');expect(p.locator('.story')).to_contain_text(next(x['question'] for x in d['goals'] if x['id']=='offline'))
-    click(p,'approach-intent');task(p,'offline','intent');click(p,'evidence');click(p,'evidence-agency');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][2]['title']);click(p,'finish');expect(p.locator('.decision')).to_contain_text('Questioned before choosing')
+    click(p,'approach-intent');task(p,'offline','intent');click(p,'evidence');node(p,'reveal');expect(p.locator('.story')).to_contain_text(d['sources'][0]['text']);click(p,'explore-lenses');click(p,'evidence-agency');node(p,'finding');expect(p.locator('.story h1')).to_have_text(d['sources'][2]['title']);click(p,'finish');expect(p.locator('.decision')).to_contain_text('Questioned before choosing')
     p.locator('#reset').click();node(p,'start');click(p,'forget');assert p.evaluate("localStorage.getItem('mofead:inquiry-003:v1')") is None
     p.locator('#source-link').click();assert p.locator('#source').is_visible()
     for s in d['sources']:expect(p.locator('#source')).to_contain_text(s['text'])
@@ -55,7 +55,7 @@ try:
    # Every goal and evidence route; explicit back restores state.
    c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
    for goal in ['help','nearby']:
-    p.locator('#reset').click();start(p,goal);click(p,'question');p.locator('#back').click();node(p,'decision');click(p,'question');click(p,'approach-topic');task(p,goal,'topic');click(p,'evidence');click(p,'evidence-diversity');expect(p.locator('.story h1')).to_have_text(d['sources'][1]['title']);click(p,'finish');click(p,'remember');p.reload();ready(p);expect(p.locator('[data-choice=resume]')).to_contain_text('other approach');click(p,'resume');node(p,'trial');expect(p.locator('#experience')).to_have_attribute('data-goal',goal);expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.locator('#reset').click();click(p,'forget')
+    p.locator('#reset').click();start(p,goal);click(p,'question');p.locator('#back').click();node(p,'decision');click(p,'question');click(p,'approach-topic');task(p,goal,'topic');click(p,'evidence');node(p,'reveal');expect(p.locator('.story')).to_contain_text(d['sources'][0]['text']);click(p,'explore-lenses');click(p,'evidence-diversity');expect(p.locator('.story h1')).to_have_text(d['sources'][1]['title']);click(p,'finish');click(p,'remember');p.reload();ready(p);expect(p.locator('[data-choice=resume]')).to_contain_text('other approach');click(p,'resume');node(p,'trial');expect(p.locator('#experience')).to_have_attribute('data-goal',goal);expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.locator('#reset').click();click(p,'forget')
    c.close()
    phone=({**pw.devices['iPhone 13'],'reduced_motion':'no-preference'} if engine=='webkit' else {'viewport':{'width':390,'height':844},'has_touch':True,'reduced_motion':'no-preference'});phone.pop('default_browser_type',None)
    c=b.new_context(**phone);p=c.new_page();p.goto(url);ready(p);p.wait_for_timeout(600);old=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_function("x=>document.getElementById('field').toDataURL()!==x",arg=old,polling=200,timeout=6000)

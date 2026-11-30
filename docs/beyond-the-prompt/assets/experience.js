@@ -1,5 +1,6 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),root=document.documentElement,exp=$('#experience'),scene=$('#scene'),space=$('#space'),data=JSON.parse($('#knowledge').textContent),mq=matchMedia('(prefers-reduced-motion: reduce)'),key='mofead:inquiry-003:v1';
+const graph=JSON.parse($('#narrative-data').textContent),nodes=new Map(graph.nodes.map(n=>[n.id,n]));
 const byId=(list,id)=>list.find(x=>x.id===id),goals=data.goals.map(x=>x.id),approaches=['topic','intent'],evidence=data.sources.map(x=>x.id);
 let state={node:'start',goal:null,approach:null,asked:false,selected:null,attempts:{topic:[],intent:[]},complete:[],evidence:null,seen:[]},stack=[],paused=mq.matches,raf=0,last=0,time=0,W=0,H=0,dpr=1,ctx,reading=false,remembered=null,anim=null;
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -13,7 +14,7 @@ function status(text){$('#announce').textContent=text}
 function choose(label,action,fn,desc){const b=el('button',undefined,'choice');b.type='button';b.dataset.choice=action;const labelBox=el('span',label);if(desc)labelBox.append(el('small',desc));b.append(labelBox,el('span','↗','arr'));b.lastChild.setAttribute('aria-hidden','true');b.onclick=fn;return b}
 function choiceList(items){const n=el('div',undefined,'choices');for(const a of items)n.append(choose(...a));return n}
 function story(title,body,context,em){const n=el('div',undefined,'story');if(context)n.append(el('p',context,'context'));const h=el('h1');h.append(document.createTextNode(title));if(em)h.append(document.createTextNode(' '),el('em',em));h.tabIndex=-1;n.append(h);if(body)n.append(el('p',body));return n}
-function move(node,patch={}){stack.push(copy(state));state={...state,...patch,node};render(true)}
+function move(node,patch={}){if(!nodes.get(state.node)?.next.includes(node))throw Error('Invalid narrative edge '+state.node+' → '+node);stack.push(copy(state));state={...state,...patch,node};render(true)}
 function restart(goal=null){stack=[];state={node:goal?'decision':'start',goal,approach:null,asked:false,selected:null,attempts:{topic:[],intent:[]},complete:[],evidence:null,seen:[]};render(true)}
 function begin(goal){move('decision',{goal,approach:null,selected:null})}
 function trial(approach){move('trial',{approach,selected:null})}
@@ -51,10 +52,12 @@ function render(focus=false){
   }else{
    const item=byId(data.goals,state.selected),match=item.id===g.id,detailBox=el('div',undefined,'detail');detailBox.append(el('h3',item.title),el('p',item.body));device.append(detailBox);
    device.append(el('p',match?'You found the requested information.':'This information is available, but it is not the current task. Try another route.','feedback'));
-   if(match){const opts=[];if(state.complete.length<2)opts.push(['Try the other interface','compare',()=>trial(approaches.find(x=>x!==state.approach))]);opts.push(['Explore the evidence','evidence',()=>move('evidence')]);device.append(choiceList(opts));}
+   if(match){const opts=[];if(state.complete.length<2)opts.push(['Try the other interface','compare',()=>trial(approaches.find(x=>x!==state.approach))]);opts.push(['Explore the evidence','evidence',()=>move('reveal')]);device.append(choiceList(opts));}
    else device.append(choose('Back to choices','retry',()=>move('trial',{selected:null})));
   }
   n.append(device);break;}
+ case 'reveal':{
+  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'An unexpected finding');n.append(el('p',s.text),el('p',s.limit,'compact'));const link=el('a',s.citation+' ↗','text-action');link.href=s.url;n.append(link,choiceList([[graph.reveal.nextLabel,'explore-lenses',()=>move('evidence')]]));break;}
  case 'evidence':
   world='evidence';n=story('What changed?','Your selected approach is not a universal answer. Which question should we examine next?','Choose a research lens');n.append(choiceList(data.sources.map(s=>[s.label,'evidence-'+s.id,()=>move('finding',{evidence:s.id,seen:[...new Set([...state.seen,s.id])]})])));break;
  case 'finding':{
@@ -68,10 +71,10 @@ function render(focus=false){
   options=[];if(state.complete.length<2)options.push(['Try the alternative','compare',()=>trial(approaches.find(x=>!state.complete.includes(x)))]);
   options.push(['Choose another perspective','other-evidence',()=>move('evidence')],['Remember this exploration','remember',()=>{if(remember()){const b=scene.querySelector('[data-choice=remember]');b.textContent='Saved on this browser';b.disabled=true}}],['Start a new exploration','restart',()=>restart()]);
   if(remembered)options.push(['Forget saved exploration','forget',()=>{clearMemory();render(true)}]);
-  n.append(choiceList(options));break;}
+  n.append(choiceList(options));const related=el('a','Explore a related inquiry: Beyond the Page ↗','text-action');related.href='../narrative-002/';n.append(related);break;}
  default:restart();return;
  }
- exp.dataset.world=world;scene.append(n);space.scrollTop=0;$('#back').disabled=!stack.length;const trail=$('#trail');trail.replaceChildren();const count=Math.min(12,stack.length+1);for(let i=0;i<count;i++)trail.append(el('span'));trail.setAttribute('aria-label','Your path: '+[...stack.map(x=>x.node),state.node].join(' → '));status('Exploring '+state.node);
+ const configured=nodes.get(state.node);exp.dataset.world=configured.world==='approach'?state.approach:configured.world;exp.dataset.role=configured.role;scene.append(n);space.scrollTop=0;$('#back').disabled=!stack.length;const trail=$('#trail');trail.replaceChildren();const count=Math.min(12,stack.length+1);for(let i=0;i<count;i++)trail.append(el('span'));trail.setAttribute('aria-label','Your path: '+[...stack.map(x=>x.node),state.node].join(' → '));status('Exploring '+state.node);
  if(focus){const h=scene.querySelector('h1');h?.focus({preventScroll:true})}
  if(!paused&&!mq.matches&&scene.animate)anim=scene.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.68,.32,1)'});
  resize();

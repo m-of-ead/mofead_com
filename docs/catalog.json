@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "publication": "public-review",
+  "objects": [
+    {
+      "id": "inquiry-002",
+      "version": "0.1.0",
+      "title": "What if the web no longer needed a page?",
+      "label": "Beyond the Page",
+      "status": "experimental-draft",
+      "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.",
+      "summaryKind": "concept-summary",
+      "representations": {
+        "experience": "https://m-of-ead.github.io/mofead_com/narrative-002/",
+        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/read/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/object.json",
+        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/narrative.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/versions/0.1.0/010/c618478f9c32db16b965535cb9ab2915db2eade8/object.json"
+      },
+      "relations": [
+        {
+          "target": "inquiry-003",
+          "kind": "related-to",
+          "reason": "Explore how human–AI collaboration shapes creative decisions."
+        }
+      ]
+    },
+    {
+      "id": "inquiry-003",
+      "version": "0.2.0-preview",
+      "title": "Beyond the Prompt",
+      "label": "Beyond the Prompt",
+      "status": "Illustrative interactive inquiry, not a controlled study",
+      "summary": "Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief.",
+      "summaryKind": "hypothesis",
+      "representations": {
+        "experience": "https://m-of-ead.github.io/mofead_com/beyond-the-prompt/",
+        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/read/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/object.json",
+        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/narrative.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/versions/0.2.0-preview/010/6c9657782a50c37b7f149000a1cefa3b07375552/object.json"
+      },
+      "relations": [
+        {
+          "target": "inquiry-002",
+          "kind": "related-to",
+          "reason": "Explore how one knowledge source can support different expressions."
+        }
+      ]
+    }
+  ]
+}

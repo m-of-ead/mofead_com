@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0",
+  "objectId": "inquiry-002",
+  "entry": "container",
+  "kind": "sequence",
+  "reading": "always-available",
+  "nodes": [
+    {
+      "name": "Container",
+      "lines": [
+        [
+          "One",
+          "idea."
+        ],
+        [
+          "One",
+          "page."
+        ]
+      ],
+      "accent": [
+        1,
+        1
+      ],
+      "n": "At M of EAD, we explore what humans and AI can think and create together. Start with a question: What if the web no longer needed a page? Publish it, and the idea and its appearance travel together.",
+      "nextLabel": "Break the frame",
+      "seconds": 11,
+      "id": "container",
+      "role": "encounter",
+      "claims": [],
+      "next": [
+        "conflict"
+      ]
+    },
+    {
+      "name": "Conflict",
+      "lines": [
+        [
+          "The",
+          "page"
+        ],
+        [
+          "became",
+          "the"
+        ],
+        [
+          "boundary."
+        ]
+      ],
+      "accent": [
+        2,
+        0
+      ],
+      "n": "Imagine a person who wants to explore the idea, and an AI agent that needs the underlying text. If the page is our only expression, changing the experience means rebuilding the container.",
+      "nextLabel": "Release the idea",
+      "seconds": 10,
+      "id": "conflict",
+      "role": "tension",
+      "claims": [],
+      "next": [
+        "release"
+      ]
+    },
+    {
+      "name": "Release",
+      "lines": [
+        [
+          "What",
+          "if"
+        ],
+        [
+          "the",
+          "idea"
+        ],
+        [
+          "could",
+          "move?"
+        ]
+      ],
+      "accent": [
+        2,
+        1
+      ],
+      "n": "Give the thought its own stable source: words, evidence and attribution. Then let the experience evolve around it.",
+      "nextLabel": "See two expressions",
+      "seconds": 7,
+      "id": "release",
+      "role": "release",
+      "claims": [
+        "separate-knowledge"
+      ],
+      "next": [
+        "expression"
+      ]
+    },
+    {
+      "name": "Expression",
+      "lines": [
+        [
+          "One",
+          "source."
+        ],
+        [
+          "Many",
+          "lives."
+        ]
+      ],
+      "accent": [
+        1,
+        1
+      ],
+      "n": "Try the same idea in two forms. Its wording stays fixed, even when the medium changes.",
+      "nextLabel": "Check the evidence",
+      "seconds": 13,
+      "id": "expression",
+      "role": "comparison",
+      "claims": [],
+      "next": [
+        "evidence"
+      ]
+    },
+    {
+      "name": "Evidence",
+      "lines": [
+        [
+          "Not",
+          "just"
+        ],
+        [
+          "a",
+          "metaphor."
+        ]
+      ],
+      "accent": [
+        1,
+        1
+      ],
+      "n": "Two documented capabilities suggest that presentation and accessible content need not be the same thing.",
+      "nextLabel": "Ask what remains",
+      "seconds": 15,
+      "id": "evidence",
+      "role": "evidence",
+      "claims": [
+        "search-eligibility",
+        "markdown-negotiation"
+      ],
+      "next": [
+        "question"
+      ]
+    },
+    {
+      "name": "Question",
+      "lines": [
+        [
+          "Change",
+          "the"
+        ],
+        [
+          "experience."
+        ],
+        [
+          "Keep",
+          "the",
+          "meaning."
+        ]
+      ],
+      "accent": [
+        2,
+        2
+      ],
+      "nRef": "/claims/3/text",
+      "nextLabel": "Replay",
+      "seconds": 10,
+      "id": "question",
+      "role": "reflection",
+      "claims": [
+        "comprehension-question"
+      ],
+      "next": [
+        "container"
+      ]
+    }
+  ]
+}

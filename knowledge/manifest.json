@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0",
+  "contractRevision": "010",
+  "baseUrl": "https://m-of-ead.github.io/mofead_com/",
+  "publication": "public-review",
+  "objects": [
+    {
+      "id": "inquiry-002",
+      "slug": "beyond-the-page",
+      "label": "Beyond the Page",
+      "route": "narrative-002",
+      "summaryRef": "/summary",
+      "summaryKind": "concept-summary",
+      "scriptId": "object-data",
+      "adapter": "page-v1",
+      "origin": {
+        "commit": "9901409c78271243555d084583b180f7254e17c6",
+        "path": "docs/narrative-002/object.json",
+        "blob": "c618478f9c32db16b965535cb9ab2915db2eade8"
+      },
+      "claims": [
+        {
+          "id": "search-eligibility",
+          "kind": "evidence",
+          "textRef": "/claims/0/text",
+          "sourceIds": [
+            "google"
+          ],
+          "limitRefs": []
+        },
+        {
+          "id": "markdown-negotiation",
+          "kind": "evidence",
+          "textRef": "/claims/1/text",
+          "sourceIds": [
+            "cloudflare"
+          ],
+          "limitRefs": []
+        },
+        {
+          "id": "separate-knowledge",
+          "kind": "hypothesis",
+          "textRef": "/claims/2/text",
+          "sourceIds": [],
+          "limitRefs": []
+        },
+        {
+          "id": "comprehension-question",
+          "kind": "open-question",
+          "textRef": "/claims/3/text",
+          "sourceIds": [],
+          "limitRefs": []
+        }
+      ],
+      "context": [],
+      "limitRefs": [
+        "/claims/3/text"
+      ],
+      "relations": [
+        {
+          "target": "inquiry-003",
+          "kind": "related-to",
+          "reason": "Explore how human–AI collaboration shapes creative decisions."
+        }
+      ]
+    },
+    {
+      "id": "inquiry-003",
+      "slug": "beyond-the-prompt",
+      "label": "Beyond the Prompt",
+      "route": "beyond-the-prompt",
+      "summaryRef": "/hypothesis",
+      "summaryKind": "hypothesis",
+      "scriptId": "knowledge",
+      "adapter": "prompt-v1",
+      "origin": {
+        "commit": "9901409c78271243555d084583b180f7254e17c6",
+        "path": "docs/beyond-the-prompt/object.json",
+        "blob": "6c9657782a50c37b7f149000a1cefa3b07375552"
+      },
+      "claims": [
+        {
+          "id": "evidence-synergy",
+          "kind": "evidence",
+          "textRef": "/sources/0/text",
+          "titleRef": "/sources/0/title",
+          "sourceIds": [
+            "synergy"
+          ],
+          "limitRefs": [
+            "/sources/0/limit"
+          ]
+        },
+        {
+          "id": "evidence-diversity",
+          "kind": "evidence",
+          "textRef": "/sources/1/text",
+          "titleRef": "/sources/1/title",
+          "sourceIds": [
+            "diversity"
+          ],
+          "limitRefs": [
+            "/sources/1/limit"
+          ]
+        },
+        {
+          "id": "evidence-agency",
+          "kind": "evidence",
+          "textRef": "/sources/2/text",
+          "titleRef": "/sources/2/title",
+          "sourceIds": [
+            "agency"
+          ],
+          "limitRefs": [
+            "/sources/2/limit"
+          ]
+        },
+        {
+          "id": "bounded-questioning",
+          "kind": "hypothesis",
+          "textRef": "/hypothesis",
+          "sourceIds": [],
+          "limitRefs": [
+            "/limitation"
+          ]
+        },
+        {
+          "id": "collaboration-question",
+          "kind": "open-question",
+          "textRef": "/question",
+          "sourceIds": [],
+          "limitRefs": []
+        }
+      ],
+      "context": [
+        {
+          "id": "brief",
+          "title": "Brief and setting",
+          "textRefs": [
+            "/brief",
+            "/setting"
+          ]
+        },
+        {
+          "id": "approach-topic",
+          "titleRef": "/approaches/0/name",
+          "textRefs": [
+            "/approaches/0/description"
+          ]
+        },
+        {
+          "id": "approach-intent",
+          "titleRef": "/approaches/1/name",
+          "textRefs": [
+            "/approaches/1/description"
+          ]
+        },
+        {
+          "id": "payload-route",
+          "titleRef": "/goals/0/title",
+          "textRefs": [
+            "/goals/0/situation",
+            "/goals/0/task",
+            "/goals/0/question",
+            "/goals/0/body",
+            "/goals/0/reflection"
+          ]
+        },
+        {
+          "id": "payload-offline",
+          "titleRef": "/goals/1/title",
+          "textRefs": [
+            "/goals/1/situation",
+            "/goals/1/task",
+            "/goals/1/question",
+            "/goals/1/body",
+            "/goals/1/reflection"
+          ]
+        },
+        {
+          "id": "payload-help",
+          "titleRef": "/goals/2/title",
+          "textRefs": [
+            "/goals/2/situation",
+            "/goals/2/task",
+            "/goals/2/question",
+            "/goals/2/body",
+            "/goals/2/reflection"
+          ]
+        },
+        {
+          "id": "payload-nearby",
+          "titleRef": "/goals/3/title",
+          "textRefs": [
+            "/goals/3/situation",
+            "/goals/3/task",
+            "/goals/3/question",
+            "/goals/3/body",
+            "/goals/3/reflection"
+          ]
+        }
+      ],
+      "limitRefs": [
+        "/limitation"
+      ],
+      "relations": [
+        {
+          "target": "inquiry-002",
+          "kind": "related-to",
+          "reason": "Explore how one knowledge source can support different expressions."
+        }
+      ]
+    }
+  ]
+}

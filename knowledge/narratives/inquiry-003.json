@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0",
+  "objectId": "inquiry-003",
+  "entry": "start",
+  "kind": "branching",
+  "reading": "always-available",
+  "nodes": [
+    {
+      "id": "start",
+      "role": "encounter",
+      "world": "start",
+      "next": [
+        "goals"
+      ],
+      "claims": []
+    },
+    {
+      "id": "goals",
+      "role": "context",
+      "world": "choice",
+      "next": [
+        "decision"
+      ],
+      "claims": []
+    },
+    {
+      "id": "decision",
+      "role": "commitment",
+      "world": "choice",
+      "next": [
+        "challenge",
+        "trial"
+      ],
+      "claims": []
+    },
+    {
+      "id": "challenge",
+      "role": "tension",
+      "world": "challenge",
+      "next": [
+        "trial"
+      ],
+      "claims": []
+    },
+    {
+      "id": "trial",
+      "role": "experiment",
+      "world": "approach",
+      "next": [
+        "detail"
+      ],
+      "claims": []
+    },
+    {
+      "id": "detail",
+      "role": "consequence",
+      "world": "approach",
+      "next": [
+        "trial",
+        "reveal"
+      ],
+      "claims": []
+    },
+    {
+      "id": "reveal",
+      "role": "reversal",
+      "world": "evidence",
+      "next": [
+        "evidence"
+      ],
+      "claims": [
+        "evidence-synergy"
+      ]
+    },
+    {
+      "id": "evidence",
+      "role": "choice",
+      "world": "evidence",
+      "next": [
+        "finding"
+      ],
+      "claims": []
+    },
+    {
+      "id": "finding",
+      "role": "evidence",
+      "world": "evidence",
+      "next": [
+        "end",
+        "evidence"
+      ],
+      "claims": [
+        "evidence-synergy",
+        "evidence-diversity",
+        "evidence-agency"
+      ]
+    },
+    {
+      "id": "end",
+      "role": "reflection",
+      "world": "end",
+      "next": [
+        "trial",
+        "evidence"
+      ],
+      "claims": [
+        "bounded-questioning",
+        "collaboration-question"
+      ]
+    }
+  ],
+  "reveal": {
+    "title": "Two minds. Not always better.",
+    "lead": "You completed a task. Did collaboration make the design better? We need evidence.",
+    "sourceId": "synergy",
+    "claimId": "evidence-synergy",
+    "nextLabel": "Look at the trade-offs"
+  }
+}

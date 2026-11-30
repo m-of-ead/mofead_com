@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "M of EAD knowledge object v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contractRevision",
+    "id",
+    "version",
+    "slug",
+    "title",
+    "status",
+    "publication",
+    "language",
+    "summary",
+    "summaryKind",
+    "question",
+    "claims",
+    "sources",
+    "context",
+    "limitations",
+    "relations",
+    "representations",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^inquiry-[0-9]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "publication": {
+      "const": "public-review"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "summaryKind": {
+      "enum": [
+        "hypothesis",
+        "concept-summary"
+      ]
+    },
+    "question": {
+      "type": "string"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "sourceIds",
+          "limitations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "evidence",
+              "hypothesis",
+              "open-question",
+              "interpretation",
+              "illustrative"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "context": {
+      "type": "array"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relations": {
+      "type": "array"
+    },
+    "representations": {
+      "type": "object",
+      "required": [
+        "experience",
+        "read",
+        "markdown",
+        "json",
+        "narrative",
+        "versionedJson"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "authoringPath",
+        "sourceGitBlob",
+        "migrationOrigin"
+      ]
+    }
+  }
+}
