@@ -86,6 +86,21 @@ try:
    p.locator('#reset').click();start(p,'route');click(p,'direct');tap_visible(p.locator('#advance'));node(p,'reveal');expect(p.locator('.trial-observation')).to_contain_text('skipped')
    print(engine,'PASS all 32 goal/approach/selection paths, visible touch continuation, skip without false completion',flush=True)
    c.close()
+   # Continuous visual state: same SVG and path nodes, not swapped illustrations.
+   c=b.new_context(viewport={'width':390,'height':844},reduced_motion='no-preference');p=c.new_page();p.goto(url);ready(p)
+   p.evaluate("()=>{window.__atlas=document.querySelector('[data-living-atlas]');window.__human=__atlas.querySelector('[data-atlas-route=human]');window.__city=__atlas.querySelector('[data-atlas-city]')}")
+   click(p,'start');node(p,'goals');before=p.locator('[data-atlas-route=human]').get_attribute('d');click(p,'goal-route');node(p,'decision')
+   assert p.evaluate("document.querySelector('[data-living-atlas]')===__atlas && document.querySelector('[data-atlas-route=human]')===__human && document.querySelector('[data-atlas-city]')===__city")
+   p.wait_for_function("x=>document.querySelector('[data-atlas-route=human]').getAttribute('d')!==x && document.querySelector('[data-living-atlas]').dataset.transition==='moving'",arg=before,timeout=3000)
+   mid=p.locator('[data-atlas-route=human]').get_attribute('d');p.locator('#motion').click();frozen=p.locator('[data-atlas-route=human]').get_attribute('d');p.wait_for_timeout(350);assert frozen==p.locator('[data-atlas-route=human]').get_attribute('d')
+   p.locator('#motion').click();expect(p.locator('[data-living-atlas]')).to_have_attribute('data-transition','settled',timeout=3500);settled=p.locator('[data-atlas-route=human]').get_attribute('d');assert settled!=before and settled!=mid
+   click(p,'question');node(p,'challenge');expect(p.locator('figure')).to_have_attribute('data-atlas-asked','true');click(p,'approach-intent');node(p,'trial');assert p.evaluate("document.querySelector('[data-living-atlas]')===__atlas")
+   click(p,'payload-offline');node(p,'detail');expect(p.locator('figure')).to_have_attribute('data-atlas-observed','offline');expect(p.locator('figure')).to_have_attribute('data-atlas-goal','route');expect(p.locator('[data-living-atlas]')).to_have_attribute('data-transition','settled',timeout=3500);obs=p.locator('[data-atlas-route=observed]').get_attribute('d');assert obs!=p.locator('[data-atlas-route=human]').get_attribute('d')
+   click(p,'evidence');node(p,'reveal');expect(p.locator('[data-living-atlas]')).to_have_attribute('data-transition','settled',timeout=3500);assert p.evaluate("document.querySelector('[data-living-atlas]')===__atlas");assert float(p.locator('[data-atlas-route=shared]').get_attribute('opacity'))==1
+   p.screenshot(path=str(OUT/f'{engine}-living-atlas-reveal.png'));click(p,'compose');node(p,'end');p.locator('#back').click();node(p,'reveal');assert p.evaluate("document.querySelector('[data-living-atlas]')===__atlas")
+   p.locator('#reset').click();node(p,'start');expect(p.locator('[data-living-atlas]')).to_have_attribute('data-transition','settled',timeout=3500);assert float(p.locator('[data-atlas-route=human]').get_attribute('opacity'))==0
+   print(engine,'PASS persistent city/routes, in-flight geometry, pause/resume, observed mismatch, synthesis, interrupted back/reset',flush=True);c.close()
+   c=b.new_context(viewport={'width':390,'height':620},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p);start(p,'help');expect(p.locator('[data-living-atlas]')).to_have_attribute('data-transition','settled');frozen=p.locator('[data-atlas-route=human]').get_attribute('d');p.wait_for_timeout(250);assert frozen==p.locator('[data-atlas-route=human]').get_attribute('d');c.close()
    # Every goal and evidence route; explicit back restores state.
    c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
    for goal in ['help','nearby']:
