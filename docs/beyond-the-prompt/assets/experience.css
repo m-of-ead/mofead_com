@@ -22,7 +22,7 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
 .visual-story .scene-copy h1{font-size:clamp(44px,6.7vw,91px)}
 .visual-story .scene-actions .choices{margin-top:12px}
 .narrative-art{grid-column:2;grid-row:1/3;align-self:center;min-width:0;margin:0;padding:0 0 10px;max-width:510px;width:100%;justify-self:center}
-.narrative-art svg{display:block;width:100%;height:auto;max-height:360px;overflow:visible}
+.narrative-art > svg{display:block;width:100%;height:auto;max-height:360px;overflow:visible}
 .narrative-art figcaption{font-size:13px;line-height:1.42;margin:8px auto 0;max-width:34ch;text-align:center;font-weight:500}
 .art-strong,.art-fine,.art-dash{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .art-strong{stroke-width:2.6}.art-fine{stroke-width:1;opacity:.43}.art-dash{stroke-width:1.5;stroke-dasharray:3 6;opacity:.8}.art-wash{fill:currentColor;opacity:.085;stroke:none}.art-accent{fill:var(--accent);stroke:currentColor;stroke-width:1.5}
@@ -47,18 +47,18 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  .visual-story .scene-copy h1{font-size:clamp(38px,9.8vw,64px);line-height:1.02;margin-bottom:12px}
  .visual-story .scene-copy p{margin-bottom:10px}
  .narrative-art{width:100%;padding:0;margin:0 auto;max-width:330px}
- .narrative-art svg{max-height:178px}
+ .narrative-art > svg{max-height:178px}
  .narrative-art figcaption{font-size:12px;margin-top:3px}
  .choice .choice-glyph{width:24px;height:24px}
  .trial-legend{margin:9px 0 12px}
 }
 @media(max-height:650px) and (max-width:760px){
- .narrative-art svg{max-height:108px}.narrative-art figcaption{font-size:11px;line-height:1.3}
+ .narrative-art > svg{max-height:108px}.narrative-art figcaption{font-size:11px;line-height:1.3}
  .ready .visual-story .scene-copy h1{font-size:clamp(34px,6.8vh,52px)}
  .visual-story{gap:8px}
  .visual-story .scene-actions .choices{margin-top:4px}
 }
-@media(max-width:350px){.trail .chapter-label{gap:5px;font-size:11px}.choice .choice-glyph{width:21px;height:21px}.narrative-art svg{max-height:120px}}
+@media(max-width:350px){.trail .chapter-label{gap:5px;font-size:11px}.choice .choice-glyph{width:21px;height:21px}.narrative-art > svg{max-height:120px}}
 
 /* Synergy is a goal and an invitation to investigate, not an asserted experiment result. */
 .synergy-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:20px 0 12px}
@@ -74,7 +74,7 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
 /* 012c: state-derived illustration and a tangible shared brief. */
 .experience{--fusion-human:#a82d27;--fusion-ai:#2816b6;--fusion-light:#f9f8ef}
 .experience[data-world=end]{--fusion-human:#ff916d;--fusion-ai:#b3a4ff;--fusion-light:#dcf979}
-.fusion-art svg{overflow:visible;max-height:430px}
+.fusion-art > svg{overflow:visible;max-height:430px}
 .fusion-input{fill:none;stroke-width:1.5;stroke-linecap:round}
 .fusion-input.human{stroke:var(--fusion-human)}.fusion-input.ai{stroke:var(--fusion-ai)}
 .fusion-ring{fill:none;stroke:currentColor;stroke-width:1}
@@ -98,18 +98,18 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  [data-node=reveal] .visual-story .scene-copy h1{font-size:clamp(36px,9vw,55px);margin-bottom:8px}
  [data-node=reveal] .scene-copy .context{margin-bottom:9px!important}
  [data-node=reveal] .scene-copy p{margin-bottom:7px}
- [data-node=reveal] .fusion-art svg,.experience[data-node=end] .fusion-art svg{max-height:174px}
+ [data-node=reveal] .fusion-art > svg,.experience[data-node=end] .fusion-art > svg{max-height:174px}
  [data-node=reveal] .scene-actions .choices{margin-top:0}
  [data-node=reveal] .choice{min-height:48px;padding:9px 0}
  [data-node=reveal] .narrative-art figcaption{max-width:42ch;font-size:11px}
- [data-node=decision] .narrative-art svg{max-height:145px}
+ [data-node=decision] .narrative-art > svg{max-height:145px}
  .shared-brief{margin-top:4px}
 }
 @media(max-height:650px) and (max-width:760px){
- [data-node=reveal] .fusion-art svg,.experience[data-node=end] .fusion-art svg{max-height:132px}
+ [data-node=reveal] .fusion-art > svg,.experience[data-node=end] .fusion-art > svg{max-height:132px}
  [data-node=reveal] .visual-story .scene-copy h1{font-size:clamp(32px,6.8vh,48px)}
  [data-node=reveal] .scene-copy .fusion-direction{font-size:12px}
- [data-node=decision] .narrative-art svg{max-height:85px}
+ [data-node=decision] .narrative-art > svg{max-height:85px}
  [data-node=decision] .visual-story .scene-copy h1{font-size:clamp(32px,6.5vh,44px);margin-bottom:8px}
  [data-node=decision] .narrative-art figcaption{display:none}
  [data-node=decision] .scene-copy .context{margin-bottom:8px!important}
@@ -122,7 +122,7 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
 #back .back-icon{transform:rotate(180deg)}
 .choice svg.arr{width:20px;height:20px;margin:0;opacity:.78}
 .choice .choice-glyph{width:25px;height:25px}
-.narrative-art.atlas-art svg{border-radius:16px;filter:drop-shadow(0 14px 20px #171d351a)}
+.narrative-art.atlas-art > svg{border-radius:16px;filter:drop-shadow(0 14px 20px #171d351a)}
 .narrative-art figcaption{max-width:48ch;font-size:12px}
 .experience[data-node=trial] #field,.experience[data-node=detail] #field{opacity:.07}
 .trial .story h1{font-size:clamp(40px,5vw,76px)}
@@ -139,7 +139,6 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
 .device .choices .choice{min-height:44px;font-size:15px;padding:9px 0}
 .trial-observation{border-left:2px solid currentColor;padding:4px 0 4px 12px}
 @media(max-width:760px){
- .ready[data-unused] .space{padding:0}
  footer{gap:6px}
  .advance-button{font-size:13px;padding-inline:10px;gap:4px}
  .advance-button svg{width:16px;height:16px}
@@ -157,8 +156,8 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  .trial .device .detail h3{font-size:20px}
  .trial .device .detail p{font-size:14px;line-height:1.4}
  .trial .device .feedback{padding:8px;font-size:12px;line-height:1.35}
- .experience[data-node=decision] .atlas-art svg,.experience[data-node=challenge] .atlas-art svg{max-height:150px}
- .experience[data-node=reveal] .atlas-art svg,.experience[data-node=end] .atlas-art svg{max-height:174px}
+ .experience[data-node=decision] .atlas-art > svg,.experience[data-node=challenge] .atlas-art > svg{max-height:150px}
+ .experience[data-node=reveal] .atlas-art > svg,.experience[data-node=end] .atlas-art > svg{max-height:174px}
 }
 @media(max-width:350px){
  .advance-button{padding-inline:8px;font-size:12px}
@@ -169,8 +168,8 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  .trail .chapter-ticks{width:70px}
 }
 @media(max-height:650px) and (max-width:760px){
- .experience[data-node=decision] .atlas-art svg,.experience[data-node=challenge] .atlas-art svg{max-height:92px}
- .experience[data-node=reveal] .atlas-art svg,.experience[data-node=end] .atlas-art svg{max-height:132px}
+ .experience[data-node=decision] .atlas-art > svg,.experience[data-node=challenge] .atlas-art > svg{max-height:92px}
+ .experience[data-node=reveal] .atlas-art > svg,.experience[data-node=end] .atlas-art > svg{max-height:132px}
  .experience[data-node=trial] .trial .story h1,.experience[data-node=detail] .trial .story h1{font-size:28px;margin-bottom:5px}
  .experience[data-node=trial] .trial .story p,.experience[data-node=detail] .trial .story p{margin-bottom:6px}
 }

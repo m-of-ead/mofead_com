@@ -33,7 +33,7 @@ try:
    for w,h in [(1440,900),(390,844),(390,620),(320,568),(844,390)]:
     c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce')
     p=c.new_page();errors=[];external=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:external.append(r.url) if not r.url.startswith(base) else None)
-    p.goto(url);ready(p);fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','brief');expect(p.locator('figure[data-art=city] svg')).to_be_visible();expect(p.locator('.story')).to_contain_text('You are the designer');assert p.evaluate('Object.keys(window.MofeadPhosphor).length')==17;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
+    p.goto(url);ready(p);fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','brief');expect(p.locator('figure[data-art=city] > svg')).to_be_visible();expect(p.locator('.story')).to_contain_text('You are the designer');assert p.evaluate('Object.keys(window.MofeadPhosphor).length')==17;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
     click(p,'start');node(p,'goals');expect(p.locator('figure[data-art=city]')).to_be_visible();assert p.locator('.choices button .choice-glyph[data-phosphor]:not(.arr)').count()==4;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-goals.png'));click(p,'goal-route');node(p,'decision');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','choice');expect(p.locator('figure[data-art=fork]')).to_be_visible();expect(p.locator('.story')).to_contain_text('The original brief');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-decision.png'));click(p,'direct');node(p,'trial');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','trial');assert p.locator('.device .choice-glyph[data-phosphor]:not(.arr)').count()==4
     p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-topic.png'))
     click(p,'payload-offline');node(p,'detail');expect(p.locator('.feedback')).to_contain_text('not the current task');click(p,'retry');task(p,'route','topic');click(p,'compare');node(p,'trial');fit(p)
@@ -68,7 +68,6 @@ try:
    c.close()
    # No-answer gate regression: every possible choice in either prototype can advance.
    c=b.new_context(viewport={'width':390,'height':620},has_touch=True,is_mobile=engine!='firefox',reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
-   failures=[]
    def tap_visible(locator):
     expect(locator).to_be_in_viewport(ratio=0.9)
     r=locator.bounding_box();assert r and r['height']>=44,r
