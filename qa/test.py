@@ -22,7 +22,8 @@ results={}
 def save(key,val):
     results[key]=val; print(key,json.dumps(val),flush=True);(OUT/'results.json').write_text(json.dumps(results,indent=2))
 def ready(p):
-    p.wait_for_function("document.documentElement.dataset.ready==='ready'",timeout=20000)
+    try:p.wait_for_function("document.documentElement.dataset.ready==='ready'",timeout=20000)
+    except Exception as error:raise AssertionError(p.evaluate("({ready:document.documentElement.dataset.ready,reason:document.documentElement.dataset.readyReason,faces:Array.from(document.fonts,f=>[f.family,f.status])})")) from error
     assert p.locator('#world').is_visible()
     faces=p.evaluate("Array.from(document.fonts,f=>({family:f.family,status:f.status}))")
     assert all(f['status']=='loaded' for f in faces) and len(faces)==2,faces
@@ -46,7 +47,7 @@ try:
                     p.on('response',lambda r:requests.update({r.url.split(url,1)[-1]:{'status':r.status,'type':r.headers.get('content-type','')}}))
                     p.goto(url);faces=ready(p);content(p);check_overflow(p)
                     assert p.title()=='M of EAD — Thoughtfield'
-                    for path in ['assets/site.css','assets/experience.js','assets/fonts/bricolage-variable.woff2','assets/fonts/instrument-serif-italic.woff2']:
+                    for path in ['assets/fonts.css','assets/site.css','assets/experience.js','assets/fonts/bricolage-variable.woff2','assets/fonts/instrument-serif-italic.woff2']:
                         assert requests.get(path,{}).get('status')==200,(engine,path,requests)
                     assert 'text/css' in requests['assets/site.css']['type']
                     assert 'javascript' in requests['assets/experience.js']['type']
