@@ -1,11 +1,11 @@
 name: Knowledge core and narrative acceptance
 on:
   push:
-    branches: ['exploration/knowledge-core-010']
+    branches: ['exploration/knowledge-core-010', 'exploration/reader-continuity-011']
 permissions:
   contents: read
 concurrency:
-  group: knowledge-core
+  group: knowledge-core-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   contract:
@@ -29,6 +29,7 @@ jobs:
       - run: |
           /tmp/mofead-qa/bin/python qa/narrative-002.py
           /tmp/mofead-qa/bin/python qa/branching-inquiry.py
+          /tmp/mofead-qa/bin/python qa/reader-continuity.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -36,5 +37,6 @@ jobs:
           path: |
             qa-narrative-evidence/
             qa-branching-evidence/
+            qa-reader-evidence/
           if-no-files-found: warn
           retention-days: 7

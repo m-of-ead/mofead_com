@@ -38,6 +38,12 @@ try:
   for block in o['context']:assert all(v in t and v in md for v in block['text'])
   for s in o['sources']:assert s['url'] in page.links and s['url'] in md
   assert len(page.alts)==2
+  assert {'reader-main','claims','limitations','sources','related-inquiries'} <= page.ids
+  assert all(a[1:] in page.ids for a in page.links if a.startswith('#')),page.links
+  for c in o['claims']:
+   assert page.links.count('#'+c['id']) >= 2+len(c['sourceIds']),c['id']
+   for sid in c['sourceIds']:assert '#source-'+sid in page.links
+  assert 'aria-label="On this page"' in html and 'class="reader-skip"' in html
   ver,_=get(local(refs['versionedJson']));assert ver==obj
   raw=(ROOT/o['provenance']['authoringPath']).read_bytes()
   assert hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()==o['provenance']['sourceGitBlob']

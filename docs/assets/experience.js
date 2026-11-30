@@ -1,6 +1,21 @@
 document.documentElement.dataset.ready='pending';
 
-(async()=>{const root=document.documentElement,$=s=>document.querySelector(s),d=JSON.parse($('#object-data').textContent);let deadline;$('#retry').onclick=()=>location.reload();try{await Promise.race([Promise.all([['420 32px Bricolage','Bricolage'],['italic 400 32px Instrument','Instrument']].map(async([spec,name])=>{const f=await document.fonts.load(spec,'An idea, rather than the idea itself.');if(!f.some(a=>a.status==='loaded'&&a.family.replace(/["']/g,'')===name))throw Error(name)})),new Promise((_,reject)=>deadline=setTimeout(()=>reject(Error('Font timeout')),8000))]);await document.fonts.ready}catch(e){root.dataset.ready='failed';$('#gate-text').textContent='Static view · Brand font unavailable. Topics still work.';return}finally{clearTimeout(deadline)}
+(async()=>{const root=document.documentElement,$=s=>document.querySelector(s),d=JSON.parse($('#object-data').textContent);let deadline;$('#retry').onclick=()=>{const u=new URL(location.href);u.searchParams.set('font-retry',String(Date.now()));location.assign(u.href)};try{
+ // On explicit retry, replace only the font stylesheet with newly declared local FontFace objects.
+ // The browser must not reuse the failed CSS face, even if a normal reload reuses its cache.
+ const retry=new URL(location.href).searchParams.get('font-retry');
+ if(retry&&/^\d{1,16}$/.test(retry)){
+  const sheet=document.querySelector('link[data-brand-fonts]');
+  if(!sheet)throw Error('Missing brand font stylesheet');
+  const fresh=file=>{const u=new URL('fonts/'+file,sheet.href);u.searchParams.set('font-retry',retry);return 'url("'+u.href+'") format("woff2")'};
+  const faces=[
+   new FontFace('Bricolage',fresh('bricolage-variable.woff2'),{weight:'200 800',stretch:'75% 100%',display:'swap'}),
+   new FontFace('Instrument',fresh('instrument-serif-italic.woff2'),{style:'italic',weight:'400',display:'swap'})
+  ];
+  sheet.remove();
+  for(const face of faces)document.fonts.add(face);
+ }
+ await Promise.race([Promise.all([['420 32px Bricolage','Bricolage'],['italic 400 32px Instrument','Instrument']].map(async([spec,name])=>{const f=await document.fonts.load(spec,'An idea, rather than the idea itself.');if(!f.some(a=>a.status==='loaded'&&a.family.replace(/["']/g,'')===name))throw Error(name)})),new Promise((_,reject)=>deadline=setTimeout(()=>reject(Error('Font timeout')),8000))]);await document.fonts.ready}catch(e){root.dataset.ready='failed';root.dataset.readyReason=String(e?.message||e);$('#gate-text').textContent='Static view · Brand font unavailable. Topics still work.';return}finally{clearTimeout(deadline)}
 const field=$('#field'),canvas=$('#canvas'),ctx=canvas.getContext('2d',{alpha:true}),mq=matchMedia('(prefers-reduced-motion: reduce)');if(!ctx){root.dataset.ready='failed';$('#gate-text').textContent='Static view · Canvas unavailable. Topics still work.';return}const tau=Math.PI*2,step=tau/5;
 const label=['The idea','Search','Markdown','Hypothesis','Open question'];const src=new Map(d.sources.map(s=>[s.id,s]));const objects=[{kind:'An open inquiry',html:'A page can be one expression of <em>an idea,</em> rather than the idea itself.',text:d.summary.split('. ',1)[0]+'.',note:d.summary.slice(d.summary.indexOf('. ')+2)},...d.claims.map(c=>({kind:c.kind,text:c.text,ref:src.get(c.source)}))];const buttons=[];let idx=0,angle=0,target=0,from=0,started=0,raf=0,lastPaint=0,paused=mq.matches,phase=0,orientation=.24,drag=null,reading=false,W=0,H=0,DPR=1;
 for(let i=0;i<5;i++){const b=document.createElement('button');b.className='node';b.dataset.index=String(i);b.innerHTML='<span class="dot" aria-hidden="true"></span><span></span>';b.lastElementChild.textContent=label[i];b.setAttribute('aria-label','Explore '+label[i]);b.setAttribute('aria-pressed','false');b.onclick=()=>select(i);$('#nodes').append(b);buttons.push(b)}
