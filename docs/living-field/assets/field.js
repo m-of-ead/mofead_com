@@ -1,0 +1,46 @@
+(async()=>{
+'use strict';
+const root=document.documentElement,$=s=>document.querySelector(s),stage=$('.stage'),svg=$('#art'),d=JSON.parse($('#object-data').textContent),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const worlds=[{world:'entry',name:'Idea'},{world:'evidence',name:'Search'},{world:'evidence',name:'Markdown'},{world:'possibility',name:'Possibility'},{world:'question',name:'Question'}];
+const NS='http://www.w3.org/2000/svg';let index=0,seed=17,trail=[0],paused=reduce.matches,reading=false;
+const sources=new Map(d.sources.map(s=>[s.id,s]));
+const sourceLinks={1:'Search evidence',2:'Markdown evidence',3:'Follow the hypothesis',4:'Consider the open question',0:'Return to the idea'};
+const next={0:[1,3],1:[2,3],2:[3,4],3:[1,4],4:[2,0]};
+const palettes={entry:['#141c1e','#2c4241','#6e9186','#d8d8b7','#f2edd5','#c49a71'],evidence:['#e5e7e4','#b3c6be','#538a7f','#294b46','#edf2e8','#d9be91'],possibility:['#e8ddca','#bb9c80','#8e5b47','#523e37','#f8f0d5','#d0b07f'],question:['#222735','#354568','#687ca6','#a4b2d1','#edf0f6','#a3b1d7']};
+function el(tag,attrs,parent){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);parent?.appendChild(n);return n}
+function rnd(n){let x=Math.sin((n+seed)*12.9898)*43758.5453;return x-Math.floor(x)}
+function path(f,n=84){let s='';for(let i=0;i<=n;i++){let p=f(i/n);s+=(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)}return s}
+function gradient(defs,id,colors,vertical=false){let g=el('linearGradient',{id,x1:'0%',y1:'0%',x2:vertical?'0%':'100%',y2:'100%'},defs);colors.forEach(([offset,color,alpha])=>el('stop',{offset,'stop-color':color,'stop-opacity':alpha??1},g))}
+function artwork(){const world=worlds[index].world,c=palettes[world],mobile=innerWidth<=760,wide=mobile?720:1440,H=900;svg.setAttribute('viewBox',`0 0 ${wide} ${H}`);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.replaceChildren();let defs=el('defs',{},svg);gradient(defs,'sheet',[[0,c[1],.18],[.28,c[2],.78],[.49,c[4],.91],[.53,c[3],.74],[.78,c[2],.73],[1,c[1],.18]]);gradient(defs,'line',[[0,c[5],.08],[.35,c[4],.95],[.68,c[2],.78],[1,c[5],.08]]);gradient(defs,'haze',[[0,c[0],0],[.55,c[1],.65],[1,c[0],0]],true);
+const g=el('g',{class:'rest'},svg);el('ellipse',{cx:wide*.62,cy:H*.43,rx:wide*.58,ry:H*.48,fill:'url(#haze)',opacity:.32},g);
+const k=(rnd(0)-.5)*.34;
+if(world==='entry'){
+ // Offset continuously ruled optical membrane: light and shade arise from the equation, not an image.
+ const cx=wide*(mobile?.85:.67),cy=H*.46,sx=wide*(mobile?.69:.58),sy=H*.59;
+ function pt(t,v){let a=(t-.5)*2.65,tw=2.3*a+k;return [cx+sx*(.72*Math.sin(a)+v*(.35*Math.cos(tw)+.11))+sx*.10*Math.sin(t*7),cy+sy*((t-.5)*1.7+v*.26*Math.sin(tw))]}
+ for(let j=0;j<32;j++){let v=-.62+j/31*1.24;let p1=path(t=>pt(t,v)),p2=path(t=>pt(1-t,v+1.24/31));el('path',{d:p1+'L'+p2.slice(1)+'Z',fill:'url(#sheet)',opacity:.48+j*.008},g)}
+ for(let j=0;j<72;j++){let v=-.64+j/71*1.28;el('path',{d:path(t=>pt(t,v)),fill:'none',stroke:j%12===0?c[4]:'url(#line)','stroke-width':j%12===0?1.6:.65,opacity:j%12===0?.58:.52},g)}
+ el('path',{d:path(t=>pt(t,-.64)),fill:'none',stroke:c[4],'stroke-width':1.5,opacity:.65,class:'sheen'},g);
+}else if(world==='evidence'){
+ // Two documented expressions use related, but visibly different, open trajectories.
+ let cx=wide*(mobile?.80:.24),cy=H*.47,rx=wide*(mobile?.64:.35),ry=H*.51;
+ for(let i=0;i<68;i++){let u=i/67,angle=index===1?-.55:1.01;let f=t=>{let a=(t-.5)*3.1,xx=rx*(Math.sin(a)*(1+.14*Math.sin(u*5+k))+(u-.5)*.77),yy=ry*((t-.5)*1.55+(u-.5)*.25*Math.cos(a*3+u*2));return [cx+xx*Math.cos(angle)-yy*Math.sin(angle),cy+xx*Math.sin(angle)+yy*Math.cos(angle)]};el('path',{d:path(f),fill:'none',stroke:i%13===0?c[3]:c[2],'stroke-width':i%13===0?2.1:1.1,opacity:.15+.51*Math.sin(Math.PI*u)},g)}
+}else if(world==='possibility'){
+ // A bifurcation, rather than a ring: two paths share a stem, diverge and open into separate planes.
+ let cx=wide*(mobile?.96:.75),cy=H*.53;
+ for(let i=0;i<80;i++){let u=i/79,side=i%2===0?-1:1;let f=t=>{let spread=Math.pow(t,2)*H*.49;return [cx+(t-.5)*wide*.58+Math.sin(t*Math.PI)*(u-.5)*wide*.16,cy+side*spread+(u-.5)*H*.29*Math.sin(Math.PI*t)+H*.06*Math.sin(t*5+k)]};el('path',{d:path(f),fill:'none',stroke:i%9===0?c[3]:i%5===0?c[4]:c[2],'stroke-width':i%9===0?2.2:.9,opacity:.18+.48*Math.sin(Math.PI*u)},g)}
+}else{
+ // Open question: contour is intentionally incomplete, giving the eye a place to exit.
+ let cx=wide*(mobile?.84:.77),cy=H*.48;
+ for(let i=0;i<64;i++){let u=i/63;let f=t=>{let a=t*4.8-2.4,rr=1-u*.74;return [cx+wide*.38*rr*Math.sin(a+k+u*.40),cy+H*.49*rr*Math.cos(a)-H*.08*u*Math.sin(a*2)]};el('path',{d:path(f),fill:'none',stroke:i%8===0?c[4]:c[2],'stroke-width':i%8===0?1.8:.8,opacity:.22+.55*Math.sin(Math.PI*u)},g)}
+}
+}
+function render(){const w=worlds[index];stage.dataset.world=w.world;stage.dataset.node=String(index);$('#entry').hidden=index!==0;$('#claim-view').hidden=index===0;const c=d.claims[index-1];if(c){$('#kind').textContent=c.kind;$('#statement').textContent=c.text;const a=$('#reference'),s=sources.get(c.source);a.hidden=!s;if(s){a.textContent=s.title+' ↗';a.href=s.url}}const nav=$('#paths');nav.replaceChildren();for(const i of next[index]){const a=document.createElement('a');a.className='path';a.href=i?'#claim-'+i:'#field';a.dataset.to=String(i);a.append(document.createTextNode(sourceLinks[i]));const s=document.createElement('span');s.textContent='↗';s.setAttribute('aria-hidden','true');a.append(s);nav.append(a)}$('#back').hidden=trail.length<2;$('#route').replaceChildren(...trail.map(i=>{const span=document.createElement('span');span.textContent=worlds[i].name;return span}));artwork();const scene=$('.scene');scene.classList.remove('arrive');if(root.classList.contains('ready')&&!paused){void scene.offsetWidth;scene.classList.add('arrive')}$('#announcement').textContent=w.name+'. '+(c?c.text:d.title)}
+function go(i,update=true){if(!Number.isInteger(i)||i<0||i>4)return;index=i;if(trail.at(-1)!==i)trail=[...trail,i].slice(-5);reading=false;root.classList.remove('reading');if(update)try{history.pushState(null,'',i?'#view-'+i:'#field')}catch{}render();scrollTo(0,0);if(update){const head=index===0?$('#entry h1'):$('#statement');head.setAttribute('tabindex','-1');head.focus({preventScroll:true})}}
+function read(update=true){reading=true;root.classList.add('reading');if(update)try{history.pushState(null,'','#source')}catch{};$('#source-title').focus({preventScroll:true});scrollTo(0,0)}
+function fromHash(){let h=location.hash;if(h==='#source'||/^#claim-[1-4]$/.test(h)){read(false);if(h.startsWith('#claim-'))document.querySelector(h)?.scrollIntoView();return}const m=h.match(/^#view-([1-4])$/);go(m?Number(m[1]):0,false)}
+function motion(v){paused=v;root.classList.toggle('paused',v);$('#motion').setAttribute('aria-pressed',String(v));$('#motion').textContent=v?'Play motion':'Pause motion'}
+function init(){document.addEventListener('click',e=>{const a=e.target.closest('[data-to]');if(a){e.preventDefault();go(Number(a.dataset.to));return}const b=e.target.closest('[data-read]');if(b){e.preventDefault();read()}});$('#back').onclick=()=>{if(trail.length>1){trail.pop();go(trail.at(-1))}};$('#return').onclick=e=>{e.preventDefault();go(index)};$('#motion').onclick=()=>motion(!paused);$('#variation').onclick=()=>{seed=(seed+29)%997;stage.dataset.seed=String(seed);artwork();$('#announcement').textContent='A new expression of the same source.'};window.addEventListener('resize',artwork);window.addEventListener('popstate',fromHash);window.addEventListener('hashchange',fromHash);reduce.addEventListener?.('change',e=>motion(e.matches));document.addEventListener('visibilitychange',()=>root.classList.toggle('backgrounded',document.hidden));motion(paused);root.classList.add('ready');root.dataset.ready='ready';fromHash()}
+// WebKit may parse @font-face after deferred script startup. Wait within one bounded deadline for actual CSS registration and exact faces, never animate a substitute.
+try{root.dataset.ready='pending';const deadline=performance.now()+10000;let faces=[];while(performance.now()<deadline){faces=Array.from(document.fonts||[]);if(['Bricolage','Instrument'].every(name=>faces.some(f=>f.family.replace(/["']/g,'')===name)))break;await new Promise(r=>setTimeout(r,50))}const required=[['Bricolage','440 32px Bricolage'],['Instrument','italic 400 32px Instrument']];const rest=Math.max(50,deadline-performance.now());let timeout;try{await Promise.race([Promise.all(required.map(async([family,spec])=>{const face=faces.find(f=>f.family.replace(/["']/g,'')===family);if(!face)throw Error('Missing declared '+family);await face.load();const matches=await document.fonts.load(spec,'An idea, rather than the idea itself.');if(face.status!=='loaded'||!matches.some(f=>f.status==='loaded'&&f.family.replace(/["']/g,'')===family))throw Error('Required font not loaded: '+family)})),new Promise((_,reject)=>timeout=setTimeout(()=>reject(Error('Font deadline')),rest))])}finally{clearTimeout(timeout)}init()}catch(e){root.classList.remove('ready');root.dataset.ready='failed';root.dataset.error=String(e.message||e);$('#static-hint').textContent='Static view · interactive initialization unavailable. Read the original source.';console.warn('[Living Field]',root.dataset.error)}
+})();

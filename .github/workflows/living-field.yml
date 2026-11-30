@@ -1,0 +1,37 @@
+name: Living Field browser acceptance
+on:
+  push:
+    branches: ['exploration/living-field-001']
+  pull_request:
+    branches: ['preview/thoughtfield']
+    paths:
+      - 'docs/living-field/**'
+      - 'qa/living-field.py'
+      - '.github/workflows/living-field.yml'
+permissions:
+  contents: read
+concurrency:
+  group: living-field-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned browser test runtime
+        run: |
+          python3 -m venv /tmp/mofead-qa
+          /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
+          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium firefox webkit
+      - name: Test Living Field over HTTP
+        run: /tmp/mofead-qa/bin/python qa/living-field.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: living-field-evidence
+          path: qa-living-field-evidence/
+          if-no-files-found: warn
+          retention-days: 14
