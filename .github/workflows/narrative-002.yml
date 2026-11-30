@@ -1,7 +1,7 @@
 name: Narrative 002 browser acceptance
 on:
   push:
-    branches: ['exploration/narrative-002', 'exploration/narrative-refinement-003', 'exploration/mobile-ux-004', 'exploration/brand-detail-005']
+    branches: ['exploration/narrative-002', 'exploration/narrative-refinement-003', 'exploration/mobile-ux-004', 'exploration/brand-detail-005', 'exploration/semantic-symbols-006']
 permissions:
   contents: read
 concurrency:

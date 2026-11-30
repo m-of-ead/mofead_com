@@ -83,3 +83,17 @@
 .utils .utility-label{display:block;line-height:1.15;font:inherit}
 .utility-icon{display:block;width:14px;height:14px;flex:0 0 14px;color:var(--accent)}
 @media(max-width:350px){.utils #pause,.utils #read{gap:3px}.utility-icon{width:12px;height:12px;flex-basis:12px}}
+/* 006 — orbit tails have independent positive geometry, matching the title foreground. */
+.brand-symbol{width:57px}
+.brand-mark [data-mark-part="tails"]{fill:none;stroke:currentColor}
+.playback-control{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;color:inherit;line-height:1}
+.utils #pause{width:44px;min-width:44px;flex:0 0 44px}
+.moves #auto{width:44px;min-width:44px;flex:0 0 44px;padding:0}
+.playback-icon{width:20px;height:20px;display:block;flex:none}
+.playback-control[data-action="play"] [data-icon="pause"],.playback-control[data-action="pause"] [data-icon="play"]{display:none}
+.playback-control:focus-visible{outline:2px solid currentColor;outline-offset:0;border-radius:50%}
+.playback-control:active{opacity:.68}
+.source .links{flex-wrap:wrap;row-gap:10px}
+@media(max-width:760px){.brand-symbol{width:47px}}
+@media(max-width:350px){.brand-symbol{width:42px}}
+@media(min-width:761px) and (max-height:550px){.ready .stage .brand-symbol{width:47px}}
