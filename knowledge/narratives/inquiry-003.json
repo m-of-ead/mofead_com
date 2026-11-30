@@ -69,7 +69,7 @@
     },
     {
       "id": "reveal",
-      "role": "reversal",
+      "role": "synthesis",
       "world": "evidence",
       "next": [
         "evidence"
@@ -120,11 +120,11 @@
     }
   ],
   "reveal": {
-    "title": "Two minds. Not always better.",
-    "lead": "You found the information. But finding it does not prove your AI collaboration produced a better design. What does the research say?",
+    "title": "How can 1 + 1 > 2?",
+    "lead": "Two different forms of intelligence. One shared problem. The opportunity is to create something neither could achieve alone.",
     "sourceId": "synergy",
     "claimId": "evidence-synergy",
-    "nextLabel": "Look at the trade-offs"
+    "nextLabel": "Explore what makes collaboration work"
   },
   "chapters": [
     {
@@ -141,11 +141,11 @@
     },
     {
       "id": "evidence",
-      "label": "The evidence"
+      "label": "The synergy"
     },
     {
       "id": "reflection",
-      "label": "The reflection"
+      "label": "Create together"
     }
   ]
 }
