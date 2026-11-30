@@ -1,11 +1,11 @@
 name: Knowledge core and narrative acceptance
 on:
   push:
-    branches: ['exploration/knowledge-core-010']
+    branches: ['exploration/knowledge-core-010', 'exploration/visual-narrative-012']
 permissions:
   contents: read
 concurrency:
-  group: knowledge-core
+  group: knowledge-core-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   contract:

@@ -12,7 +12,8 @@
       "next": [
         "goals"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "brief"
     },
     {
       "id": "goals",
@@ -21,7 +22,8 @@
       "next": [
         "decision"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "brief"
     },
     {
       "id": "decision",
@@ -31,7 +33,8 @@
         "challenge",
         "trial"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "choice"
     },
     {
       "id": "challenge",
@@ -40,7 +43,8 @@
       "next": [
         "trial"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "choice"
     },
     {
       "id": "trial",
@@ -49,7 +53,8 @@
       "next": [
         "detail"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "trial"
     },
     {
       "id": "detail",
@@ -59,7 +64,8 @@
         "trial",
         "reveal"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "trial"
     },
     {
       "id": "reveal",
@@ -70,7 +76,8 @@
       ],
       "claims": [
         "evidence-synergy"
-      ]
+      ],
+      "chapter": "evidence"
     },
     {
       "id": "evidence",
@@ -79,7 +86,8 @@
       "next": [
         "finding"
       ],
-      "claims": []
+      "claims": [],
+      "chapter": "evidence"
     },
     {
       "id": "finding",
@@ -93,7 +101,8 @@
         "evidence-synergy",
         "evidence-diversity",
         "evidence-agency"
-      ]
+      ],
+      "chapter": "evidence"
     },
     {
       "id": "end",
@@ -106,14 +115,37 @@
       "claims": [
         "bounded-questioning",
         "collaboration-question"
-      ]
+      ],
+      "chapter": "reflection"
     }
   ],
   "reveal": {
     "title": "Two minds. Not always better.",
-    "lead": "You completed a task. Did collaboration make the design better? We need evidence.",
+    "lead": "You found the information. But finding it does not prove your AI collaboration produced a better design. What does the research say?",
     "sourceId": "synergy",
     "claimId": "evidence-synergy",
     "nextLabel": "Look at the trade-offs"
-  }
+  },
+  "chapters": [
+    {
+      "id": "brief",
+      "label": "The brief"
+    },
+    {
+      "id": "choice",
+      "label": "The decision"
+    },
+    {
+      "id": "trial",
+      "label": "The experiment"
+    },
+    {
+      "id": "evidence",
+      "label": "The evidence"
+    },
+    {
+      "id": "reflection",
+      "label": "The reflection"
+    }
+  ]
 }
