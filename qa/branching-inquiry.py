@@ -33,8 +33,8 @@ try:
    for w,h in [(1440,900),(390,844),(390,620),(320,568),(844,390)]:
     c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce')
     p=c.new_page();errors=[];external=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:external.append(r.url) if not r.url.startswith(base) else None)
-    p.goto(url);ready(p);fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','brief');expect(p.locator('figure[data-art=city] svg')).to_be_visible();expect(p.locator('.story')).to_contain_text('You are the designer');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
-    click(p,'start');node(p,'goals');expect(p.locator('figure[data-art=city]')).to_be_visible();assert p.locator('.choices .choice-glyph').count()==4;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-goals.png'));click(p,'goal-route');node(p,'decision');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','choice');expect(p.locator('figure[data-art=fork]')).to_be_visible();expect(p.locator('.story')).to_contain_text('The original brief');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-decision.png'));click(p,'direct');node(p,'trial');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','trial');assert p.locator('.device .choice-glyph').count()==4
+    p.goto(url);ready(p);fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','brief');expect(p.locator('figure[data-art=city] svg')).to_be_visible();expect(p.locator('.story')).to_contain_text('You are the designer');assert p.evaluate('Object.keys(window.MofeadPhosphor).length')==17;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
+    click(p,'start');node(p,'goals');expect(p.locator('figure[data-art=city]')).to_be_visible();assert p.locator('.choices button .choice-glyph[data-phosphor]:not(.arr)').count()==4;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-goals.png'));click(p,'goal-route');node(p,'decision');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','choice');expect(p.locator('figure[data-art=fork]')).to_be_visible();expect(p.locator('.story')).to_contain_text('The original brief');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-decision.png'));click(p,'direct');node(p,'trial');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','trial');assert p.locator('.device .choice-glyph[data-phosphor]:not(.arr)').count()==4
     p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-topic.png'))
     click(p,'payload-offline');node(p,'detail');expect(p.locator('.feedback')).to_contain_text('not the current task');click(p,'retry');task(p,'route','topic');click(p,'compare');node(p,'trial');fit(p)
     expect(p.locator('#experience')).to_have_attribute('data-approach','intent');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-intent.png'))
@@ -65,6 +65,27 @@ try:
     click(p,'compose');node(p,'end');expect(p.locator('.shared-brief')).to_contain_text(next(x['situation'] for x in d['goals'] if x['id']==goal));expect(p.locator('.shared-brief')).to_contain_text(next(x['question'] for x in d['goals'] if x['id']==goal));expect(p.locator('.shared-brief')).to_contain_text('Next useful step');expect(p.locator('figure[data-art=reflection]')).to_have_attribute('data-fusion-signature',signatures[-1]);assert p.locator('[data-fusion-shape]').get_attribute('d')==outlines[-1]
     p.screenshot(path=str(OUT/f'{engine}-shared-brief-{goal}.png'))
    assert len(set(signatures))==len(set(outlines))==4
+   c.close()
+   # No-answer gate regression: every possible choice in either prototype can advance.
+   c=b.new_context(viewport={'width':390,'height':620},has_touch=True,is_mobile=engine!='firefox',reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
+   failures=[]
+   def tap_visible(locator):
+    expect(locator).to_be_in_viewport(ratio=0.9)
+    r=locator.bounding_box();assert r and r['height']>=44,r
+    p.touchscreen.tap(r['x']+r['width']/2,r['y']+r['height']/2)
+   for goal in ['route','offline','help','nearby']:
+    for approach in ['topic','intent']:
+     for selected in ['route','offline','help','nearby']:
+      p.locator('#reset').click();start(p,goal)
+      if approach=='topic':click(p,'direct')
+      else:click(p,'question');click(p,'approach-intent')
+      node(p,'trial');expect(p.locator('#advance')).to_be_in_viewport(ratio=0.9)
+      click(p,'payload-'+selected);node(p,'detail');fit(p)
+      expect(p.locator('.feedback')).to_have_attribute('data-match',str(goal==selected).lower())
+      tap_visible(p.locator('#advance'));node(p,'reveal');expect(p.locator('.trial-observation')).to_contain_text('found' if goal==selected else 'rather than the original need')
+      click(p,'compose');node(p,'end');expect(p.locator('.shared-brief')).to_contain_text(next(x['situation'] for x in d['goals'] if x['id']==goal))
+   p.locator('#reset').click();start(p,'route');click(p,'direct');tap_visible(p.locator('#advance'));node(p,'reveal');expect(p.locator('.trial-observation')).to_contain_text('skipped')
+   print(engine,'PASS all 32 goal/approach/selection paths, visible touch continuation, skip without false completion',flush=True)
    c.close()
    # Every goal and evidence route; explicit back restores state.
    c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)

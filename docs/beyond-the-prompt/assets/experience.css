@@ -115,3 +115,62 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  [data-node=decision] .scene-copy .context{margin-bottom:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.fusion-streams,.fusion-core{animation:none!important}}
+
+/* 013: an always-reachable exit and one consistent visual setting. */
+.advance-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:22px;background:var(--ink);color:var(--ground);font-size:14px;font-weight:670;white-space:nowrap;flex:none}
+.advance-button svg{width:19px;height:19px;flex:none}
+#back .back-icon{transform:rotate(180deg)}
+.choice svg.arr{width:20px;height:20px;margin:0;opacity:.78}
+.choice .choice-glyph{width:25px;height:25px}
+.narrative-art.atlas-art svg{border-radius:16px;filter:drop-shadow(0 14px 20px #171d351a)}
+.narrative-art figcaption{max-width:48ch;font-size:12px}
+.experience[data-node=trial] #field,.experience[data-node=detail] #field{opacity:.07}
+.trial .story h1{font-size:clamp(40px,5vw,76px)}
+.trial .story .context{font-weight:680}
+.trial .story p{margin-bottom:10px}
+.device .entry button{gap:11px}
+.device .feedback{display:flex;gap:9px;align-items:flex-start;border:0;background:#2340380d;border-radius:10px;padding:10px 12px;font-size:14px}
+.device[data-approach=intent] .feedback{background:#ffffff18}
+.feedback svg{flex:none;width:23px;height:23px}
+.device .detail{padding:6px 0}
+.device .detail h3{margin:0 0 7px;line-height:1.15}
+.device .detail p{margin:0 0 8px}
+.device .choices{margin-top:10px}
+.device .choices .choice{min-height:44px;font-size:15px;padding:9px 0}
+.trial-observation{border-left:2px solid currentColor;padding:4px 0 4px 12px}
+@media(max-width:760px){
+ .ready[data-unused] .space{padding:0}
+ footer{gap:6px}
+ .advance-button{font-size:13px;padding-inline:10px;gap:4px}
+ .advance-button svg{width:16px;height:16px}
+ .experience[data-node=trial] .space,.experience[data-node=detail] .space{padding-top:12px;padding-bottom:12px}
+ .experience[data-node=trial] .trial .story h1,.experience[data-node=detail] .trial .story h1{font-size:clamp(28px,6.8vw,45px);margin:0 0 6px}
+ .trial .story .context{font-size:12px!important;margin-bottom:6px!important}
+ .trial .story p{font-size:15px;margin:0 0 8px}
+ .trial .story p.compact{font-size:12px!important;line-height:1.35!important}
+ .trial .device{padding:14px 16px;margin-top:10px;border-radius:17px}
+ .trial .device h2{font-size:23px;margin:0 0 7px}
+ .trial .device .mini{font-size:10px;margin:0 0 6px}
+ .trial .device .entry button{min-height:44px;font-size:15px;padding:8px 0}
+ .trial .device[data-approach=intent] .entry button{padding:7px 10px;margin-bottom:5px}
+ .trial .device .choice svg.arr{width:17px;height:17px}
+ .trial .device .detail h3{font-size:20px}
+ .trial .device .detail p{font-size:14px;line-height:1.4}
+ .trial .device .feedback{padding:8px;font-size:12px;line-height:1.35}
+ .experience[data-node=decision] .atlas-art svg,.experience[data-node=challenge] .atlas-art svg{max-height:150px}
+ .experience[data-node=reveal] .atlas-art svg,.experience[data-node=end] .atlas-art svg{max-height:174px}
+}
+@media(max-width:350px){
+ .advance-button{padding-inline:8px;font-size:12px}
+ .advance-button svg{width:14px}
+ footer{gap:4px}
+ .trail .chapter-label{gap:4px;font-size:10px}
+ .trail .chapter-label strong{font-size:9px}
+ .trail .chapter-ticks{width:70px}
+}
+@media(max-height:650px) and (max-width:760px){
+ .experience[data-node=decision] .atlas-art svg,.experience[data-node=challenge] .atlas-art svg{max-height:92px}
+ .experience[data-node=reveal] .atlas-art svg,.experience[data-node=end] .atlas-art svg{max-height:132px}
+ .experience[data-node=trial] .trial .story h1,.experience[data-node=detail] .trial .story h1{font-size:28px;margin-bottom:5px}
+ .experience[data-node=trial] .trial .story p,.experience[data-node=detail] .trial .story p{margin-bottom:6px}
+}

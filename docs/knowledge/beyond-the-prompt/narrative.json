@@ -51,7 +51,8 @@
       "role": "experiment",
       "world": "approach",
       "next": [
-        "detail"
+        "detail",
+        "reveal"
       ],
       "claims": [],
       "chapter": "trial"
@@ -122,7 +123,7 @@
   ],
   "reveal": {
     "title": "How can 1 + 1 > 2?",
-    "lead": "Your insight. AI's perspective. One new direction to explore.",
+    "lead": "The same traveler. A clearer question. A design to improve together.",
     "sourceId": "synergy",
     "claimId": "evidence-synergy",
     "nextLabel": "Explore the research",
