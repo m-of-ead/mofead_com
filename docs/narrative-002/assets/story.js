@@ -38,12 +38,17 @@ function resize(){
  DPR=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1800000/(W*H)));
  const bw=Math.max(1,Math.round(W*DPR)),bh=Math.max(1,Math.round(H*DPR));
  if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh}
- ctx.setTransform(DPR,0,0,DPR,0,0);draw();
+ ctx.setTransform(DPR,0,0,DPR,0,0);draw();refreshScrollState();
+}
+function refreshScrollState(){
+ const max=Math.max(0,space.scrollHeight-space.clientHeight),top=clamp(space.scrollTop,0,max);
+ space.dataset.overflow=String(max>4);
+ const hint=$('.swipe-hint');if(hint)hint.textContent=max>4&&top<max-4?'Scroll ↓':'Swipe ↑↓';
 }
 function scheduleResize(){if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize()})}
 // Native scroll is preserved inside a long chapter. Only a deliberate vertical gesture
 // starting at the relevant boundary advances the story. No preventDefault or global touch capture.
-let gesture=null,lastSwipe=0;
+let gesture=null,lastSwipe=-Infinity;
 function touchStart(e){
  gesture=null;
  if(reading||e.touches.length!==1||Math.abs((viewport?.scale||1)-1)>.035||e.target.closest('button,a,input,textarea,select,summary,pre,[contenteditable=true]'))return;
@@ -75,6 +80,7 @@ function bindViewportAndSwipe(){
  window.addEventListener('resize',scheduleResize,{passive:true});
  viewport?.addEventListener('resize',scheduleResize,{passive:true});
  viewport?.addEventListener('scroll',scheduleResize,{passive:true});
+ space.addEventListener('scroll',refreshScrollState,{passive:true});
  space.addEventListener('touchstart',touchStart,{passive:true});
  space.addEventListener('touchmove',touchMove,{passive:true});
  space.addEventListener('touchend',touchEnd,{passive:true});
@@ -124,7 +130,7 @@ function kinetic(){
 function expression(){stage.dataset.lens=lens;$$('#branch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lens===lens)));const el=$('#expression');el.replaceChildren();if(lens==='human'){const p=document.createElement('p');p.textContent=d.summary;el.append(p)}else{const pre=document.createElement('pre');pre.textContent='# '+d.title+'\n\n'+d.summary;el.append(pre);const a=document.createElement('a');a.href=$('#source .links a').href;a.download='object.md';a.textContent='Read the complete Markdown ↗';el.append(a)}draw();scheduleResize()}
 function evidence(){const el=$('#evidence');el.replaceChildren();d.claims.slice(0,2).forEach(c=>{const section=document.createElement('section'),small=document.createElement('small'),p=document.createElement('p'),a=document.createElement('a'),s=d.sources.find(x=>x.id===c.source);small.textContent=c.kind;p.textContent=c.text;a.href=s.url;a.textContent=s.title+' ↗';section.append(small,p,a);el.append(section)})}
 function render(){const a=acts[act];stage.dataset.act=String(act);$('#headline').replaceChildren();a.lines.forEach((line,j)=>{const span=document.createElement('span');span.className='line';line.forEach((word,i)=>{if(i)span.append(' ');let s=document.createElement('span');s.className='word'+(a.accent[0]===j&&a.accent[1]===i?' accent':'');s.textContent=word;span.append(s)});$('#headline').append(span)});$('#headline').setAttribute('aria-label',a.lines.flat().join(' '));$('#narration').textContent=a.n;$('#branch').hidden=act!==3;$('#expression').hidden=act!==3;$('#evidence').hidden=act!==4;if(act===3)expression();if(act===4)evidence();$('#count').textContent=String(act+1).padStart(2,'0')+' / 06';$('#next').firstChild.textContent=a.next+' ';$('#prev').disabled=act===0;$$('#timeline button').forEach((b,i)=>{if(i===act)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});fit();resize();kinetic();status(a.name+'. '+a.n);entered=time;}
-function go(i,change=true){if(!Number.isInteger(i)||i<0||i>5)return;fromAct=act;act=i;transitionFrom=time;reading=false;root.classList.remove('reading');if(change)try{history.pushState(null,'','#act-'+act)}catch{};scrollTo(0,0);space.scrollTop=0;render();space.scrollTop=0;sync()}
+function go(i,change=true){if(!Number.isInteger(i)||i<0||i>5)return;fromAct=act;act=i;transitionFrom=time;reading=false;root.classList.remove('reading');if(change)try{history.pushState(null,'','#act-'+act)}catch{};scrollTo(0,0);space.scrollTop=0;render();space.scrollTop=0;refreshScrollState();sync()}
 function read(){setAuto(false);reading=true;settle();root.classList.add('reading');sync();try{history.pushState(null,'','#source')}catch{};scrollTo(0,0);$('#source h2').setAttribute('tabindex','-1');$('#source h2').focus({preventScroll:true})}
 function fromHash(){if(location.hash==='#source'||/^#claim-/.test(location.hash)){reading=true;root.classList.add('reading');sync();if(location.hash!=='#source')document.querySelector(location.hash)?.scrollIntoView();return}const m=location.hash.match(/^#act-([0-5])$/);go(m?+m[1]:0,false)}
 function setMotion(v){paused=v;root.classList.toggle('paused',v);$('#pause').textContent=v?'Play motion':'Pause motion';$('#pause').setAttribute('aria-pressed',String(v));if(v){settle();setAuto(false);draw()}sync()}

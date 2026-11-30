@@ -100,7 +100,8 @@ try:
    # Actual browser viewport shrink/expand, rather than only initial screen-size emulation.
    c=b.new_context(viewport={'width':390,'height':844},is_mobile=engine!='firefox',has_touch=True,reduced_motion='reduce')
    p,e,r=openpage(c);ready(p)
-   viewport_fit(p,(engine,'initial'))
+   initial=viewport_fit(p,(engine,'initial'))
+   assert initial['scroll']<=initial['client']+4,(engine,'initial must fit at normal phone height',initial)
    swipe(p,-110);expect(p.locator('#stage')).to_have_attribute('data-act','1')
    p.wait_for_timeout(330);swipe(p,110);expect(p.locator('#stage')).to_have_attribute('data-act','0')
    p.wait_for_timeout(330);swipe(p,-20,110);expect(p.locator('#stage')).to_have_attribute('data-act','0')
@@ -119,6 +120,19 @@ try:
    p.locator('#read').click();assert p.locator('#source').is_visible() and p.evaluate("document.documentElement.scrollHeight>innerHeight")
    p.locator('.backlink').click();viewport_fit(p,(engine,'source-return'))
    assert not e,e
+   if engine=='chromium':
+    # Browser-level trusted touch input via CDP (not a DOM event mock).
+    p.locator('.brand').click();p.wait_for_timeout(350)
+    session=c.new_cdp_session(p)
+    box=p.locator('#space').bounding_box();x=box['x']+box['width']*.86;y=box['y']+box['height']*.73
+    session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+    for step in range(1,7):
+     session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y-step*20}]})
+     p.wait_for_timeout(30)
+    session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    expect(p.locator('#stage')).to_have_attribute('data-act','1')
+    session.detach()
+    record('chromium-trusted-touch','CDP touch swipe advanced chapter')
    record(engine+'-viewport-swipe','visible chrome at measured height; resize; swipe next/back; horizontal ignored; long-content scrolling; end boundary; source reading');c.close()
    c=b.new_context(viewport={'width':390,'height':844},java_script_enabled=False);p=c.new_page();p.goto(url);assert p.locator('#stage').is_visible() and p.locator('#source').is_visible();p.locator('#read').click();assert p.url.endswith('#source');c.close();record(engine+'-no-js','visible stage and source links');b.close()
  record('status','PASS')

@@ -72,3 +72,6 @@
  .ready .stage .chrome{padding-top:calc(6px + env(safe-area-inset-top,0px))}
  .ready .stage .space{padding-top:12px;padding-bottom:12px}
 }
+
+/* When a chapter fits, there is no native vertical scroll to suppress; reserve vertical gestures for the story, preserve horizontal pan and pinch zoom. Long chapters keep native vertical panning. */
+.ready .space[data-overflow="false"]{touch-action:pan-x pinch-zoom}
