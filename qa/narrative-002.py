@@ -1,5 +1,5 @@
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 import threading, hashlib, json, os
@@ -17,6 +17,12 @@ def ready(p):
  except Exception:
   record('startup-failure',p.evaluate("()=>({ready:document.documentElement.dataset.ready,stage:document.documentElement.dataset.init,error:document.documentElement.dataset.initError,fonts:Array.from(document.fonts,f=>[f.family,f.status])})"));p.screenshot(path=str(OUT/'startup-failure.png'));raise
  fs=p.evaluate("Array.from(document.fonts,f=>[f.family,f.status])");assert len(fs)==2 and all(x[1]=='loaded' for x in fs),fs;return fs
+def exact_visible(locator, expected, label):
+ expect(locator).to_be_visible(timeout=5000)
+ expect(locator).to_have_text(expected,timeout=5000)
+ actual=locator.text_content()
+ assert actual==expected,(label,repr(actual),repr(expected))
+ assert " ".join(locator.inner_text().split())==" ".join(expected.split()),(label,repr(locator.inner_text()),repr(expected))
 def openpage(c):
  p=c.new_page();errors=[];resources={};p.on('pageerror',lambda e:errors.append(str(e)));p.on('response',lambda r:resources.update({r.url.replace(url,''):[r.status,r.headers.get('content-type')]}));p.goto(url);return p,errors,resources
 try:
@@ -34,12 +40,19 @@ try:
      assert all(a>=-2 and z<=w+2 for a,z in bounds),(engine,w,i,bounds)
      p.screenshot(path=str(OUT/f'{engine}-{w}-act-{i}.png'),full_page=True)
      if i==3:
-      assert p.locator('#expression').inner_text()==d['summary'];p.locator('button[data-lens=machine]').click();assert d['summary'] in p.locator('#expression').inner_text();p.locator('button[data-lens=human]').click()
+      # Compare exact semantic text separately from layout-dependent whitespace.
+      exact_visible(p.locator('#expression p'),d['summary'],(engine,w,'human'))
+      p.locator('button[data-lens=machine]').click()
+      exact_visible(p.locator('#expression pre'),'# '+d['title']+'\n\n'+d['summary'],(engine,w,'machine'))
+      p.locator('button[data-lens=human]').click()
+      exact_visible(p.locator('#expression p'),d['summary'],(engine,w,'human-return'))
      if i==4:
-      assert all(c['text'] in p.locator('#evidence').inner_text() for c in d['claims'][:2])
+      for n,claim in enumerate(d['claims'][:2]):exact_visible(p.locator('#evidence section p').nth(n),claim['text'],(engine,w,'evidence',n))
      if i<5:p.locator('#next').click()
-    p.locator('#read').click();assert p.locator('#source').is_visible() and not p.locator('#stage').is_visible();assert all(c['text'] in p.locator('#source').inner_text() for c in d['claims']);p.locator('.backlink').click();assert p.locator('#stage').is_visible();assert not errors,errors;record(f'{engine}-{w}',{'fonts':fs,'six_acts':True,'source':True,'resources':resources,'errors':errors});c.close()
-   c=b.new_context(viewport={'width':390,'height':844},is_mobile=engine!='firefox',has_touch=True,reduced_motion='no-preference');p,e,r=openpage(c);ready(p);p.wait_for_timeout(1600);before=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_function("v=>document.getElementById('field').toDataURL()!==v",arg=before,polling=150,timeout=6000);p.locator('#pause').click();before=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_timeout(400);assert before==p.locator('#field').evaluate('c=>c.toDataURL()');p.locator('#pause').click();p.locator('#next').click();assert p.locator('#headline .word').first.evaluate('e=>e.getAnimations().length>0');assert not e,e;record(engine+'-motion','live pixels change, pause freezes, word animation');c.close()
+    p.locator('#read').click();assert p.locator('#source').is_visible() and not p.locator('#stage').is_visible();assert all(p.locator(f'#claim-{n+1} p').text_content()==c['text'] for n,c in enumerate(d['claims']));p.locator('.backlink').click();assert p.locator('#stage').is_visible();assert not errors,errors;record(f'{engine}-{w}',{'fonts':fs,'six_acts':True,'source':True,'resources':resources,'errors':errors});c.close()
+   phone=({**pw.devices['iPhone 13'],'reduced_motion':'no-preference'} if engine=='webkit' else {'viewport':{'width':390,'height':844},'is_mobile':engine!='firefox','has_touch':True,'reduced_motion':'no-preference'})
+   phone.pop('default_browser_type',None)
+   c=b.new_context(**phone);p,e,r=openpage(c);ready(p);p.wait_for_timeout(1600);before=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_function("v=>document.getElementById('field').toDataURL()!==v",arg=before,polling=150,timeout=6000);p.locator('#pause').click();before=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_timeout(400);assert before==p.locator('#field').evaluate('c=>c.toDataURL()');p.locator('#pause').click();p.locator('#next').tap();expect(p.locator('#stage')).to_have_attribute('data-act','1');assert p.locator('#headline .word').first.evaluate('e=>e.getAnimations().length>0');assert not e,e;record(engine+'-motion','live pixels change, pause freezes, word animation');c.close()
    c=b.new_context(viewport={'width':390,'height':844},java_script_enabled=False);p=c.new_page();p.goto(url);assert p.locator('#stage').is_visible() and p.locator('#source').is_visible();p.locator('#read').click();assert p.url.endswith('#source');c.close();record(engine+'-no-js','visible stage and source links');b.close()
  record('status','PASS')
 finally:server.shutdown()
