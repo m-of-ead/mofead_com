@@ -3,12 +3,20 @@ from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 import threading, hashlib, json, os
+import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'docs'/'narrative-002'
 OUT=ROOT/'qa-narrative-evidence'; OUT.mkdir(exist_ok=True)
 if not SITE.exists():SITE=Path(__file__).resolve().parent
 for name,sha in {'assets/brand/MofEAD_logo_blk@1x.svg':'7341784651e32e2af6f0418c9577b3207258c6cb','object.json':'c618478f9c32db16b965535cb9ab2915db2eade8','object.md':'e86534c7b09a8c4fc61b9b31056d3aabeb238f9f','assets/fonts/bricolage-variable.woff2':'5cfb00e01fa459dd188c694de27028830acc9ce7','assets/fonts/instrument-serif-italic.woff2':'e1f3123a86f0196825de76d34f32fc02b6bb6b12'}.items():
  b=(SITE/name).read_bytes();assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==sha,name
+orig=ET.parse(SITE/'assets/brand/MofEAD_logo_blk@1x.svg').getroot()
+core_path=next(e.attrib['d'] for e in orig.iter() if e.attrib.get('id')=='形状结合')
+for variant,fill in [('positive','#000000'),('negative','#ffffff')]:
+ m=ET.parse(SITE/f'assets/brand/mofead-mark-{variant}.svg').getroot()
+ assert m.attrib['viewBox']=='36 64 168 112' and m.attrib['fill']==fill
+ path=next(e for e in m.iter() if e.tag.endswith('}path'))
+ assert path.attrib['d']==core_path and path.attrib['fill-rule']=='evenodd'
 d=json.loads((SITE/'object.json').read_text());server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(SITE)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/';results={}
 def record(k,v):
  results[k]=v;print(k,json.dumps(v),flush=True);(OUT/'results.json').write_text(json.dumps(results,indent=2))
@@ -23,45 +31,95 @@ def exact_visible(locator, expected, label):
  actual=locator.text_content()
  assert actual==expected,(label,repr(actual),repr(expected))
  assert " ".join(locator.inner_text().split())==" ".join(expected.split()),(label,repr(locator.inner_text()),repr(expected))
+def viewport_fit(p,label):
+ info=p.evaluate("""()=>{const v=window.visualViewport||{height:innerHeight,width:innerWidth,offsetTop:0};
+ const r=id=>{const e=document.querySelector(id),b=e.getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right}};
+ const s=document.getElementById('space');
+ return {height:v.height,width:v.width,stage:r('#stage'),head:r('.chrome'),nav:r('#navigation'),space:r('#space'),next:r('#next'),motion:r('#auto'),scroll:s.scrollHeight,client:s.clientHeight,outer:document.documentElement.scrollHeight,fit:document.getElementById('stage').dataset.viewportHeight,alpha:Number(getComputedStyle(document.getElementById('field')).opacity),mark:getComputedStyle(document.querySelector('.brand-mark')).fill,act:document.getElementById('stage').dataset.act}}""")
+ assert abs(info['stage']['bottom']-info['height'])<=2 and abs(float(info['fit'])-info['height'])<=2,(label,info)
+ for key in ['head','nav','next','motion']:
+  box=info[key];assert box['top']>=-1 and box['bottom']<=info['height']+1 and box['left']>=-1 and box['right']<=info['width']+1,(label,key,info)
+ assert info['space']['top']>=info['head']['bottom']-1 and info['space']['bottom']<=info['nav']['top']+1,(label,info)
+ assert info['outer']<=info['height']+2,(label,info)
+ assert .25<=info['alpha']<=.40,(label,info)
+ assert info['mark']==('rgb(0, 0, 0)' if int(info['act']) in [1,2,4] else 'rgb(255, 255, 255)'),(label,info)
+ return info
+def swipe(p,dy,dx=0,scroll_to=None):
+ # DOM touch event injection exercises the production listener; actual browser touch transport is tested separately with Chromium CDP.
+ p.evaluate("""({dy,dx,scrollTo})=>{const el=document.getElementById('space');
+ const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ function emit(type,touches,changed){const e=new Event(type,{bubbles:true,cancelable:true});Object.defineProperties(e,{touches:{value:touches},changedTouches:{value:changed}});el.dispatchEvent(e)}
+ const t={identifier:7,clientX:x,clientY:y};emit('touchstart',[t],[t]);
+ if(scrollTo!==null)el.scrollTop=scrollTo;
+ const end={identifier:7,clientX:x+dx,clientY:y+dy};emit('touchend',[],[end])}""",{'dy':dy,'dx':dx,'scrollTo':scroll_to})
 def openpage(c):
  p=c.new_page();errors=[];resources={};p.on('pageerror',lambda e:errors.append(str(e)));p.on('response',lambda r:resources.update({r.url.replace(url,'').split('?')[0]:[r.status,r.headers.get('content-type')]}));p.goto(url);return p,errors,resources
 try:
  with sync_playwright() as pw:
   for engine in ['chromium','firefox','webkit'] if not os.getenv('ONLY_CHROMIUM') else ['chromium']:
    b=getattr(pw,engine).launch(**({'executable_path':'/usr/bin/chromium','args':['--no-sandbox']} if os.getenv('ONLY_CHROMIUM') else {}))
-   for w,h in [(1440,900),(390,844),(320,640),(844,390)]:
+   for w,h in [(1440,900),(390,844),(390,620),(320,568),(844,390)]:
     c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce');p,errors,resources=openpage(c);fs=ready(p)
     assert p.title()=='M of EAD — The Idea Is Not the Page';assert p.locator('.brand-name').inner_text()=='M of EAD.';assert p.evaluate("JSON.parse(document.getElementById('object-data').textContent)")==d
-    # Original asset byte equality is verified above. Wait for actual SVG decoding, then verify its aspect ratio and rendered size.
-    p.wait_for_function("()=>{const i=document.querySelector('.brand-symbol img');return i.complete&&i.naturalWidth>0&&i.naturalHeight>0}",polling=100,timeout=10000)
-    mark=p.locator('.brand-symbol img').evaluate("e=>({natural:[e.naturalWidth,e.naturalHeight],rect:[e.getBoundingClientRect().width,e.getBoundingClientRect().height]})")
-    assert abs(mark['natural'][0]/mark['natural'][1]-1)<.01 and abs(mark['rect'][0]-mark['rect'][1])<1 and mark['rect'][0]>=38,(engine,w,mark)
+    # Original path geometry and even-odd negative space are exact; compact viewBox crops transparent margins.
+    mark=p.locator('.brand-mark')
+    assert mark.locator('path').get_attribute('d')==core_path
+    assert mark.locator('path').get_attribute('fill-rule')=='evenodd'
+    assert mark.get_attribute('viewBox')=='36 64 168 112'
+    bmark=mark.bounding_box()
+    assert bmark and bmark['width']>=35 and abs(bmark['width']/bmark['height']-1.5)<.03,(engine,w,bmark)
+    assert p.locator('.brand-symbol').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
     for selector in ['.brand','.utils']:
      box=p.locator(selector).bounding_box()
      assert box and box['x']>=-1 and box['x']+box['width']<=w+1,(engine,w,selector,box)
     brand=p.locator('.brand').bounding_box();utils=p.locator('.utils').bounding_box()
     assert brand['x']+brand['width']<=utils['x']+1,(engine,w,brand,utils)
-    for k in ['assets/story.css','assets/story.js','assets/fonts/bricolage-variable.woff2','assets/fonts/instrument-serif-italic.woff2','assets/brand/MofEAD_logo_blk@1x.svg']:assert resources[k][0]==200,(k,resources)
+    for k in ['assets/story.css','assets/story.js','assets/fonts/bricolage-variable.woff2','assets/fonts/instrument-serif-italic.woff2']:assert resources[k][0]==200,(k,resources)
     for i in range(6):
      assert p.locator('#stage').get_attribute('data-act')==str(i);assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(engine,w,i)
+     layout=viewport_fit(p,(engine,w,h,i))
      # Explicitly check settled glyph bounding boxes rather than relying on overflow:hidden.
      bounds=p.locator('#headline .word').evaluate_all("es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right]})")
      assert all(a>=-2 and z<=w+2 for a,z in bounds),(engine,w,i,bounds)
-     p.screenshot(path=str(OUT/f'{engine}-{w}-act-{i}.png'),full_page=True)
+     p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-act-{i}.png'),full_page=False)
      if i==3:
       # Compare exact semantic text separately from layout-dependent whitespace.
       exact_visible(p.locator('#expression p'),d['summary'],(engine,w,'human'))
       p.locator('button[data-lens=machine]').click()
       exact_visible(p.locator('#expression pre'),'# '+d['title']+'\n\n'+d['summary'],(engine,w,'machine'))
+      viewport_fit(p,(engine,w,h,'machine'))
       p.locator('button[data-lens=human]').click()
       exact_visible(p.locator('#expression p'),d['summary'],(engine,w,'human-return'))
      if i==4:
       for n,claim in enumerate(d['claims'][:2]):exact_visible(p.locator('#evidence section p').nth(n),claim['text'],(engine,w,'evidence',n))
      if i<5:p.locator('#next').click()
-    p.locator('#read').click();assert p.locator('#source').is_visible() and not p.locator('#stage').is_visible();assert all(p.locator(f'#claim-{n+1} p').text_content()==c['text'] for n,c in enumerate(d['claims']));p.locator('.backlink').click();assert p.locator('#stage').is_visible();assert not errors,errors;record(f'{engine}-{w}',{'fonts':fs,'six_acts':True,'source':True,'resources':resources,'errors':errors});c.close()
+    p.locator('#read').click();assert p.locator('#source').is_visible() and not p.locator('#stage').is_visible();assert all(p.locator(f'#claim-{n+1} p').text_content()==c['text'] for n,c in enumerate(d['claims']));p.locator('.backlink').click();assert p.locator('#stage').is_visible();assert not errors,errors;record(f'{engine}-{w}x{h}',{'fonts':fs,'six_acts':True,'source':True,'resources':resources,'errors':errors});c.close()
    phone=({**pw.devices['iPhone 13'],'reduced_motion':'no-preference'} if engine=='webkit' else {'viewport':{'width':390,'height':844},'is_mobile':engine!='firefox','has_touch':True,'reduced_motion':'no-preference'})
    phone.pop('default_browser_type',None)
    c=b.new_context(**phone);p,e,r=openpage(c);ready(p);p.wait_for_timeout(1600);before=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_function("v=>document.getElementById('field').toDataURL()!==v",arg=before,polling=150,timeout=6000);p.locator('#pause').click();before=p.locator('#field').evaluate('c=>c.toDataURL()');p.wait_for_timeout(400);assert before==p.locator('#field').evaluate('c=>c.toDataURL()');p.locator('#pause').click();p.locator('#next').tap();expect(p.locator('#stage')).to_have_attribute('data-act','1');assert p.locator('#headline .line').first.evaluate('e=>e.getAnimations().length>0');assert p.locator('#headline .word').first.evaluate('e=>e.getAnimations().length===0');assert p.locator('#headline .line').first.evaluate("e=>e.getAnimations().every(a=>a.effect.getKeyframes().every(k=>!k.fontVariationSettings && !/rotate|scale/.test(k.transform||'')))");p.wait_for_timeout(1000);assert p.locator('#headline .line').first.evaluate("e=>getComputedStyle(e).transform==='none' && getComputedStyle(e).opacity==='1'");p.locator('#next').tap();p.locator('#prev').tap();expect(p.locator('#stage')).to_have_attribute('data-act','1');p.locator('#pause').click();assert p.locator('#headline .line').first.evaluate("e=>getComputedStyle(e).transform==='none' && getComputedStyle(e).opacity==='1'");assert not e,e;record(engine+'-motion','live pixels change, pause freezes, phrase animation, stable type metrics, interruption recovery');c.close()
+   # Actual browser viewport shrink/expand, rather than only initial screen-size emulation.
+   c=b.new_context(viewport={'width':390,'height':844},is_mobile=engine!='firefox',has_touch=True,reduced_motion='reduce')
+   p,e,r=openpage(c);ready(p)
+   viewport_fit(p,(engine,'initial'))
+   swipe(p,-110);expect(p.locator('#stage')).to_have_attribute('data-act','1')
+   p.wait_for_timeout(330);swipe(p,110);expect(p.locator('#stage')).to_have_attribute('data-act','0')
+   p.wait_for_timeout(330);swipe(p,-20,110);expect(p.locator('#stage')).to_have_attribute('data-act','0')
+   p.set_viewport_size({'width':390,'height':610});p.wait_for_function("Math.abs(+document.getElementById('stage').dataset.viewportHeight-visualViewport.height)<=2",polling=100)
+   viewport_fit(p,(engine,'browser-chrome-simulation'))
+   p.locator('#timeline button').nth(4).click();expect(p.locator('#stage')).to_have_attribute('data-act','4')
+   info=viewport_fit(p,(engine,'long-evidence'))
+   assert info['scroll']>info['client'],info
+   # A gesture that reads more content does not navigate. A distinct swipe from the end does.
+   p.locator('#space').evaluate('e=>e.scrollTop=0')
+   p.wait_for_timeout(330);swipe(p,-110,scroll_to=35);expect(p.locator('#stage')).to_have_attribute('data-act','4')
+   p.locator('#space').evaluate('e=>e.scrollTop=e.scrollHeight-e.clientHeight')
+   p.wait_for_timeout(330);swipe(p,-110);expect(p.locator('#stage')).to_have_attribute('data-act','5')
+   p.wait_for_timeout(330);p.locator('#space').evaluate('e=>e.scrollTop=e.scrollHeight-e.clientHeight');swipe(p,-110);expect(p.locator('#stage')).to_have_attribute('data-act','5')
+   p.set_viewport_size({'width':390,'height':844});p.wait_for_function("Math.abs(+document.getElementById('stage').dataset.viewportHeight-visualViewport.height)<=2",polling=100);viewport_fit(p,(engine,'expanded'))
+   p.locator('#read').click();assert p.locator('#source').is_visible() and p.evaluate("document.documentElement.scrollHeight>innerHeight")
+   p.locator('.backlink').click();viewport_fit(p,(engine,'source-return'))
+   assert not e,e
+   record(engine+'-viewport-swipe','visible chrome at measured height; resize; swipe next/back; horizontal ignored; long-content scrolling; end boundary; source reading');c.close()
    c=b.new_context(viewport={'width':390,'height':844},java_script_enabled=False);p=c.new_page();p.goto(url);assert p.locator('#stage').is_visible() and p.locator('#source').is_visible();p.locator('#read').click();assert p.url.endswith('#source');c.close();record(engine+'-no-js','visible stage and source links');b.close()
  record('status','PASS')
 finally:server.shutdown()
