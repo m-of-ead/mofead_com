@@ -1,11 +1,11 @@
 name: Thoughtfield preview browser acceptance
 on:
   push:
-    branches: ['preview/thoughtfield']
+    branches: ['preview/thoughtfield', 'exploration/reader-continuity-011']
 permissions:
   contents: read
 concurrency:
-  group: thoughtfield-preview
+  group: thoughtfield-preview-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   browser:

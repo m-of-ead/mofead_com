@@ -1,5 +1,31 @@
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
+// Progressive evidence navigation: HTML only, derived from the same normalized object.
+function enhanceReader(html,r){
+ const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
+ const title=c=>esc(c.title||c.id.replaceAll("-"," "));
+ const toc=r.claims.map(c=>'<li><a href="#'+esc(c.id)+'">'+title(c)+'</a><small>'+esc(c.kind)+'</small></li>').join("");
+ const jump='<nav class="evidence-map" aria-label="On this page"><h2>Evidence map</h2><ol>'+toc+'</ol><div class="jump-links"><a href="#limitations">Limitations</a><a href="#sources">Sources</a><a href="#related-inquiries">Related inquiries</a></div></nav>';
+ html=html.replace('<h2>Claims and uncertainties</h2>',jump+'<h2 id="claims">Claims and uncertainties</h2>');
+ for(const c of r.claims){
+  const h='<h3>'+title(c)+'</h3>';
+  const section='<section id="'+esc(c.id)+'" class="claim" data-kind="'+esc(c.kind)+'">'+h;
+  const citations=c.sourceIds.map(id=>'<a href="#source-'+esc(id)+'">Source '+(r.sources.findIndex(s=>s.id===id)+1)+'</a>').join("");
+  html=html.replace(section,section.replace(h,'<div class="claim-heading">'+h+'<a class="permalink" href="#'+esc(c.id)+'" aria-label="Link to '+title(c)+'">#</a></div>')+(citations?'<div class="citation-jumps">'+citations+'</div>':''));
+ }
+ html=html.replace('<h2>Limitations</h2>','<h2 id="limitations">Limitations</h2>').replace('<h2>Sources</h2>','<h2 id="sources">Sources</h2>').replace('<h2>Related inquiries</h2>','<h2 id="related-inquiries">Related inquiries</h2>');
+ for(const s of r.sources){
+  const start='<li id="source-'+esc(s.id)+'">';
+  const pos=html.indexOf(start);
+  if(pos<0)throw Error('missing source anchor '+s.id);
+  const end=html.indexOf('</li>',pos);
+  const citedBy=r.claims.filter(c=>c.sourceIds.includes(s.id));
+  const back=citedBy.length?'<div class="source-backlinks"><span>Used in:</span> '+citedBy.map(c=>'<a href="#'+esc(c.id)+'">'+title(c)+'</a>').join(' · ')+'</div>':'';
+  html=html.slice(0,pos)+start+'<span class="source-number">'+(r.sources.indexOf(s)+1)+'. </span>'+html.slice(pos+start.length,end)+back+html.slice(end);
+ }
+ return html.replace('<body><header>','<body><a class="reader-skip" href="#reader-main">Skip to reading</a><header>').replace('<main><article','<main id="reader-main" tabindex="-1"><article');
+}
+
 function compile({manifest,payloads,templates,narratives,blobs}){
  const out={},rows=[];const assert=(v,m)=>{if(!v)throw Error(m)},json=x=>JSON.stringify(x,null,2)+"\n",esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;"),pack=x=>JSON.stringify(x).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
  const ptr=(p,r)=>{let v=p;assert(typeof r==="string"&&r.startsWith("/"),"bad pointer");for(const k of r.slice(1).split("/")){assert(v!=null&&Object.prototype.hasOwnProperty.call(v,k),"missing "+r);v=v[k]}assert(typeof v==="string"&&v.trim(),"empty text "+r);return v};
@@ -22,6 +48,7 @@ function compile({manifest,payloads,templates,narratives,blobs}){
  const md=`# ${r.title}\n\nID: ${r.id} · Version: ${r.version} · Status: ${r.status}\n\nPublic review prototype; not a final research conclusion.\n\n## Summary (${r.summaryKind})\n\n${r.summary}\n\n## Question\n\n${r.question}\n\n## Claims and uncertainties\n\n${r.claims.map(c=>`### ${c.id} — ${c.kind}${c.title?" · "+c.title:""}\n\n${c.text}${c.limitations.map(l=>"\n\nLimit: "+l).join("")}${c.sourceIds.map(id=>{const s=r.sources.find(s=>s.id===id);return "\n\nSource: ["+s.title+"]("+s.url+")"}).join("")}`).join("\n\n")}\n\n${r.context.length?"## Illustrative context and examples\n\n"+r.context.map(c=>`### ${c.title}\n\n${c.text.join("\n\n")}`).join("\n\n")+"\n\n":""}## Limitations\n\n${r.limitations.join("\n\n")}\n\n## Sources\n\n${r.sources.map(s=>`- [${s.title}](${s.url})${s.retrieved?" — retrieved "+s.retrieved:""}`).join("\n")}\n\n## Related inquiries\n\n${related(r,false)}\n\n## Provenance\n\nPublisher: ${r.publisher}. ${contrib}\n\n${rights}\n\nSource Git blob: ${r.provenance.sourceGitBlob}\n\n[Direct reading](${a.read}) · [Interactive experience](${a.experience}) · [Structured JSON](${a.json})\n`;
  const claims=r.claims.map(c=>`<section id="${c.id}" class="claim" data-kind="${c.kind}"><h3>${esc(c.title||c.id.replaceAll("-"," "))}</h3><p class="kind">${esc(c.kind)}</p><p>${esc(c.text)}</p>${c.limitations.map(l=>`<p class="limit"><strong>Limit:</strong> ${esc(l)}</p>`).join("")}${c.sourceIds.map(id=>{const s=r.sources.find(s=>s.id===id);return `<p><a href="${esc(s.url)}">${esc(s.title)} ↗</a></p>`}).join("")}</section>`).join(""),contexts=r.context.map(c=>`<section id="${c.id}"><h3>${esc(c.title)}</h3><p class="kind">Illustrative example</p>${c.text.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`).join("");
  out["docs/"+folder+"read/index.html"]=head("M of EAD — "+r.label+" · Direct reading",'<link rel="stylesheet" href="../../read.css">'+links+`<link rel="canonical" href="${a.read}">`)+`<body><header><a href="../../">M of EAD. / Knowledge</a><a href="${a.experience}">Experience ↗</a></header><main><article data-object-id="${r.id}" data-version="${r.version}"><p class="kind">Direct reading · ${r.id} · v${r.version}</p><h1>${esc(r.title)}</h1><p class="kind">${esc(r.status)} · Public review prototype</p><h2>Summary</h2><p class="summary">${esc(r.summary)}</p><p class="kind">${r.summaryKind}</p><h2>Question</h2><p>${esc(r.question)}</p><nav aria-label="Knowledge formats"><a href="../index.md">Markdown</a><a href="../object.json">JSON</a><a href="../narrative.json">Narrative definition</a><a href="${a.versionedJson}">Versioned JSON</a></nav><h2>Claims and uncertainties</h2>${claims}${contexts?"<h2>Illustrative context and examples</h2>"+contexts:""}<h2>Limitations</h2>${r.limitations.map(l=>`<p>${esc(l)}</p>`).join("")}<h2>Sources</h2><ul>${r.sources.map(s=>`<li id="source-${s.id}"><a href="${esc(s.url)}">${esc(s.title)}</a>${s.retrieved?" · retrieved "+esc(s.retrieved):""}</li>`).join("")}</ul><h2>Related inquiries</h2><ul>${related(r,true)}</ul><h2>Provenance</h2><p>${esc(r.publisher)}. ${esc(contrib)}</p><p>${esc(rights)}</p><p class="digest">Source Git blob: ${r.provenance.sourceGitBlob}</p></article></main><footer><a href="../../">All knowledge objects</a></footer></body></html>\n`;
+ out["docs/"+folder+"read/index.html"]=enhanceReader(out["docs/"+folder+"read/index.html"],r);
  out["docs/"+folder+"object.json"]=json(r);out["docs/"+folder+"versions/"+r.version+"/"+manifest.contractRevision+"/"+blobs[m.id]+"/object.json"]=json(r);out["docs/"+folder+"index.md"]=md;out["docs/"+folder+"narrative.json"]=json(n);out["docs/"+m.route+"/object.json"]=payloads[m.id];
  const legacyLinks=`<p class="links"><a href="object.md" download="object.md">Markdown ↗</a><a href="object.json" download="object.json">JSON ↗</a><a href="interface.md">Interface semantics ↗</a></p>`,nav=`<p class="links"><a href="../${folder}read/">Direct reading ↗</a><a href="../${folder}object.json">Structured knowledge ↗</a><a href="../knowledge/">Knowledge index ↗</a></p><ul>${related(r,true)}</ul>`;
  let legacyMd,inline;
