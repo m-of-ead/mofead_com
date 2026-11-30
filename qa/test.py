@@ -22,7 +22,14 @@ results={}
 def save(key,val):
     results[key]=val; print(key,json.dumps(val),flush=True);(OUT/'results.json').write_text(json.dumps(results,indent=2))
 def ready(p):
-    p.wait_for_function("document.documentElement.dataset.ready==='ready'",timeout=20000)
+    # Timer polling avoids depending on backgrounded/mobile requestAnimationFrame scheduling.
+    try:
+        p.wait_for_function("document.documentElement.dataset.init==='interactive'",polling=100,timeout=20000)
+    except Exception:
+        print("STARTUP DIAGNOSTIC",json.dumps(p.evaluate("""() => ({ready:document.documentElement.dataset.ready,stage:document.documentElement.dataset.init,error:document.documentElement.dataset.initError,visibility:document.visibilityState,fonts:Array.from(document.fonts,f=>({family:f.family,status:f.status})),gate:document.getElementById('gate-text').textContent,viewport:[innerWidth,innerHeight]})""")),flush=True)
+        p.screenshot(path=str(OUT/'startup-failure.png'))
+        raise
+    assert p.evaluate("document.documentElement.dataset.ready==='ready'")
     assert p.locator('#world').is_visible()
     faces=p.evaluate("Array.from(document.fonts,f=>({family:f.family,status:f.status}))")
     assert all(f['status']=='loaded' for f in faces) and len(faces)==2,faces
@@ -62,8 +69,22 @@ try:
                     save(f'{engine}-{w}',{'faces':faces,'same_origin_requests':requests,'interactive_claims':True,'no_overflow':True,'errors':errors})
                     c.close()
                 c=browser.new_context(viewport={'width':390,'height':700},java_script_enabled=False);p=c.new_page();p.goto(url);assert p.locator('#compat').is_visible();assert p.locator('#source').is_visible();check_overflow(p);p.locator('.compat-node[data-place=search]').click();assert p.url.endswith('#claim-1');p.screenshot(path=str(OUT/f'{engine}-no-js.png'));c.close()
-                c=browser.new_context(viewport={'width':390,'height':700});p=c.new_page();p.route('**/assets/fonts/bricolage-variable.woff2',lambda route:route.abort());p.goto(url,wait_until='domcontentloaded');p.wait_for_function("document.documentElement.dataset.ready==='failed'");assert p.locator('#compat').is_visible();p.unroute('**/assets/fonts/bricolage-variable.woff2');p.locator('#retry').click();ready(p);c.close()
+                c=browser.new_context(viewport={'width':390,'height':700});p=c.new_page();p.route('**/assets/fonts/bricolage-variable.woff2',lambda route:route.abort());p.goto(url,wait_until='domcontentloaded');p.wait_for_function("document.documentElement.dataset.ready==='failed'",polling=100);assert p.locator('#compat').is_visible();p.unroute('**/assets/fonts/bricolage-variable.woff2');p.locator('#retry').click();ready(p);c.close()
                 save(engine+'-degraded','static navigation and font-failure recovery passed')
+                # Exercise real animation on a mobile-sized context with motion enabled.
+                c=browser.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=engine!='firefox',reduced_motion='no-preference')
+                p=c.new_page();p.goto(url);ready(p)
+                p.locator('#motion').click()
+                assert p.locator('#motion').get_attribute('aria-pressed')=='true'
+                before=p.locator('#canvas').evaluate("c=>c.toDataURL()")
+                p.locator('#motion').click()
+                p.wait_for_function("before=>document.getElementById('canvas').toDataURL()!==before",arg=before,polling=200,timeout=8000)
+                p.locator('#motion').click()
+                still=p.locator('#canvas').evaluate("c=>c.toDataURL()")
+                p.wait_for_timeout(350)
+                assert p.locator('#canvas').evaluate("c=>c.toDataURL()")==still
+                save(engine+'-motion','actual canvas pixels change and pause freezes field')
+                p.screenshot(path=str(OUT/f'{engine}-motion.png'));c.close()
             finally:browser.close()
     save('status','PASS')
 finally:server.shutdown()
