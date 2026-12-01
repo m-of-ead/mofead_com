@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0",
+  "revision": "001",
+  "updated": "2026-12-01",
+  "publication": "public-review",
+  "mission": "An open exploration of human possibilities in the age of AI.",
+  "focus": "Beyond Automation",
+  "featured": {
+    "id": "inquiry-003",
+    "title": "Beyond the Prompt",
+    "label": "Beyond the Prompt",
+    "question": "When should an AI collaborator challenge a brief instead of simply executing it?",
+    "summary": "Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief.",
+    "summaryKind": "hypothesis",
+    "status": "Illustrative interactive inquiry, not a controlled study",
+    "version": "0.2.0-preview",
+    "representations": {
+      "experience": "https://m-of-ead.github.io/mofead_com/beyond-the-prompt/",
+      "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/read/",
+      "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md",
+      "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/object.json",
+      "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/narrative.json",
+      "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/versions/0.2.0-preview/010/6c9657782a50c37b7f149000a1cefa3b07375552/object.json"
+    },
+    "limitations": [
+      "Both interactive designs in this preview are authored examples, not independently generated A/B conditions. Your selections describe this visit only. They do not prove which workflow is better. No participant data is transmitted."
+    ],
+    "relations": [
+      {
+        "target": "inquiry-002",
+        "kind": "related-to",
+        "reason": "Explore how one knowledge source can support different expressions."
+      }
+    ]
+  },
+  "evidence": {
+    "inquiry": "inquiry-003",
+    "claim": "evidence-synergy",
+    "kind": "evidence",
+    "title": "Working together is not automatically better.",
+    "text": "A synthesis of 106 experiments found that human–AI combinations performed below the stronger solo baseline on average. They did outperform humans alone on average. Results varied by task.",
+    "limitations": [
+      "The studies used heterogeneous tasks and systems; this is not evidence that either of our interfaces wins."
+    ],
+    "sources": [
+      {
+        "id": "synergy",
+        "title": "Vaccaro, Almaatouq & Malone · Nature Human Behaviour · 2024",
+        "url": "https://www.nature.com/articles/s41562-024-02024-1"
+      }
+    ]
+  },
+  "experiment": {
+    "inquiry": "inquiry-003",
+    "title": "Beyond the Prompt",
+    "status": "Illustrative interactive inquiry, not a controlled study",
+    "url": "https://m-of-ead.github.io/mofead_com/beyond-the-prompt/",
+    "limitations": [
+      "Both interactive designs in this preview are authored examples, not independently generated A/B conditions. Your selections describe this visit only. They do not prove which workflow is better. No participant data is transmitted."
+    ]
+  },
+  "related": [
+    {
+      "id": "inquiry-002",
+      "title": "What if the web no longer needed a page?",
+      "label": "Beyond the Page",
+      "question": "Can one stable knowledge object support multiple useful, independently accessible expressions without losing its meaning?",
+      "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.",
+      "summaryKind": "concept-summary",
+      "status": "experimental-draft",
+      "version": "0.1.0",
+      "representations": {
+        "experience": "https://m-of-ead.github.io/mofead_com/narrative-002/",
+        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/read/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/object.json",
+        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/narrative.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/versions/0.1.0/010/c618478f9c32db16b965535cb9ab2915db2eade8/object.json"
+      },
+      "limitations": [
+        "Will adaptive representations improve comprehension and discovery enough to justify their complexity? This requires user and retrieval testing."
+      ],
+      "relations": [
+        {
+          "target": "inquiry-003",
+          "kind": "related-to",
+          "reason": "Explore how human–AI collaboration shapes creative decisions."
+        }
+      ]
+    }
+  ],
+  "nextQuestion": {
+    "inquiry": "inquiry-003",
+    "text": "What should people delegate to AI, and where does their own judgment matter most?",
+    "kind": "open-question"
+  },
+  "evolution": [
+    {
+      "date": "2026-12-01",
+      "inquiry": "inquiry-003",
+      "kind": "prototype-update",
+      "title": "A more explorable prototype",
+      "change": "The public review experience gained responsive wide-screen layout and an orbitable three-dimensional illustration.",
+      "limitation": "This is a technical prototype update, not evidence of improved reader understanding.",
+      "source": "https://github.com/m-of-ead/mofead_com/pull/23"
+    }
+  ],
+  "knowledgeCatalog": "https://m-of-ead.github.io/mofead_com/catalog.json"
+}

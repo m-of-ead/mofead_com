@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "revision": "001",
+  "updated": "2026-12-01",
+  "publication": "public-review",
+  "focus": "Beyond Automation",
+  "mission": "An open exploration of human possibilities in the age of AI.",
+  "featured": "inquiry-003",
+  "evidence": {
+    "inquiry": "inquiry-003",
+    "claim": "evidence-synergy"
+  },
+  "related": [
+    "inquiry-002"
+  ],
+  "nextQuestion": {
+    "inquiry": "inquiry-003",
+    "text": "What should people delegate to AI, and where does their own judgment matter most?",
+    "kind": "open-question"
+  },
+  "evolution": [
+    {
+      "date": "2026-12-01",
+      "inquiry": "inquiry-003",
+      "kind": "prototype-update",
+      "title": "A more explorable prototype",
+      "change": "The public review experience gained responsive wide-screen layout and an orbitable three-dimensional illustration.",
+      "limitation": "This is a technical prototype update, not evidence of improved reader understanding.",
+      "source": "https://github.com/m-of-ead/mofead_com/pull/23"
+    }
+  ]
+}
