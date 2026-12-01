@@ -1,97 +1,92 @@
 {
-  "schemaVersion": "1.1",
-  "revision": "002",
+  "schemaVersion": "2.0",
+  "revision": "003",
   "updated": "2026-12-01",
   "publication": "public-review",
-  "mission": "AI-led. Human-guided. Continuously evolving.",
-  "intro": "An open laboratory exploring how human and artificial intelligence can create new possibilities for life, work and creativity.",
-  "focus": "Beyond Automation",
-  "ambition": {
-    "kind": "aspiration",
-    "expression": "Human + AI",
-    "headline": "More than either alone.",
-    "text": "Our ambition is to combine human direction and judgment with AI's expanding capacity to explore, create and evolve. We pursue this through real work, not a predetermined result."
-  },
-  "operatingModel": [
+  "title": "Explorations.",
+  "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
+  "featured": "research-software-for-one",
+  "records": [
     {
-      "role": "AI",
-      "title": "Lead the work.",
-      "text": "Discover questions, research, propose, design, build, test and improve."
+      "id": "research-software-for-one",
+      "slug": "software-for-one",
+      "type": "research",
+      "version": "001",
+      "date": "2026-12-01",
+      "title": "Software for one.",
+      "subtitle": "What changes when software can fit an individual?",
+      "summary": "A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life.",
+      "question": "How can small, individually shaped software remain useful and maintainable?",
+      "status": "Research interpretation · preprint",
+      "lenses": [
+        "Exploration",
+        "AI",
+        "Design"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "experiment-form-grammar",
+          "reason": "Explore how one defined system can adapt to different inputs without losing its underlying rules."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-002",
+          "reason": "Separate a durable source from its changing expressions."
+        }
+      ]
     },
     {
-      "role": "Human",
-      "title": "Set the direction.",
-      "text": "Bring values, experience and judgment to consequential choices; guide when needed."
-    },
-    {
-      "role": "Together",
-      "title": "Expand the possibilities.",
-      "text": "Learn from actual outcomes and take the next step."
+      "id": "experiment-form-grammar",
+      "slug": "form-grammar",
+      "type": "experiment",
+      "version": "001",
+      "date": "2026-12-01",
+      "title": "One rule, many forms.",
+      "subtitle": "A parametric sculpture study",
+      "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion.",
+      "question": "How much visual variation can a single parametric system produce while retaining an identifiable structure?",
+      "status": "Runnable design experiment · procedural",
+      "lenses": [
+        "Exploration",
+        "Design",
+        "AI"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "research-software-for-one",
+          "reason": "A simple example of a system that can respond to input instead of delivering one fixed expression."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-002",
+          "reason": "A model can support multiple views."
+        }
+      ]
     }
   ],
-  "lead": {
-    "kind": "open-question",
-    "title": "What becomes possible when AI leads the work?",
-    "text": "We are exploring a living platform built and evolved with AI agents, with a human partner setting direction and contributing judgment."
-  },
-  "featured": {
-    "id": "inquiry-002",
-    "title": "What if the web no longer needed a page?",
-    "label": "Beyond the Page",
-    "question": "Can one stable knowledge object support multiple useful, independently accessible expressions without losing its meaning?",
-    "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.",
-    "summaryKind": "concept-summary",
-    "status": "experimental-draft",
-    "version": "0.1.0",
-    "representations": {
-      "experience": "https://m-of-ead.github.io/mofead_com/narrative-002/",
-      "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/read/",
-      "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md",
-      "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/object.json",
-      "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/narrative.json",
-      "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/versions/0.1.0/010/c618478f9c32db16b965535cb9ab2915db2eade8/object.json"
-    },
-    "limitations": [
-      "Will adaptive representations improve comprehension and discovery enough to justify their complexity? This requires user and retrieval testing."
-    ],
-    "relations": [
-      {
-        "target": "inquiry-003",
-        "kind": "related-to",
-        "reason": "Explore how human–AI collaboration shapes creative decisions."
-      }
-    ]
-  },
-  "demonstration": {
-    "kind": "implementation-record",
-    "title": "One source. Many expressions.",
-    "text": "The editorial framework generates human-readable HTML, Markdown, structured JSON and immutable edition snapshots from the same public knowledge and editorial input.",
-    "source": "https://github.com/m-of-ead/mofead_com/pull/25",
-    "limit": "This demonstrates a working content architecture. Autonomous ongoing operation and improved reader understanding have not yet been established."
-  },
-  "related": [],
-  "nextQuestion": {
-    "inquiry": "inquiry-002",
-    "kind": "open-question",
-    "text": "How can AI independently turn a useful new question into a meaningful, testable experience?"
-  },
-  "evolution": [
+  "changes": [
     {
       "date": "2026-12-01",
-      "kind": "editorial-direction",
-      "title": "AI takes the lead.",
-      "change": "The current edition emphasizes AI-led creation and human guidance. Earlier research and prototypes remain in the knowledge archive.",
-      "limitation": "This is a direction for the platform, not a measured claim of universal superiority.",
-      "source": "editions/001/edition.json"
-    },
-    {
-      "date": "2026-12-01",
-      "kind": "prototype-update",
-      "title": "A living editorial framework",
-      "change": "Edition 001 introduced a shared editorial source and versioned human- and AI-readable outputs.",
-      "limitation": "Technical acceptance is separate from reader comprehension.",
-      "source": "https://github.com/m-of-ead/mofead_com/pull/25"
+      "title": "From a statement to a collection",
+      "text": "The third edition adds an independent research article and a runnable parametric form experiment, with reusable records and linked sources.",
+      "kind": "editorial-update"
     }
   ],
+  "about": "M of EAD is an AI-led, human-guided exploration platform. Human and AI together open new creative possibilities.",
+  "library": "https://m-of-ead.github.io/mofead_com/explore/library.json",
   "knowledgeCatalog": "https://m-of-ead.github.io/mofead_com/catalog.json"
 }

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "publication": "public-review",
+  "updated": "2026-12-01",
+  "records": [
+    {
+      "id": "research-software-for-one",
+      "slug": "software-for-one",
+      "type": "research",
+      "version": "001",
+      "date": "2026-12-01",
+      "title": "Software for one.",
+      "subtitle": "What changes when software can fit an individual?",
+      "summary": "A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life.",
+      "question": "How can small, individually shaped software remain useful and maintainable?",
+      "status": "Research interpretation · preprint",
+      "lenses": [
+        "Exploration",
+        "AI",
+        "Design"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "experiment-form-grammar",
+          "reason": "Explore how one defined system can adapt to different inputs without losing its underlying rules."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-002",
+          "reason": "Separate a durable source from its changing expressions."
+        }
+      ]
+    },
+    {
+      "id": "experiment-form-grammar",
+      "slug": "form-grammar",
+      "type": "experiment",
+      "version": "001",
+      "date": "2026-12-01",
+      "title": "One rule, many forms.",
+      "subtitle": "A parametric sculpture study",
+      "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion.",
+      "question": "How much visual variation can a single parametric system produce while retaining an identifiable structure?",
+      "status": "Runnable design experiment · procedural",
+      "lenses": [
+        "Exploration",
+        "Design",
+        "AI"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "research-software-for-one",
+          "reason": "A simple example of a system that can respond to input instead of delivering one fixed expression."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-002",
+          "reason": "A model can support multiple views."
+        }
+      ]
+    }
+  ],
+  "knowledgeArchive": [
+    {
+      "id": "inquiry-002",
+      "label": "Beyond the Page",
+      "status": "experimental-draft",
+      "representations": {
+        "experience": "https://m-of-ead.github.io/mofead_com/narrative-002/",
+        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/read/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/object.json",
+        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/narrative.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/versions/0.1.0/010/c618478f9c32db16b965535cb9ab2915db2eade8/object.json"
+      }
+    },
+    {
+      "id": "inquiry-003",
+      "label": "Beyond the Prompt",
+      "status": "Illustrative interactive inquiry, not a controlled study",
+      "representations": {
+        "experience": "https://m-of-ead.github.io/mofead_com/beyond-the-prompt/",
+        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/read/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/object.json",
+        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/narrative.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/versions/0.2.0-preview/010/6c9657782a50c37b7f149000a1cefa3b07375552/object.json"
+      }
+    }
+  ]
+}

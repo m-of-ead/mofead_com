@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0",
+  "id": "experiment-form-grammar",
+  "slug": "form-grammar",
+  "type": "experiment",
+  "version": "001",
+  "date": "2026-12-01",
+  "title": "One rule, many forms.",
+  "subtitle": "A parametric sculpture study",
+  "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion.",
+  "question": "How much visual variation can a single parametric system produce while retaining an identifiable structure?",
+  "status": "Runnable design experiment · procedural",
+  "lenses": [
+    "Exploration",
+    "Design",
+    "AI"
+  ],
+  "contributors": [
+    {
+      "role": "concept, geometry, interface and implementation",
+      "kind": "AI"
+    }
+  ],
+  "sections": [
+    {
+      "title": "The experiment",
+      "kind": "method",
+      "paragraphs": [
+        "Each layer is an extruded, rounded-square polygon defined in XYZ coordinates. A layer has a height, rotation and color. The renderer rotates the camera around the vertical axis, projects visible faces orthographically and sorts them by depth.",
+        "Change layer count, twist per layer and spacing to vary the sculpture itself. Change the viewing angle to inspect the same geometry from another direction. These are different operations: the first edits the object; the second edits the view."
+      ]
+    },
+    {
+      "title": "Try three directions",
+      "kind": "method",
+      "paragraphs": [
+        "Stack: use a small twist and compact spacing to emphasize continuity. Spiral: increase twist and separate the layers to reveal a helical rhythm. Fan: use fewer, more widely spaced layers to make each silhouette distinct.",
+        "The parameters are available as JSON. An agent can reuse the same geometry model or implement another representation rather than reverse-engineering a screenshot."
+      ]
+    },
+    {
+      "title": "What this demonstrates",
+      "kind": "implementation",
+      "paragraphs": [
+        "The sculpture is generated from the current parameter values, not a collection of pre-rendered images. The geometry and its rendering are deterministic; changing the camera does not alter the underlying vertex positions. Optional animation changes only the viewing angle."
+      ]
+    },
+    {
+      "title": "Next question",
+      "kind": "open-question",
+      "paragraphs": [
+        "How can a visual system accept a wider range of constraints while remaining coherent, accessible and expressive? The next experiment could expose composition rules as well as shape parameters."
+      ]
+    }
+  ],
+  "sources": [],
+  "limitations": [
+    "This is an original procedural visual study, not live model inference or a human-subject experiment. It does not demonstrate that any particular form is aesthetically better.",
+    "The orthographic vector renderer approximates face ordering. It is not a physically based or GPU depth-buffered renderer."
+  ],
+  "relations": [
+    {
+      "kind": "related-to",
+      "target": "research-software-for-one",
+      "reason": "A simple example of a system that can respond to input instead of delivering one fixed expression."
+    },
+    {
+      "kind": "related-knowledge",
+      "target": "inquiry-002",
+      "reason": "A model can support multiple views."
+    }
+  ],
+  "experiment": {
+    "engine": "form-grammar-v1",
+    "status": "runnable-prototype",
+    "parameters": [
+      {
+        "key": "count",
+        "label": "Layers",
+        "min": 5,
+        "max": 18,
+        "step": 1,
+        "default": 12
+      },
+      {
+        "key": "twist",
+        "label": "Twist per layer",
+        "min": -22,
+        "max": 22,
+        "step": 1,
+        "default": 14,
+        "unit": "°"
+      },
+      {
+        "key": "gap",
+        "label": "Layer spacing",
+        "min": 8,
+        "max": 22,
+        "step": 1,
+        "default": 14
+      },
+      {
+        "key": "yaw",
+        "label": "View angle",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 42,
+        "unit": "°"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Stack",
+        "count": 12,
+        "twist": 2,
+        "gap": 10,
+        "yaw": 42
+      },
+      {
+        "label": "Spiral",
+        "count": 16,
+        "twist": 17,
+        "gap": 13,
+        "yaw": 42
+      },
+      {
+        "label": "Fan",
+        "count": 7,
+        "twist": -18,
+        "gap": 22,
+        "yaw": 42
+      }
+    ],
+    "sourceCode": "assets/form-grammar.mjs",
+    "runtime": "assets/form-grammar-ui.mjs"
+  },
+  "publication": "public-review",
+  "representations": {
+    "read": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/",
+    "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md",
+    "json": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json",
+    "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/versions/001/record.json"
+  }
+}

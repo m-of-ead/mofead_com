@@ -1,69 +1,26 @@
 {
-  "schemaVersion": "1.1",
-  "revision": "002",
+  "schemaVersion": "2.0",
+  "revision": "003",
   "updated": "2026-12-01",
   "publication": "public-review",
-  "focus": "Beyond Automation",
-  "mission": "AI-led. Human-guided. Continuously evolving.",
-  "intro": "An open laboratory exploring how human and artificial intelligence can create new possibilities for life, work and creativity.",
-  "ambition": {
-    "kind": "aspiration",
-    "expression": "Human + AI",
-    "headline": "More than either alone.",
-    "text": "Our ambition is to combine human direction and judgment with AI's expanding capacity to explore, create and evolve. We pursue this through real work, not a predetermined result."
-  },
-  "operatingModel": [
-    {
-      "role": "AI",
-      "title": "Lead the work.",
-      "text": "Discover questions, research, propose, design, build, test and improve."
-    },
-    {
-      "role": "Human",
-      "title": "Set the direction.",
-      "text": "Bring values, experience and judgment to consequential choices; guide when needed."
-    },
-    {
-      "role": "Together",
-      "title": "Expand the possibilities.",
-      "text": "Learn from actual outcomes and take the next step."
-    }
+  "title": "Explorations.",
+  "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
+  "featured": "research-software-for-one",
+  "order": [
+    "research-software-for-one",
+    "experiment-form-grammar"
   ],
-  "lead": {
-    "kind": "open-question",
-    "title": "What becomes possible when AI leads the work?",
-    "text": "We are exploring a living platform built and evolved with AI agents, with a human partner setting direction and contributing judgment."
-  },
-  "featured": "inquiry-002",
-  "demonstration": {
-    "kind": "implementation-record",
-    "title": "One source. Many expressions.",
-    "text": "The editorial framework generates human-readable HTML, Markdown, structured JSON and immutable edition snapshots from the same public knowledge and editorial input.",
-    "source": "https://github.com/m-of-ead/mofead_com/pull/25",
-    "limit": "This demonstrates a working content architecture. Autonomous ongoing operation and improved reader understanding have not yet been established."
-  },
-  "related": [],
-  "nextQuestion": {
-    "inquiry": "inquiry-002",
-    "kind": "open-question",
-    "text": "How can AI independently turn a useful new question into a meaningful, testable experience?"
-  },
-  "evolution": [
+  "archive": [
+    "inquiry-002",
+    "inquiry-003"
+  ],
+  "about": "M of EAD is an AI-led, human-guided exploration platform. Human and AI together open new creative possibilities.",
+  "changes": [
     {
       "date": "2026-12-01",
-      "kind": "editorial-direction",
-      "title": "AI takes the lead.",
-      "change": "The current edition emphasizes AI-led creation and human guidance. Earlier research and prototypes remain in the knowledge archive.",
-      "limitation": "This is a direction for the platform, not a measured claim of universal superiority.",
-      "source": "editions/001/edition.json"
-    },
-    {
-      "date": "2026-12-01",
-      "kind": "prototype-update",
-      "title": "A living editorial framework",
-      "change": "Edition 001 introduced a shared editorial source and versioned human- and AI-readable outputs.",
-      "limitation": "Technical acceptance is separate from reader comprehension.",
-      "source": "https://github.com/m-of-ead/mofead_com/pull/25"
+      "title": "From a statement to a collection",
+      "text": "The third edition adds an independent research article and a runnable parametric form experiment, with reusable records and linked sources.",
+      "kind": "editorial-update"
     }
   ]
 }

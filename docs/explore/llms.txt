@@ -1,0 +1,9 @@
+# M of EAD — Editorial collection
+
+> Public review research, explorations and experiments. Evidence, interpretation, implementation and open questions are distinct. No reuse or training rights granted by discovery metadata.
+
+- [Software for one.](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/index.md): A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life. (Research interpretation · preprint)
+- [One rule, many forms.](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md): Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion. (Runnable design experiment · procedural)
+
+- [Structured library](https://m-of-ead.github.io/mofead_com/explore/library.json)
+- [Earlier knowledge catalog](https://m-of-ead.github.io/mofead_com/catalog.json)
