@@ -123,32 +123,59 @@
   ],
   "reveal": {
     "title": "How can 1 + 1 > 2?",
-    "lead": "The same traveler. A clearer question. A design to improve together.",
+    "lead": "The same information can lead to different design decisions.",
     "sourceId": "synergy",
     "claimId": "evidence-synergy",
     "nextLabel": "Explore the research",
-    "composeLabel": "Create our shared brief"
+    "composeLabel": "Write our shared brief"
   },
   "chapters": [
     {
       "id": "brief",
-      "label": "The brief"
+      "label": "Understand the need"
     },
     {
       "id": "choice",
-      "label": "The decision"
+      "label": "Choose an approach"
     },
     {
       "id": "trial",
-      "label": "The experiment"
+      "label": "Test the design"
     },
     {
       "id": "evidence",
-      "label": "The synergy"
+      "label": "Review the result"
     },
     {
       "id": "reflection",
-      "label": "Create together"
+      "label": "Write the brief"
     }
-  ]
+  ],
+  "editorial": {
+    "thesis": "AI can help us question the problem, not just complete the task. Humans set the purpose and judge the result.",
+    "role": "You are the designer throughout. The visitor and AI dialogue are authored examples.",
+    "promise": "Choose a real need in a fictional scenario, compare ways to organize identical information, then write a testable brief.",
+    "steps": [
+      {
+        "id": "brief",
+        "purpose": "Understand one person's actual need before designing."
+      },
+      {
+        "id": "choice",
+        "purpose": "Choose whether to execute the initial brief or reconsider it with AI."
+      },
+      {
+        "id": "trial",
+        "purpose": "Inspect a working interface example against the same need."
+      },
+      {
+        "id": "evidence",
+        "purpose": "Connect the actual observation to the two information structures; optional research provides context."
+      },
+      {
+        "id": "reflection",
+        "purpose": "Turn the observed result and human judgment into a proposed next brief."
+      }
+    ]
+  }
 }

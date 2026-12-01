@@ -250,3 +250,62 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  [data-node=reveal] .scene-copy h1{font-size:clamp(32px,6.4vh,46px);margin-bottom:4px}
  [data-node=reveal] .scene-copy p{margin-bottom:4px}
 }
+
+/* 016 — Narrative First. Consistent optical safe area, semantic choice
+   columns, task-first narrow composition, and one continuous story. */
+.experience{--edge-block:clamp(16px,2.7vh,52px);--choice-icon:26px;--choice-arrow:22px}
+header,footer,.space{padding-inline:max(var(--pad),calc(env(safe-area-inset-left,0px) + 12px)) max(var(--pad),calc(env(safe-area-inset-right,0px) + 12px))}
+header{padding-top:calc(var(--edge-block) + env(safe-area-inset-top,0px));padding-bottom:clamp(8px,1vh,16px)}
+footer{padding-bottom:calc(var(--edge-block) + env(safe-area-inset-bottom,0px));padding-top:8px}
+.brand,.tools,.trail{min-width:0}
+.choice,.device .entry button{display:grid;grid-template-columns:var(--choice-icon) minmax(0,1fr) var(--choice-arrow);align-items:center;justify-content:initial;column-gap:clamp(10px,1vw,20px);text-align:left}
+.choice .choice-glyph:not(.arr),.choice-icon-spacer{width:var(--choice-icon);height:var(--choice-icon);margin:0;grid-column:1}
+.choice .choice-label{grid-column:2}
+.choice svg.arr{width:var(--choice-arrow);height:var(--choice-arrow);margin:0;grid-column:3;justify-self:end}
+.scene-notes{min-width:0;grid-column:1;grid-row:3}
+.scene-notes:empty{display:none}
+.visual-story{grid-template-rows:auto auto auto;row-gap:0;align-items:start}
+.visual-story .narrative-art{grid-row:1/4;align-self:start;margin-top:clamp(6px,2vh,28px)}
+.visual-story .scene-actions{align-self:start}
+.visual-story .scene-copy h1{font-size:clamp(42px,min(5.8vw,11vh),175px)}
+.story-promise{max-width:56ch}
+.narrative-comparison{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.25vw,24px);margin:6px 0 12px}
+.comparison-part{min-width:0;padding:9px 0;border-top:2px solid currentColor;display:flex;flex-direction:column;gap:4px}
+.comparison-part[data-selected=true]{border-color:var(--accent)}
+.comparison-label,.comparison-selected{font-size:clamp(10px,.85vw,15px);font-weight:600;line-height:1.2}
+.comparison-part strong{font-size:clamp(15px,1.35vw,26px);font-weight:620;line-height:1.15;overflow-wrap:anywhere}
+.comparison-selected{opacity:.8}
+.trial{grid-template-areas:"copy device" "art device";grid-template-rows:auto auto;align-items:start}
+.trial>.story{grid-area:copy}.trial>.device{grid-area:device;align-self:start}.trial>.trial-atlas{grid-area:art;justify-self:start;margin-top:0}
+.trial .device .choice{--choice-icon:22px;--choice-arrow:18px;column-gap:10px}
+@media(min-width:1800px){.experience{--choice-icon:clamp(30px,1.8vw,46px);--choice-arrow:clamp(24px,1.35vw,34px)}}
+@media(max-width:760px){
+ .experience{--edge-block:18px;--choice-icon:24px;--choice-arrow:20px}
+ .visual-story{display:flex;flex-direction:column;gap:10px}
+ .visual-story .scene-copy,.visual-story .scene-actions,.visual-story .scene-notes{width:100%}
+ .visual-story .narrative-art{margin:4px auto 0}
+ .visual-story .scene-copy h1{font-size:clamp(34px,9.2vw,57px)}
+ .visual-story .scene-actions .choices{margin-top:3px}
+ .trial{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+ .trial>.trial-atlas{align-self:center;justify-self:auto}
+ .trial>.device{width:100%}
+ .comparison-part{padding:5px 0;gap:3px}
+ .narrative-comparison{margin:4px 0 5px}
+ .comparison-selected{font-size:10px}
+ [data-node=reveal] .scene-copy .trial-observation{font-size:12px!important;margin-bottom:5px}
+}
+@media(max-height:650px){
+ .experience{--edge-block:12px}
+}
+@media(max-height:650px) and (max-width:760px){
+ .visual-story .scene-copy h1{font-size:clamp(29px,6.0vh,43px);margin-bottom:7px}
+ .visual-story .scene-copy .context{margin-bottom:7px!important;font-size:11px!important}
+ .visual-story .scene-copy p{margin-bottom:6px}
+ .visual-story{gap:6px}
+ .visual-story .narrative-art{margin-top:3px}
+ [data-node=reveal] .scene-copy h1{font-size:clamp(30px,6.2vh,44px)}
+ [data-node=reveal] .scene-copy>p:not(.context){font-size:14px;line-height:1.28}
+ [data-node=reveal] .scene-copy .trial-observation{font-size:12px!important;line-height:1.3!important}
+ [data-node=reveal] .choice{min-height:44px;padding:8px 0}
+ .comparison-part strong{font-size:14px}
+}

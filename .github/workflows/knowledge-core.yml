@@ -1,7 +1,7 @@
 name: Knowledge core and narrative acceptance
 on:
   push:
-    branches: ['exploration/knowledge-core-010', 'exploration/visual-narrative-012', 'fix/narrative-flow-013', 'exploration/living-atlas-014', 'exploration/spatial-narrative-015']
+    branches: ['exploration/knowledge-core-010', 'exploration/visual-narrative-012', 'fix/narrative-flow-013', 'exploration/living-atlas-014', 'exploration/spatial-narrative-015', 'exploration/narrative-first-016']
 permissions:
   contents: read
 concurrency:
