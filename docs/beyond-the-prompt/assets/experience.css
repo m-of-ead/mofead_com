@@ -280,7 +280,7 @@ footer{padding-bottom:calc(var(--edge-block) + env(safe-area-inset-bottom,0px));
 .trial .device .choice{--choice-icon:22px;--choice-arrow:18px;column-gap:10px}
 @media(min-width:1800px){.experience{--choice-icon:clamp(30px,1.8vw,46px);--choice-arrow:clamp(24px,1.35vw,34px)}}
 @media(max-width:760px){
- .experience{--edge-block:18px;--choice-icon:24px;--choice-arrow:20px}
+ .experience{--edge-block:clamp(18px,2.7vh,52px);--choice-icon:24px;--choice-arrow:20px}
  .visual-story{display:flex;flex-direction:column;gap:10px}
  .visual-story .scene-copy,.visual-story .scene-actions,.visual-story .scene-notes{width:100%}
  .visual-story .narrative-art{margin:4px auto 0}
@@ -309,3 +309,7 @@ footer{padding-bottom:calc(var(--edge-block) + env(safe-area-inset-bottom,0px));
  [data-node=reveal] .choice{min-height:44px;padding:8px 0}
  .comparison-part strong{font-size:14px}
 }
+
+/* Prevent long chapter labels from crowding out the next action. */
+.trail .chapter-label{max-width:100%;min-width:0}.trail .chapter-label strong{flex:none}.trail .chapter-label span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trail .chapter-ticks{max-width:100%}
+@media(max-width:350px){.trail .chapter-label span{display:none}.trail .chapter-label strong{font-size:11px}}

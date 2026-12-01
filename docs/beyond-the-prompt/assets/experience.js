@@ -154,7 +154,7 @@ function illustrate(n,node){
  n.classList.add('visual-story');
  // DOM order is reading and keyboard order on narrow screens. The desktop
  // grid places the retained artwork beside the story, not below long notes.
- if(node==='start')n.append(copy,figure,actions,notes);else n.append(copy,actions,figure,notes);
+ n.append(copy,actions,figure,notes);
 }
 function updateCue(){const cue=$('#scroll-cue');if(cue)cue.hidden=space.scrollHeight-space.clientHeight-space.scrollTop<=8}
 function updateChapter(configured){
@@ -180,8 +180,8 @@ function render(focus=false){
  let world='start',n,options=[];
  switch(state.node){
  case 'start':
-  n=story('Better questions.','You are the designer. The brief is to build a city guide. But a traveler who has just arrived might need something much more specific. Can AI help you ask a better question before you design?','Beyond the Prompt','Better possibilities.');
-  n.append(el('p','Choose a need, try two ways of organizing the same information, and turn what you learn into a shared brief.','compact story-promise'));
+  n=story('Better questions.','You are the designer. Your brief: build a city guide. But a visitor may need just one thing. Can AI help you ask a better question?','Beyond the Prompt','Better possibilities.');
+  n.append(el('p','Choose a need, test a guide, and write a shared brief.','compact story-promise'));
   if(remembered){
     const old=byId(data.goals,remembered.goal),other=approaches.find(x=>!remembered.complete.includes(x));
     n.append(el('p','Last time you explored: '+old.label+'.','compact'));
@@ -218,7 +218,7 @@ function render(focus=false){
   }
   n.append(device);break;}
  case 'reveal':{
-  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,'Same need. Same information. A different way to find it.','04 / 05 · Review the result');
+  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'04 / 05 · Review the result');
   const tried=state.attempts[state.approach],found=state.complete.includes(state.approach);
   const observation=found?'You found the requested information in this guide.':tried.length?'You explored '+byId(data.goals,tried[tried.length-1]).title.toLowerCase()+', rather than the original need.':'You skipped the interface test. The design still needs to be tested.';
   const comparison=el('section',undefined,'narrative-comparison');comparison.setAttribute('aria-label','Same information, two entry points');
