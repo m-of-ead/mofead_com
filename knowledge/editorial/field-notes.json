@@ -1,0 +1,22 @@
+[
+  {
+    "id": "working-with-ai-2026-11-23",
+    "kind": "reported-research",
+    "title": "When AI changes who can create",
+    "published": "2026-11-23",
+    "retrieved": "2026-12-01",
+    "text": "In interviews with 58 enterprise customers, Anthropic's researchers describe nontechnical specialists using coding agents to build software for their own work. The report also describes organizations redesigning roles and processes around AI capabilities, rather than simply automating individual tasks.",
+    "limitations": [
+      "The report draws on 66 qualitative interviews with Anthropic customers. The sample is not representative, and these reported experiences do not establish causal productivity gains."
+    ],
+    "sources": [
+      {
+        "id": "anthropic-working-with-ai",
+        "title": "Working with AI — Nathan Wilmers, Maxim Massenkoff and Peter McCrory · Anthropic Economics",
+        "url": "https://www.anthropic.com/research/working-with-ai",
+        "published": "2026-11-23"
+      }
+    ],
+    "inquiry": "inquiry-003"
+  }
+]

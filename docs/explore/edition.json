@@ -1,10 +1,25 @@
 {
-  "schemaVersion": "1.0",
-  "revision": "001",
+  "schemaVersion": "1.1",
+  "revision": "002",
   "updated": "2026-12-01",
   "publication": "public-review",
-  "mission": "An open exploration of human possibilities in the age of AI.",
-  "focus": "Beyond Automation",
+  "mission": "AI-driven. Human-guided. Co-created.",
+  "focus": "Beyond individual intelligence",
+  "direction": {
+    "kind": "vision",
+    "title": "1 + 1 > 2",
+    "text": "Our ambition is to create possibilities beyond what humans or AI could achieve separately. We explore how complementary intelligence can expand human capability in everyday life, work and creativity."
+  },
+  "operatingModel": {
+    "kind": "intended-model",
+    "title": "A living platform led by AI",
+    "text": "AI takes the initiative in discovering questions, researching evidence, designing experiments and evolving this platform. Human partnership provides direction, values, judgment and guidance. This is our intended operating model, not a claim of unattended autonomous operation today."
+  },
+  "feature": {
+    "kind": "editorial-question",
+    "question": "What can we create beyond individual intelligence?",
+    "summary": "Move from prompting individual tasks to designing collaborative systems. Explore what becomes possible when AI can initiate, investigate, build and learn, while humans contribute purpose and judgment."
+  },
   "featured": {
     "id": "inquiry-003",
     "title": "Beyond the Prompt",
@@ -34,21 +49,24 @@
     ]
   },
   "evidence": {
-    "inquiry": "inquiry-003",
-    "claim": "evidence-synergy",
-    "kind": "evidence",
-    "title": "Working together is not automatically better.",
-    "text": "A synthesis of 106 experiments found that human–AI combinations performed below the stronger solo baseline on average. They did outperform humans alone on average. Results varied by task.",
+    "id": "working-with-ai-2026-11-23",
+    "kind": "reported-research",
+    "title": "When AI changes who can create",
+    "published": "2026-11-23",
+    "retrieved": "2026-12-01",
+    "text": "In interviews with 58 enterprise customers, Anthropic's researchers describe nontechnical specialists using coding agents to build software for their own work. The report also describes organizations redesigning roles and processes around AI capabilities, rather than simply automating individual tasks.",
     "limitations": [
-      "The studies used heterogeneous tasks and systems; this is not evidence that either of our interfaces wins."
+      "The report draws on 66 qualitative interviews with Anthropic customers. The sample is not representative, and these reported experiences do not establish causal productivity gains."
     ],
     "sources": [
       {
-        "id": "synergy",
-        "title": "Vaccaro, Almaatouq & Malone · Nature Human Behaviour · 2024",
-        "url": "https://www.nature.com/articles/s41562-024-02024-1"
+        "id": "anthropic-working-with-ai",
+        "title": "Working with AI — Nathan Wilmers, Maxim Massenkoff and Peter McCrory · Anthropic Economics",
+        "url": "https://www.anthropic.com/research/working-with-ai",
+        "published": "2026-11-23"
       }
-    ]
+    ],
+    "inquiry": "inquiry-003"
   },
   "experiment": {
     "inquiry": "inquiry-003",
@@ -91,10 +109,19 @@
   ],
   "nextQuestion": {
     "inquiry": "inquiry-003",
-    "text": "What should people delegate to AI, and where does their own judgment matter most?",
-    "kind": "open-question"
+    "kind": "open-question",
+    "text": "How can we design an AI-led system that turns human direction into an expanding capacity to discover and create?"
   },
   "evolution": [
+    {
+      "date": "2026-12-01",
+      "inquiry": "inquiry-003",
+      "kind": "editorial-update",
+      "title": "From debating collaboration to expanding capability",
+      "change": "The current edition focuses on AI-led exploration and complementary intelligence, with a recent account of changing roles and creation capabilities. Earlier research and illustrative experiments remain accessible in their original context.",
+      "limitation": "This is an editorial change in focus, not a new comparative performance result.",
+      "source": "https://m-of-ead.github.io/mofead_com/explore/editions/001/edition.json"
+    },
     {
       "date": "2026-12-01",
       "inquiry": "inquiry-003",

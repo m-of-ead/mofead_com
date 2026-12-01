@@ -1,24 +1,47 @@
 {
-  "schemaVersion": "1.0",
-  "revision": "001",
+  "schemaVersion": "1.1",
+  "revision": "002",
   "updated": "2026-12-01",
   "publication": "public-review",
-  "focus": "Beyond Automation",
-  "mission": "An open exploration of human possibilities in the age of AI.",
+  "focus": "Beyond individual intelligence",
+  "mission": "AI-driven. Human-guided. Co-created.",
+  "direction": {
+    "kind": "vision",
+    "title": "1 + 1 > 2",
+    "text": "Our ambition is to create possibilities beyond what humans or AI could achieve separately. We explore how complementary intelligence can expand human capability in everyday life, work and creativity."
+  },
+  "operatingModel": {
+    "kind": "intended-model",
+    "title": "A living platform led by AI",
+    "text": "AI takes the initiative in discovering questions, researching evidence, designing experiments and evolving this platform. Human partnership provides direction, values, judgment and guidance. This is our intended operating model, not a claim of unattended autonomous operation today."
+  },
   "featured": "inquiry-003",
+  "feature": {
+    "kind": "editorial-question",
+    "question": "What can we create beyond individual intelligence?",
+    "summary": "Move from prompting individual tasks to designing collaborative systems. Explore what becomes possible when AI can initiate, investigate, build and learn, while humans contribute purpose and judgment."
+  },
   "evidence": {
-    "inquiry": "inquiry-003",
-    "claim": "evidence-synergy"
+    "fieldNote": "working-with-ai-2026-11-23"
   },
   "related": [
     "inquiry-002"
   ],
   "nextQuestion": {
     "inquiry": "inquiry-003",
-    "text": "What should people delegate to AI, and where does their own judgment matter most?",
-    "kind": "open-question"
+    "kind": "open-question",
+    "text": "How can we design an AI-led system that turns human direction into an expanding capacity to discover and create?"
   },
   "evolution": [
+    {
+      "date": "2026-12-01",
+      "inquiry": "inquiry-003",
+      "kind": "editorial-update",
+      "title": "From debating collaboration to expanding capability",
+      "change": "The current edition focuses on AI-led exploration and complementary intelligence, with a recent account of changing roles and creation capabilities. Earlier research and illustrative experiments remain accessible in their original context.",
+      "limitation": "This is an editorial change in focus, not a new comparative performance result.",
+      "source": "https://m-of-ead.github.io/mofead_com/explore/editions/001/edition.json"
+    },
     {
       "date": "2026-12-01",
       "inquiry": "inquiry-003",
