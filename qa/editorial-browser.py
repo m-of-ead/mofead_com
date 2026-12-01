@@ -21,7 +21,7 @@ try:
    p.locator('#count').fill('18');assert svg.get_attribute('data-layers')=='18' and svg.get_attribute('data-vertices')=='864' and svg.inner_html()!=before
    prev=svg.inner_html();p.locator('#twist').fill('-22');assert svg.inner_html()!=prev
    prev=svg.inner_html();p.locator('#yaw').fill('180');assert svg.inner_html()!=prev and svg.get_attribute('data-vertices')=='864'
-   p.locator('[data-preset=1]').click();assert svg.get_attribute('data-layers')=='16'
+   p.locator('[data-preset="1"]').click();assert svg.get_attribute('data-layers')=='16'
    p.locator('#reset').click();assert svg.get_attribute('data-layers')=='12' and svg.inner_html()==before
    p.locator('#motion').click();assert svg.inner_html()!=before and p.locator('#motion').get_attribute('aria-pressed')=='false'
    assert not errors,errors;c.close()
