@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]; site=ROOT/'docs'; d=site/'explore'
 subprocess.run(['node','knowledge/build.mjs','--check'],cwd=ROOT,check=True)
 subprocess.run(['node','knowledge/build-editorial.mjs','--check'],cwd=ROOT,check=True)
 obj=json.loads((d/'edition.json').read_text());html=(d/'index.html').read_text();md=(d/'index.md').read_text()
-assert obj['publication']=='public-review' and obj['schemaVersion']=='1.0'
+assert obj['publication']=='public-review' and obj['schemaVersion']=='1.1'
 assert (d/'editions'/obj['revision']/'edition.json').read_bytes()==(d/'edition.json').read_bytes()
 class Page(HTMLParser):
  def __init__(self):super().__init__();self.text=[];self.links=[];self.ids=set();self.scripts=0
@@ -23,9 +23,14 @@ for o in [obj['featured'],*obj['related']]:
  for k in ['json','read','experience','versionedJson']:
   assert (site/o['representations'][k].split('/mofead_com/')[1]).exists()
  ev=json.loads((site/o['representations']['json'].split('/mofead_com/')[1]).read_text());assert ev['version']==o['version']
-for v in [obj['evidence']['text'],*obj['evidence']['limitations'],*obj['experiment']['limitations'],obj['nextQuestion']['text']]:
+assert obj['ambition']['kind']=='aspiration' and obj['lead']['kind']=='open-question'
+assert [x['role'] for x in obj['operatingModel']]==['AI','Human','Together']
+assert obj['demonstration']['kind']=='implementation-record'
+for v in [obj['mission'],obj['intro'],obj['ambition']['text'],obj['lead']['title'],obj['lead']['text'],obj['demonstration']['text'],obj['demonstration']['limit'],*obj['featured']['limitations'],obj['nextQuestion']['text'],*[r['text'] for r in obj['operatingModel']]]:
  assert v in txt and v in md,v
-for src in obj['evidence']['sources']:assert src['url'] in p.links and src['url'] in md
+assert obj['demonstration']['source'] in p.links and obj['demonstration']['source'] in md
+assert 'Working together is not automatically better.' not in txt and 'evidence-synergy' not in (d/'edition.json').read_text()
+assert (d/'editions'/'001'/'edition.json').exists()
 for u in p.links:
  if u.startswith('#'):assert u[1:] in p.ids
  elif not u.startswith('https://'):assert (d/unquote(urlsplit(u).path)).resolve().is_relative_to(site.resolve()) and (d/unquote(urlsplit(u).path)).exists(),u

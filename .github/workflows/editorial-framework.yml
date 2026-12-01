@@ -1,7 +1,7 @@
 name: Editorial framework acceptance
 on:
   push:
-    branches: ['exploration/editorial-framework-017']
+    branches: ['exploration/editorial-framework-017', 'exploration/ai-led-edition-018']
 permissions:
   contents: read
 jobs:
