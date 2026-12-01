@@ -205,3 +205,48 @@ header,footer{flex:none;display:flex;align-items:center;justify-content:space-be
  .trial .trial-atlas{margin:5px auto 2px}
  .trial .trial-atlas > svg{max-height:72px}
 }
+
+/* 015 · Viewport-led editorial layout and an orbitable XYZ vector sculpture. */
+.orbit-button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border:1px solid currentColor;border-radius:50%;padding:0}
+.orbit-button svg{width:19px;height:19px}.orbit-button[data-orbit=left] svg{transform:rotate(180deg)}
+.atlas-orbit{display:flex;align-items:center;justify-content:center;gap:6px;margin:3px 0}
+.orbit-hint{font-size:11px;line-height:1.2;margin-right:5px;font-weight:570}
+.living-atlas > svg{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.living-atlas > svg[data-dragging=true]{cursor:grabbing}
+@media(min-width:761px){
+ .experience{--pad:clamp(28px,4.5vw,200px)}
+ .scene{width:100%;max-width:none}
+ .visual-story{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);column-gap:clamp(28px,3.7vw,120px)}
+ .visual-story .scene-copy h1,.outcome h1{font-size:clamp(42px,min(6.4vw,12.5vh),192px)}
+ .visual-story .scene-copy p,.outcome p,.trial .story p{font-size:clamp(17px,1.48vw,32px);line-height:1.42}
+ .visual-story .scene-copy .context,.trial .story .context{font-size:clamp(13px,1.05vw,22px)!important}
+ .story p.compact,.outcome p.compact{font-size:clamp(14px,1.12vw,23px)!important}
+ .choices{width:100%;max-width:none}
+ .choice{font-size:clamp(17px,1.65vw,35px);min-height:clamp(54px,5.3vh,94px)}
+ .choice small{font-size:clamp(13px,1.0vw,21px)}
+ .living-atlas{width:100%;max-width:none}
+ .living-atlas > svg,.fusion-art > svg{width:100%;max-height:66vh}
+ .living-atlas figcaption{font-size:clamp(12px,1.05vw,20px)}
+ .atlas-legend{font-size:clamp(11px,.85vw,17px)}
+ .orbit-hint{font-size:clamp(12px,.9vw,18px)}
+ .trial{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,120px)}
+ .trial .story{max-width:none}
+ .trial .story h1{font-size:clamp(40px,5vw,150px)}
+ .trial .trial-atlas{max-width:none;width:100%}
+ .trial .trial-atlas > svg{max-height:48vh}
+ .device{padding:clamp(20px,2vw,64px)}
+ .device h2{font-size:clamp(28px,3.2vw,82px)}
+ .device .entry button{font-size:clamp(16px,1.35vw,30px)}
+}
+@media(min-width:1800px){.brand{font-size:clamp(24px,1.5vw,40px)}.mark{width:clamp(52px,3.2vw,94px)}.tools{font-size:clamp(14px,1vw,24px)}.atlas-orbit{gap:12px}.orbit-button{width:clamp(44px,3vw,66px);height:clamp(44px,3vw,66px)}}
+@media(max-width:760px){.atlas-orbit{gap:5px;margin:0}.orbit-hint{font-size:10px;margin-right:3px}.orbit-button{border-color:transparent}.orbit-button svg{width:18px;height:18px}.trial .trial-atlas{max-width:260px}.trial .trial-atlas figcaption{display:none}}
+@media(max-width:760px) and (max-height:650px){
+ .living-atlas > svg{max-height:94px}
+ [data-node=reveal] .living-atlas > svg,[data-node=end] .living-atlas > svg{max-height:100px}
+ [data-node=reveal] .living-atlas figcaption{display:none}
+ .living-atlas .atlas-legend{margin-top:0}
+ .trial .trial-atlas > svg{max-height:76px}
+ .atlas-orbit{margin-top:-2px;margin-bottom:-2px}
+ [data-node=reveal] .scene-copy h1{font-size:clamp(32px,6.4vh,46px);margin-bottom:4px}
+ [data-node=reveal] .scene-copy p{margin-bottom:4px}
+}

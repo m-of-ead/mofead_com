@@ -37,103 +37,77 @@ const atlasGoals={
  help:{x:341,y:187,label:'Ask for help'},nearby:{x:80,y:198,label:'Charging'}
 };
 const atlasBlocks=[[19,25,37,27,11],[67,23,38,25,8],[117,20,35,40,16],[163,28,36,32,12],[233,18,34,34,9],[280,25,42,30,14],[363,21,31,33,13],[20,78,36,34,9],[112,77,31,30,12],[156,76,30,20,7],[234,74,29,26,9],[280,72,35,27,8],[365,87,29,37,12],[24,129,34,33,8],[65,127,38,28,14],[119,124,37,27,8],[253,125,31,26,10],[304,127,36,22,10],[366,137,29,28,12],[22,206,33,24,10],[120,204,35,24,10],[169,204,29,23,8],[234,205,42,23,13],[289,210,32,22,7],[362,207,30,25,11]];
-const atlasProject=(x,y,z=0)=>[106+.81*x-.37*y,41+.205*x+.60*y-z];
+const Mesh=window.MofeadAtlas3D,orbit={...Mesh.DEFAULT};let projection=Mesh.camera(orbit.yaw,orbit.tilt);
+const atlasProject=(x,y,z=0)=>projection.point([x,y,z]).slice(0,2);
 const atlasPoint=([x,y])=>x.toFixed(2)+','+y.toFixed(2);
 const atlasPoly=(pts,fill,extra='')=>'<polygon points="'+pts.map(atlasPoint).join(' ')+'" fill="'+fill+'" '+extra+'/>';
 const atlasLine=(a,b,extra)=>'<path d="M'+atlasPoint(a)+' L'+atlasPoint(b)+'" '+extra+'/>';
 const atlasNS='http://www.w3.org/2000/svg';
-const atlasStation=atlasProject(205,166);
+const atlasStation=[205,166];
 function atlasRoute(id,bend=0){
- const [x,y]=atlasStation,end=atlasGoals[id]?atlasProject(atlasGoals[id].x,atlasGoals[id].y):atlasStation,dx=end[0]-x,dy=end[1]-y;
+ const [x,y]=atlasStation,end=atlasGoals[id]?[atlasGoals[id].x,atlasGoals[id].y]:atlasStation,dx=end[0]-x,dy=end[1]-y;
  return [x,y,x+dx*.27-dy*bend,y+dy*.27+dx*bend,x+dx*.73-dy*bend,y+dy*.73+dx*bend,end[0],end[1]];
 }
-function atlasPath(p){return 'M'+p[0].toFixed(2)+' '+p[1].toFixed(2)+' C'+p.slice(2).map(v=>v.toFixed(2)).join(' ')}
+function atlasPath(p){const q=[];for(let i=0;i<p.length;i+=2)q.push(...atlasProject(p[i],p[i+1],.6));return 'M'+q[0].toFixed(2)+' '+q[1].toFixed(2)+' C'+q.slice(2).map(v=>v.toFixed(2)).join(' ')}
 function atlasIcon(key,size,color){return '<svg x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'" viewBox="0 0 256 256" fill="'+color+'">'+(glyphs[iconNames[key]]||'')+'</svg>'}
-// 014B — chromatic sculpture. The palette is derived from the established
-// scene colours, not a separate realistic-city colour system.
-const atlasPalette=Object.freeze({cobalt:'#2420ce',ink:'#201454',violet:'#5131e7',purple:'#8b72ff',lilac:'#e5dfff',ivory:'#f9f8ef',coral:'#ff633a',lime:'#dcf979'});
-function cityGeometry(){
- const P=atlasPalette,p=atlasProject,quad=(x,y,w,h,z=0)=>[p(x,y,z),p(x+w,y,z),p(x+w,y+h,z),p(x,y+h,z)];
- // A free-standing axonometric object. No dark rectangle, realistic asphalt,
- // beige materials, terrain texture, or detached map application chrome.
- let s=atlasPoly(quad(-2,3,418,256,-14),P.ink,'opacity=".13" transform="translate(7 8)"');
- s+=atlasPoly([p(0,254),p(414,254),p(414,254,-9),p(0,254,-9)],P.violet);
- s+=atlasPoly([p(414,0),p(414,254),p(414,254,-9),p(414,0,-9)],P.cobalt);
- s+=atlasPoly(quad(0,0,414,254),P.lilac,'stroke="'+P.cobalt+'" stroke-width="1.2" stroke-linejoin="round"');
- // Light cuts and a sparse perspective grid, not realistic road textures.
- for(const [x,y,w,h] of [[0,60,414,14],[0,99,414,17],[0,157,414,18],[0,193,414,10],[103,0,15,254],[201,0,16,254],[349,0,13,254]])s+=atlasPoly(quad(x,y,w,h),P.ivory);
- for(const y of [67,107,166,198])s+=atlasLine(p(0,y),p(414,y),'stroke="'+P.cobalt+'" stroke-width=".65" stroke-dasharray="2 5" opacity=".22"');
- for(const x of [110,209,355])s+=atlasLine(p(x,0),p(x,254),'stroke="'+P.cobalt+'" stroke-width=".65" stroke-dasharray="2 5" opacity=".22"');
- const buildings=atlasBlocks.slice().sort((a,b)=>a[1]+a[0]*.34-b[1]-b[0]*.34);
- // Controlled hierarchy: quiet lilac masses, blue sculptural anchors, three
- // coral objects. Lime is reserved for the station and the shared direction.
- const anchors=new Set([2,8,16,23]),coral=new Set([5,12,20]);
- for(let i=0;i<buildings.length;i++){
-  const [x,y,w,h,z0]=buildings[i],isBlue=anchors.has(i),isCoral=coral.has(i),z=z0*.8+(isBlue?17:isCoral?11:(i%3)*3);
-  const roof=isBlue?P.purple:isCoral?P.coral:i%3===0?P.ivory:P.lilac;
-  const front=isBlue?P.violet:isCoral?P.coral:P.purple,side=isBlue?P.cobalt:isCoral?P.ink:P.violet;
-  s+=atlasPoly(quad(x+4,y+6,w,h),P.cobalt,'opacity=".14"');
-  s+=atlasPoly([p(x,y+h,z),p(x+w,y+h,z),p(x+w,y+h),p(x,y+h)],front,'stroke="'+P.cobalt+'" stroke-width=".6"');
-  s+=atlasPoly([p(x+w,y,z),p(x+w,y+h,z),p(x+w,y+h),p(x+w,y)],side,'stroke="'+P.cobalt+'" stroke-width=".6"');
-  s+=atlasPoly(quad(x,y,w,h,z),roof,'stroke="'+P.cobalt+'" stroke-width=".65" stroke-linejoin="round"');
-  // Planar incision and a few deliberate roof objects preserve visual rhythm.
-  if(isBlue||isCoral){
-   s+=atlasPoly(quad(x+5,y+5,Math.max(5,w-10),Math.max(5,h-10),z+.3),'none','stroke="'+(isBlue?P.ivory:P.ink)+'" stroke-width=".75" opacity=".75"');
-   s+=atlasPoly(quad(x+w*.29,y+h*.29,w*.38,h*.34,z+3.2),isBlue?P.ivory:P.lilac,'stroke="'+P.cobalt+'" stroke-width=".55"');
-  }else if(i%3===0){
-   s+=atlasLine(p(x+5,y+5,z+.2),p(x+w-5,y+5,z+.2),'stroke="'+P.violet+'" stroke-width=".8"');
-  }
-  if(isBlue)for(let k=7;k<w-4;k+=9)s+=atlasLine(p(x+k,y+h,z-5),p(x+k,y+h,z-12),'stroke="'+P.ivory+'" stroke-width="1.6" opacity=".8"');
- }
- const trees=[[17,61],[15,175],[51,187],[98,113],[141,183],[158,113],[245,182],[299,116],[358,116],[396,177],[395,64],[211,41],[211,223]];
- for(let i=0;i<trees.length;i++){const [x,y]=trees[i],a=p(x,y),b=p(x,y,4+i%3);s+='<ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="4.8" ry="2.3" fill="'+P.violet+'" opacity=".24"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+(3.8+i%3*.5)+'" fill="'+(i%3===0?P.coral:P.purple)+'" stroke="'+P.cobalt+'" stroke-width=".6"/>'}
- // The station is the recognizable, high-chroma protagonist.
- const station=quad(168,119,72,34,17);
- s+=atlasPoly([p(168,153,17),p(240,153,17),p(240,153),p(168,153)],P.lime,'stroke="'+P.ink+'" stroke-width="1"')+atlasPoly([p(240,119,17),p(240,153,17),p(240,153),p(240,119)],P.cobalt)+atlasPoly(station,P.lime,'stroke="'+P.ink+'" stroke-width="1.1"');
- for(let i=0;i<5;i++)s+=atlasLine(p(174,123+i*5.2,17.4),p(234,123+i*5.2,17.4),'stroke="'+P.ink+'" stroke-width="1.15"');
- return s;
-}
+// 015: the same chromatic material system, now true XYZ meshes.
+const atlasPalette=Mesh.P;
 let living=null,lastLiving=0;
 function createLiving(){
  const figure=el('figure',undefined,'narrative-art living-atlas'),svg=document.createElementNS(atlasNS,'svg');
  svg.setAttribute('viewBox','0 0 460 300');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('data-living-atlas','true');
  const P=atlasPalette;
  const markers=Object.entries(atlasGoals).map(([id,g])=>{const [x,y]=atlasProject(g.x,g.y);return '<g data-atlas-marker="'+id+'" transform="translate('+x+' '+y+')"><circle class="atlas-halo" r="20" fill="'+P.lime+'" opacity="0"/><circle class="atlas-pin" r="11" fill="'+P.ivory+'" stroke="'+P.cobalt+'" stroke-width="1.4"/>'+atlasIcon(id,13,P.cobalt)+'</g>'}).join('');
- const network=Object.keys(atlasGoals).map(id=>'<path d="'+atlasPath(atlasRoute(id))+'" stroke="'+P.cobalt+'" stroke-width="1.05" stroke-dasharray="2.2 5" fill="none" opacity=".36"/>').join('');
+ const network=Object.keys(atlasGoals).map(id=>'<path data-atlas-network="'+id+'" d="'+atlasPath(atlasRoute(id))+'" stroke="'+P.cobalt+'" stroke-width="1.05" stroke-dasharray="2.2 5" fill="none" opacity=".36"/>').join('');
  const stroke=(id,color,w,halo,hw,dash='')=>'<path data-atlas-underlay="'+id+'" stroke="'+halo+'" stroke-width="'+hw+'" pathLength="1" '+dash+'/><path data-atlas-route="'+id+'" stroke="'+color+'" stroke-width="'+w+'" pathLength="1" '+dash+'/>';
  svg.dataset.artSystem='mofead-chromatic-014b';
- svg.innerHTML='<g fill="none" stroke="currentColor" opacity=".22"><ellipse cx="231" cy="151" rx="207" ry="91" transform="rotate(-16 231 151)" stroke-width=".85" stroke-dasharray="2 7"/><path d="M22 177 Q105 30 437 111" stroke-width=".7"/></g><g data-atlas-camera="true"><g data-atlas-city="true">'+cityGeometry()+'</g>'+network+
+ svg.innerHTML='<g fill="none" stroke="currentColor" opacity=".22"><ellipse cx="231" cy="151" rx="207" ry="91" transform="rotate(-16 231 151)" stroke-width=".85" stroke-dasharray="2 7"/><path d="M22 177 Q105 30 437 111" stroke-width=".7"/></g><g data-atlas-camera="true"><g data-atlas-city="true"></g>'+network+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+stroke('human',P.cobalt,4.1,P.ivory,7.2)+stroke('ai',P.coral,4.3,P.ink,6.5)+stroke('shared',P.lime,7,P.cobalt,10.2)+stroke('observed',P.ink,2.8,P.ivory,5.2,'stroke-dasharray=".075 .06"')+'</g>'+markers+
- '<g data-atlas-traveler="true" transform="translate('+atlasStation.join(' ')+')"><circle r="8.5" fill="'+P.cobalt+'" stroke="'+P.ivory+'" stroke-width="2.2"/><circle r="3.3" fill="'+P.lime+'"/></g></g>'+
+ '<g data-atlas-traveler="true" transform="translate('+atlasProject(...atlasStation).join(' ')+')"><circle r="8.5" fill="'+P.cobalt+'" stroke="'+P.ivory+'" stroke-width="2.2"/><circle r="3.3" fill="'+P.lime+'"/></g></g>'+
  '<g fill="currentColor" font-family="Bricolage,system-ui,sans-serif"><text x="15" y="19" font-size="10.5" letter-spacing="2.1" font-weight="650">M E R I D I A N</text><text x="15" y="32" font-size="8.5" opacity=".72" letter-spacing="1">FICTIONAL CITY</text><text x="445" y="20" text-anchor="end" font-size="9" letter-spacing=".7">LIVING ATLAS</text><text data-atlas-stage="true" x="15" y="286" font-size="10.5" font-weight="600"></text><text data-atlas-need="true" x="445" y="286" text-anchor="end" font-size="10.5" font-weight="550"></text></g>';
  const caption=el('figcaption'),legend=el('div',undefined,'atlas-legend');legend.setAttribute('aria-hidden','true');
  for(const [key,label] of [['human','Human context'],['ai','AI perspective'],['observed','Observed choice'],['shared','Shared direction']]){const v=el('span',label,'atlas-key');v.dataset.key=key;legend.append(v)}
- figure.append(svg,legend,caption);
- return {figure,svg,caption,legend,camera:svg.querySelector('[data-atlas-camera]'),city:svg.querySelector('[data-atlas-city]'),routes:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-route='+id+']')])),underlays:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-underlay='+id+']')])),markers:Object.fromEntries(Object.keys(atlasGoals).map(id=>[id,svg.querySelector('[data-atlas-marker='+id+']')])),traveler:svg.querySelector('[data-atlas-traveler]'),stage:svg.querySelector('[data-atlas-stage]'),need:svg.querySelector('[data-atlas-need]'),current:null,from:null,target:null,progress:1};
+ const controls=el('div',undefined,'atlas-orbit');controls.setAttribute('role','group');controls.setAttribute('aria-label','Rotate the 3D city');
+ const hint=el('span','Drag to rotate','orbit-hint');controls.append(hint);
+ const control=(label,action,fn,icon)=>{const b=el('button',undefined,'orbit-button');b.type='button';b.dataset.orbit=action;b.setAttribute('aria-label',label);b.title=label;b.append(glyph(icon));b.onclick=fn;return b};
+ const changeView=(dyaw,dtilt=0,reset=false)=>{orbit.yaw=reset?Mesh.DEFAULT.yaw:orbit.yaw+dyaw;orbit.tilt=reset?Mesh.DEFAULT.tilt:Mesh.clamp(orbit.tilt+dtilt,.30,1.04);if(living?.current)paintLiving(living.current)};
+ controls.append(control('Rotate left','left',()=>changeView(-Math.PI/8),'direct'),control('Rotate right','right',()=>changeView(Math.PI/8),'direct'),control('Reset 3D view','reset',()=>changeView(0,0,true),'restart'));
+ let drag=null;svg.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'};svg.setPointerCapture?.(e.pointerId);svg.dataset.dragging='true';if(!drag.touch)e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;changeView(dx*.009,drag.touch?0:-dy*.006)});
+ const release=e=>{if(drag?.id===e.pointerId){drag=null;delete svg.dataset.dragging}};svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);svg.addEventListener('lostpointercapture',release);
+ figure.append(svg,controls,legend,caption);
+ const city=svg.querySelector('[data-atlas-city]'),mesh=Mesh.create(city,atlasBlocks,atlasGoals);
+ svg.dataset.model='parametric-xyz-orthographic';
+ return {figure,svg,caption,legend,mesh,camera:svg.querySelector('[data-atlas-camera]'),city:svg.querySelector('[data-atlas-city]'),routes:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-route='+id+']')])),underlays:Object.fromEntries(['human','ai','shared','observed'].map(id=>[id,svg.querySelector('[data-atlas-underlay='+id+']')])),markers:Object.fromEntries(Object.keys(atlasGoals).map(id=>[id,svg.querySelector('[data-atlas-marker='+id+']')])),traveler:svg.querySelector('[data-atlas-traveler]'),stage:svg.querySelector('[data-atlas-stage]'),need:svg.querySelector('[data-atlas-need]'),current:null,from:null,target:null,progress:1};
 }
 function atlasModel(node){
  const goal=state.goal,focus=atlasGoals[goal],attempts=state.approach?state.attempts[state.approach]:[],observed=state.selected||attempts.at(-1)||null;
  const synergy=['reveal','end'].includes(node),research=['evidence','finding'].includes(node),testing=['trial','detail'].includes(node),question=node==='challenge',has=!!focus,aiVisible=has&&(question||state.asked||state.approach==='intent'||synergy||research),sharedVisible=has&&synergy;
- const [fx,fy]=focus?atlasProject(focus.x,focus.y):[230,150];
+ const [fx,fy]=focus?[focus.x,focus.y]:[207,127];
  const zoom=has?(question?1.13:testing?1.04:synergy?1.06:1.09):1;
- const centerX=(230+fx)*.5,centerY=(150+fy)*.5;
- const tx=has?(230-centerX)*.20+(1-zoom)*centerX:0,ty=has?(150-centerY)*.14+(1-zoom)*centerY:0;
+ const centerX=(207+fx)*.5,centerY=(127+fy)*.5;
+ const tx=0,ty=0;
  const bend=state.approach==='intent'?-.32:.24;
  const stages={start:'01 / ARRIVAL',goals:'01 / CHOOSE A NEED',decision:'02 / HUMAN CONTEXT',challenge:'02 / QUESTION THE BRIEF',trial:'03 / TRY THE GUIDE',detail:'03 / OBSERVE',reveal:'04 / SYNTHESIS',evidence:'04 / RESEARCH',finding:'04 / RESEARCH',end:'05 / SHARED BRIEF'};
  const route=atlasRoute(goal,.10),aiRoute=atlasRoute(goal,bend),sharedRoute=atlasRoute(goal,state.approach==='intent'?-.09:.07),observedRoute=atlasRoute(observed,-.05);
- const model={zoom,tx,ty,cityOpacity:has?.88:1,human:route,ai:aiRoute,shared:sharedRoute,observed:observedRoute,
+ const model={zoom:Math.min(1.055,zoom),tx,ty,focus:[centerX,centerY],masses:Object.keys(atlasGoals).map(id=>has?(id===goal?(state.approach==='intent'?1.30:1.17):state.approach==='intent'?.78:1):1),cityOpacity:1,human:route,ai:aiRoute,shared:sharedRoute,observed:observedRoute,
  humanOpacity:has?(synergy?.52:1):0,aiOpacity:aiVisible?(synergy?.68:1):0,sharedOpacity:sharedVisible?1:0,observedOpacity:observed&&(testing||synergy||research)?1:0,
  humanDraw:has?1:0,aiDraw:aiVisible?1:0,sharedDraw:sharedVisible?1:0};
  for(const id of Object.keys(atlasGoals)){model['marker-'+id]=[has?(id===goal?1.42:id===observed?1.15:.78):1,has?(id===goal||id===observed?1:.43):1,id===goal?1:0]}
- const person=observed&&testing?atlasProject(atlasGoals[observed].x,atlasGoals[observed].y):atlasStation;
+ const person=observed&&testing?[atlasGoals[observed].x,atlasGoals[observed].y]:atlasStation;
  model.person=person;return {model,goal,observed,synergy,research,stage:stages[node]||'',need:focus?.label||'FOUR POSSIBLE NEEDS'};
 }
 function paintLiving(v){
  const l=living;if(!l||!v)return;
- l.camera.setAttribute('transform','translate('+v.tx.toFixed(3)+' '+v.ty.toFixed(3)+') scale('+v.zoom.toFixed(4)+')');l.city.setAttribute('opacity',v.cityOpacity.toFixed(3));
+ projection=Mesh.camera(orbit.yaw,orbit.tilt);
+ const [cx,cy]=atlasProject(...v.focus),tx=(1-v.zoom)*cx,ty=(1-v.zoom)*cy;
+ l.camera.setAttribute('transform','translate('+tx.toFixed(3)+' '+ty.toFixed(3)+') scale('+v.zoom.toFixed(4)+')');l.city.setAttribute('opacity',v.cityOpacity.toFixed(3));
+ l.mesh.render(orbit,Object.fromEntries(Object.keys(atlasGoals).map((id,i)=>[id,v.masses[i]])));
+ l.svg.dataset.yaw=orbit.yaw.toFixed(4);l.svg.dataset.tilt=orbit.tilt.toFixed(4);
+ for(const path of l.svg.querySelectorAll('[data-atlas-network]'))path.setAttribute('d',atlasPath(atlasRoute(path.dataset.atlasNetwork)));
  for(const id of ['human','ai','shared','observed']){for(const path of [l.underlays[id],l.routes[id]]){path.setAttribute('d',atlasPath(v[id]));path.setAttribute('opacity',v[id+'Opacity'].toFixed(3));if(id!=='observed'){path.setAttribute('stroke-dasharray','1 1');path.setAttribute('stroke-dashoffset',(1-v[id+'Draw']).toFixed(4))}}}
  for(const [id,g] of Object.entries(atlasGoals)){const [x,y]=atlasProject(g.x,g.y),[scale,opacity,halo]=v['marker-'+id],mark=l.markers[id];mark.setAttribute('transform','translate('+x+' '+y+') scale('+scale.toFixed(3)+')');mark.setAttribute('opacity',opacity.toFixed(3));mark.querySelector('.atlas-halo').setAttribute('opacity',(.20*halo).toFixed(3));mark.querySelector('.atlas-pin').setAttribute('stroke',halo>.5?atlasPalette.ink:atlasPalette.cobalt);mark.querySelector('.atlas-pin').setAttribute('fill',halo>.5?atlasPalette.lime:atlasPalette.ivory)}
- l.traveler.setAttribute('transform','translate('+v.person.map(n=>n.toFixed(2)).join(' ')+')');
+ l.traveler.setAttribute('transform','translate('+atlasProject(...v.person,1).map(n=>n.toFixed(2)).join(' ')+')');
 }
 function blendLiving(a,b,t){const v={};for(const k of Object.keys(b))v[k]=Array.isArray(b[k])?b[k].map((x,i)=>a[k][i]+(x-a[k][i])*t):a[k]+(b[k]-a[k])*t;return v}
 function advanceLiving(dt){
@@ -187,11 +161,11 @@ function updateChapter(configured){
  exp.dataset.chapter=configured.chapter;requestAnimationFrame(updateCue)
 }
 
-function choose(label,action,fn,desc){const b=el('button',undefined,'choice');b.type='button';b.dataset.choice=action;const labelBox=el('span',label,'choice-label');if(desc)labelBox.append(el('small',desc));const arrow=glyph('direct');arrow.classList.add('arr');b.append(glyph(glyphFor(action)),labelBox,arrow);b.onclick=fn;return b}
+function choose(label,action,fn,desc){const b=el('button',undefined,'choice');b.type='button';b.dataset.choice=action;const labelBox=el('span',label,'choice-label');if(desc)labelBox.append(el('small',desc));const arrow=glyph('direct');arrow.classList.add('arr');const leading=glyph(glyphFor(action));if(leading.dataset.phosphor!=='arrow-right')b.append(leading);b.append(labelBox,arrow);b.onclick=fn;return b}
 function choiceList(items){const n=el('div',undefined,'choices');for(const a of items)n.append(choose(...a));return n}
 function story(title,body,context,em){const n=el('div',undefined,'story');if(context)n.append(el('p',context,'context'));const h=el('h1');h.append(document.createTextNode(title));if(em)h.append(document.createTextNode(' '),el('em',em));h.tabIndex=-1;n.append(h);if(body)n.append(el('p',body));return n}
 function move(node,patch={}){if(!nodes.get(state.node)?.next.includes(node))throw Error('Invalid narrative edge '+state.node+' → '+node);stack.push(copy(state));state={...state,...patch,node};render(true)}
-function restart(goal=null){stack=[];state={node:goal?'decision':'start',goal,approach:null,asked:false,selected:null,attempts:{topic:[],intent:[]},complete:[],evidence:null,seen:[]};render(true)}
+function restart(goal=null){orbit.yaw=Mesh.DEFAULT.yaw;orbit.tilt=Mesh.DEFAULT.tilt;stack=[];state={node:goal?'decision':'start',goal,approach:null,asked:false,selected:null,attempts:{topic:[],intent:[]},complete:[],evidence:null,seen:[]};render(true)}
 function begin(goal){move('decision',{goal,approach:null,selected:null})}
 function trial(approach){move('trial',{approach,selected:null})}
 function detail(id){const tries=copy(state.attempts);tries[state.approach].push(id);const complete=id===state.goal?[...new Set([...state.complete,state.approach])]:state.complete;move('detail',{selected:id,attempts:tries,complete})}
@@ -202,7 +176,7 @@ function render(focus=false){
  let world='start',n,options=[];
  switch(state.node){
  case 'start':
-  n=story('What if the brief','One traveler arrives in an unfamiliar city. You are the designer. Work with AI to turn that traveler’s need into a useful design.','Beyond the Prompt','is wrong?');
+  n=story('One traveler.','You are the designer. Your assignment: create a city guide with AI for a traveler who has just arrived. First understand their need, then choose and test a design.','Beyond the Prompt','A better question.');
   if(remembered){
     const old=byId(data.goals,remembered.goal),other=approaches.find(x=>!remembered.complete.includes(x));
     n.append(el('p','Last time you explored: '+old.label+'.','compact'));
@@ -212,20 +186,20 @@ function render(focus=false){
   }else options.push(['Meet the traveler','start',()=>move('goals')]);
   n.append(choiceList(options));break;
  case 'goals':
-  world='choice';n=story('You just arrived.','Our traveler has arrived at Central Station in Meridian. Choose what they need most urgently. The same need will guide every step.','01 · Meet the traveler');
+  world='choice';n=story('What does the traveler need?','A visitor has just arrived at Central Station in the fictional city of Meridian. Choose one immediate need. You will design for this same person throughout the story.','01 · Understand the person');
   n.append(choiceList(data.goals.map(x=>[x.label,'goal-'+x.id,()=>begin(x.id)])));break;
  case 'decision':
-  world='choice';n=story('Design for this traveler.',g.situation,'The traveler’s need: '+g.label);
-  n.append(el('p','The original brief asks for a city guide. Should AI follow it or help you rethink it?','compact'));
-  n.append(choiceList([['Build the guide','direct',()=>trial('topic'),'Organize by topic.'],['Question the brief','question',()=>move('challenge',{asked:true}),'Start with the underlying need.']]));const brief=el('details',undefined,'research-note');brief.append(el('summary','Read the full brief'),el('p',data.brief));n.append(brief);break;
+  world='choice';n=story('Two ways to work with AI.',g.situation,'02 · Your design assignment · '+g.label);
+  n.append(el('p','The original brief asks for a city guide. You can ask AI to organize the usual guide, or invite it to question what the traveler really needs.','compact'));
+  n.append(choiceList([['Follow the brief','direct',()=>trial('topic'),'Try a conventional guide organized by topic.'],['Question the brief with AI','question',()=>move('challenge',{asked:true}),'Consider the traveler’s need before choosing.']]));const brief=el('details',undefined,'research-note');brief.append(el('summary','Read the full brief'),el('p',data.brief));n.append(brief);break;
  case 'challenge':
-  world='challenge';n=story('What are we really solving?',g.question,'Same traveler · '+g.label);
-  n.append(el('p','AI has offered a different way to frame the same need. Choose a design to try.','compact'));
+  world='challenge';n=story('What if we start with the need?',g.question,'02 · AI offers another perspective · '+g.label);
+  n.append(el('p','This is a question to explore, not a verdict. Choose which of the two guide prototypes to test.','compact'));
   n.append(choiceList(data.approaches.map(x=>[x.name,'approach-'+x.id,()=>trial(x.id),x.description])));break;
  case 'trial':case 'detail':{
   world=state.approach;n=el('div',undefined,'trial');const isDetail=state.node==='detail';
-  const left=story(isDetail?'What did you find?':'Try the guide.',g.task,'Same traveler · '+g.label);
-  left.append(el('p',isDetail?'Notice how the design presents information. You can always continue.':'Tap any item. There is no pass or fail.','compact'));n.append(left);
+  const left=story(isDetail?'What did the guide reveal?':'Test your design.',g.task,'03 · Try the prototype as the traveler · '+g.label);
+  left.append(el('p',isDetail?'This is an observation about your design. Continue to turn it into a shared brief.':'Imagine you are using the guide. Choose an item to look for the original need. There is no pass or fail.','compact'));n.append(left);
   const device=el('section',undefined,'device');device.dataset.approach=state.approach;device.setAttribute('aria-label',a.name+' prototype');
   device.append(el('p','MERIDIAN / CENTRAL STATION · '+a.name,'mini'),el('h2',state.approach==='topic'?'Explore the city.':'What do you need?'));
   if(!isDetail){
@@ -239,7 +213,7 @@ function render(focus=false){
   }
   n.append(device);break;}
  case 'reveal':{
-  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'The possibility of synergy');
+  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'04 · Turn the test into a design decision');
   n.append(el('p',a.name+' · '+g.label,'fusion-direction'));
   n.append(choiceList([[graph.reveal.composeLabel,'compose',()=>move('end')],[graph.reveal.nextLabel,'explore-lenses',()=>move('evidence')]]));
   const pair=el('div',undefined,'synergy-pair');pair.setAttribute('aria-label','Complementary contributions');
@@ -252,7 +226,7 @@ function render(focus=false){
  case 'finding':{
   world='evidence';const s=byId(data.sources,state.evidence);n=story(s.title,s.text,'Research · '+s.citation);n.append(el('p',s.limit,'compact'));const a=el('a','Read the study ↗','text-action');a.href=s.url;n.append(a,choiceList([['Reflect on my choices','finish',()=>move('end')],['Explore another finding','other-evidence',()=>move('evidence')]]));break;}
  case 'end':{
-  world='end';n=story('Create together.','One direction to take forward, one question to test.','From possibility to a shared brief');n.className='outcome';const results=el('div',undefined,'decision');
+  world='end';n=story('Create together.','Your choices now become a brief for the next design iteration: who it serves, what to question, what to build, and what to test.','05 · Your shared design brief');n.className='outcome';const results=el('div',undefined,'decision');
   results.append(el('p','Need: '+g.label),el('p','Brief: '+(state.asked?'Questioned before choosing':'Used directly')));
   for(const id of approaches){if(state.attempts[id].length)results.append(el('p',byId(data.approaches,id).name+': '+state.attempts[id].length+' selection(s) · '+(state.complete.includes(id)?'task found':'not completed')))}
   if(state.evidence)results.append(el('p','Explored: '+byId(data.sources,state.evidence).label));

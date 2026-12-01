@@ -33,7 +33,7 @@ try:
    for w,h in [(1440,900),(390,844),(390,620),(320,568),(844,390)]:
     c=b.new_context(viewport={'width':w,'height':h},is_mobile=w<=390 and engine!='firefox',has_touch=w<=390,reduced_motion='reduce')
     p=c.new_page();errors=[];external=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:external.append(r.url) if not r.url.startswith(base) else None)
-    p.goto(url);ready(p);fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','brief');expect(p.locator('figure[data-art=city] > svg')).to_be_visible();expect(p.locator('.story')).to_contain_text('You are the designer');assert p.evaluate('Object.keys(window.MofeadPhosphor).length')==17;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
+    p.goto(url);ready(p);fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','brief');expect(p.locator('figure[data-art=city] > svg')).to_be_visible();expect(p.locator('.story')).to_contain_text('You are the designer');assert p.evaluate('Object.keys(window.MofeadPhosphor).length')==17;assert p.locator('[data-choice=start] svg[data-phosphor=arrow-right]').count()==1;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-start.png'))
     click(p,'start');node(p,'goals');expect(p.locator('figure[data-art=city]')).to_be_visible();assert p.locator('.choices button .choice-glyph[data-phosphor]:not(.arr)').count()==4;p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-goals.png'));click(p,'goal-route');node(p,'decision');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','choice');expect(p.locator('figure[data-art=fork]')).to_be_visible();expect(p.locator('.story')).to_contain_text('The original brief');p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-decision.png'));click(p,'direct');node(p,'trial');fit(p);expect(p.locator('#experience')).to_have_attribute('data-chapter','trial');assert p.locator('.device .choice-glyph[data-phosphor]:not(.arr)').count()==4
     p.screenshot(path=str(OUT/f'{engine}-{w}x{h}-topic.png'))
     click(p,'payload-offline');node(p,'detail');expect(p.locator('.feedback')).to_contain_text('not the current task');click(p,'retry');task(p,'route','topic');click(p,'compare');node(p,'trial');fit(p)
@@ -86,6 +86,21 @@ try:
    p.locator('#reset').click();start(p,'route');click(p,'direct');tap_visible(p.locator('#advance'));node(p,'reveal');expect(p.locator('.trial-observation')).to_contain_text('skipped')
    print(engine,'PASS all 32 goal/approach/selection paths, visible touch continuation, skip without false completion',flush=True)
    c.close()
+   # Responsive scale and genuine XYZ orbit: larger art at larger viewports.
+   c=b.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce');p=c.new_page();p.goto(url);ready(p)
+   svg=p.locator('[data-living-atlas]');expect(svg).to_have_attribute('data-model','parametric-xyz-orthographic')
+   assert int(p.locator('[data-atlas-city]').get_attribute('data-mesh-vertices'))>200
+   small=svg.bounding_box();p.screenshot(path=str(OUT/f'{engine}-015-1440-start.png'))
+   p.set_viewport_size({'width':2560,'height':1440});fit(p);big=svg.bounding_box();assert big['width']>small['width']*1.55,(small,big)
+   assert p.locator('#scene').bounding_box()['width']>2560*.82
+   p.screenshot(path=str(OUT/f'{engine}-015-2560-start.png'))
+   face=p.locator('[data-mesh-face=island-0]');old=face.get_attribute('points');yaw=svg.get_attribute('data-yaw');p.locator('[data-orbit=right]').click();assert face.get_attribute('points')!=old and svg.get_attribute('data-yaw')!=yaw
+   p.locator('[data-orbit=reset]').click();assert face.get_attribute('points')==old
+   box=svg.bounding_box();p.mouse.move(box['x']+box['width']*.48,box['y']+box['height']*.52);p.mouse.down();p.mouse.move(box['x']+box['width']*.65,box['y']+box['height']*.60,steps=8);p.mouse.up()
+   assert face.get_attribute('points')!=old and svg.get_attribute('data-yaw')!=yaw
+   p.screenshot(path=str(OUT/f'{engine}-015-2560-rotated.png'));p.locator('[data-orbit=reset]').click();assert face.get_attribute('points')==old
+   click(p,'start');node(p,'goals');click(p,'goal-route');node(p,'decision');p.screenshot(path=str(OUT/f'{engine}-015-2560-decision.png'))
+   print(engine,'PASS XYZ mesh, orbit buttons, pointer drag, reset, responsive wide viewport',flush=True);c.close()
    # Continuous visual state: same SVG and path nodes, not swapped illustrations.
    c=b.new_context(viewport={'width':390,'height':844},reduced_motion='no-preference');p=c.new_page();p.goto(url);ready(p)
    p.evaluate("()=>{window.__atlas=document.querySelector('[data-living-atlas]');window.__human=__atlas.querySelector('[data-atlas-route=human]');window.__city=__atlas.querySelector('[data-atlas-city]')}")
