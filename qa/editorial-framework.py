@@ -1,14 +1,15 @@
 from pathlib import Path
-import json,subprocess,re
+import json,subprocess
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
 ROOT=Path(__file__).resolve().parents[1];site=ROOT/'docs';d=site/'explore'
 subprocess.run(['node','knowledge/build.mjs','--check'],cwd=ROOT,check=True)
 subprocess.run(['node','knowledge/build-editorial.mjs','--check'],cwd=ROOT,check=True)
+subprocess.run(['node','qa/editorial-models.mjs'],cwd=ROOT,check=True)
 e=json.loads((d/'edition.json').read_text());lib=json.loads((d/'library.json').read_text())
-assert e['schemaVersion']=='2.0' and e['publication']=='public-review' and e['records']==lib['records']
+assert e['schemaVersion']=='2.0' and e['publication']=='public-review' and all(x in lib['records'] for x in e['records']) and len(lib['records'])>len(e['records'])
 assert (d/'editions'/e['revision']/'edition.json').read_bytes()==(d/'edition.json').read_bytes()
-assert all((d/'editions'/v/'edition.json').exists() for v in ['001','002'])
+assert all((d/'editions'/v/'edition.json').exists() for v in ['001','002','003'])
 class Page(HTMLParser):
  def __init__(self):super().__init__();self.text=[];self.links=[];self.ids=set();self.scripts=0
  def handle_data(self,d):self.text.append(d)
@@ -23,8 +24,13 @@ def page(path):
   if u.startswith('#'):assert u[1:] in p.ids,u
   elif not u.startswith('https://'):
    v=(path.parent/unquote(urlsplit(u).path)).resolve();assert v.is_relative_to(site.resolve()) and v.exists(),u
+   if urlsplit(u).fragment:
+    target=v/'index.html' if v.is_dir() else v
+    if target.suffix=='.html':
+     a=Page();a.feed(target.read_text());assert urlsplit(u).fragment in a.ids,u
  return p,text
 p,t=page(d/'index.html');assert p.scripts==0 and 'Working together is not automatically better.' not in t
+p,l=page(d/'library/index.html');assert p.scripts==0
 for item in lib['records']:
  root=d/'library'/item['slug'];obj=json.loads((root/'record.json').read_text());md=(root/'index.md').read_text();p,txt=page(root/'index.html')
  assert obj['id']==item['id'] and obj['version']==item['version']
@@ -34,8 +40,10 @@ for item in lib['records']:
   if s['kind']=='evidence':assert s['sourceIds']
  for v in obj['limitations']:assert v in txt and v in md
  for s in obj['sources']:assert s['url'] in p.links and s['url'] in md
- assert obj['question'] in txt and obj['question'] in md and obj['title'] in t
+ assert obj['question'] in txt and obj['question'] in md and obj['title'] in l
+ assert obj['title'] in (d/'llms.txt').read_text()
  assert 'mofead_core' not in (root/'record.json').read_text()+md
- if obj['type']=='experiment':assert p.scripts==1 and 'data-vertices' in (root/'index.html').read_text()
+ if obj['type']=='experiment':
+  assert p.scripts==1 and (d/obj['experiment']['sourceCode']).exists() and (d/obj['experiment']['runtime']).exists()
  else:assert p.scripts==0
-print('PASS immutable edition and record snapshots, public links, evidence/limits/Markdown parity, original knowledge contract, collection discovery',flush=True)
+print('PASS independent edition selection and complete library; immutable record snapshots; evidence and format parity; original knowledge contract',flush=True)

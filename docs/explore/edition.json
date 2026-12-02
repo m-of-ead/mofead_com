@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "revision": "003",
-  "updated": "2026-12-01",
+  "revision": "004",
+  "updated": "2026-12-02",
   "publication": "public-review",
   "title": "Explorations.",
   "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
@@ -43,42 +43,48 @@
       ]
     },
     {
-      "id": "experiment-form-grammar",
-      "slug": "form-grammar",
+      "id": "experiment-repeat-trip",
+      "slug": "repeat-trip",
       "type": "experiment",
       "version": "001",
-      "date": "2026-12-01",
-      "title": "One rule, many forms.",
-      "subtitle": "A parametric sculpture study",
-      "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion.",
-      "question": "How much visual variation can a single parametric system produce while retaining an identifiable structure?",
-      "status": "Runnable design experiment · procedural",
+      "date": "2026-12-02",
+      "title": "A checklist that adapts.",
+      "subtitle": "One familiar list, eight possible trips.",
+      "summary": "Compare a saved packing list with a context-sensitive version. Change the weather, plan or outlet standard and inspect why each item is suggested. A small working example of software that adapts to its user.",
+      "question": "Can context-sensitive suggestions help a reusable tool respond to changing needs without taking control away from its owner?",
+      "status": "Runnable design experiment · synthetic scenarios",
       "lenses": [
         "Exploration",
-        "Design",
-        "AI"
+        "AI",
+        "Design"
       ],
       "representations": {
-        "read": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/versions/001/record.json"
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/versions/001/record.json"
       },
       "relations": [
         {
           "kind": "related-to",
           "target": "research-software-for-one",
-          "reason": "A simple example of a system that can respond to input instead of delivering one fixed expression."
+          "reason": "Turns the personal-software inquiry into a small, inspectable everyday-life experiment."
         },
         {
           "kind": "related-knowledge",
           "target": "inquiry-002",
-          "reason": "A model can support multiple views."
+          "reason": "The same scenario and rule source supports an interactive human view and agent-readable records."
         }
       ]
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-02",
+      "title": "From a fixed list to a living collection",
+      "text": "The current edition introduces a second, everyday-life experiment and a complete library separate from editorial selection. Earlier records and versions remain accessible.",
+      "kind": "editorial-update"
+    },
     {
       "date": "2026-12-01",
       "title": "From a statement to a collection",

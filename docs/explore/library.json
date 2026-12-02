@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "publication": "public-review",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "records": [
     {
       "id": "research-software-for-one",
@@ -35,6 +35,41 @@
           "kind": "related-knowledge",
           "target": "inquiry-002",
           "reason": "Separate a durable source from its changing expressions."
+        }
+      ]
+    },
+    {
+      "id": "experiment-repeat-trip",
+      "slug": "repeat-trip",
+      "type": "experiment",
+      "version": "001",
+      "date": "2026-12-02",
+      "title": "A checklist that adapts.",
+      "subtitle": "One familiar list, eight possible trips.",
+      "summary": "Compare a saved packing list with a context-sensitive version. Change the weather, plan or outlet standard and inspect why each item is suggested. A small working example of software that adapts to its user.",
+      "question": "Can context-sensitive suggestions help a reusable tool respond to changing needs without taking control away from its owner?",
+      "status": "Runnable design experiment · synthetic scenarios",
+      "lenses": [
+        "Exploration",
+        "AI",
+        "Design"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "research-software-for-one",
+          "reason": "Turns the personal-software inquiry into a small, inspectable everyday-life experiment."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-002",
+          "reason": "The same scenario and rule source supports an interactive human view and agent-readable records."
         }
       ]
     },

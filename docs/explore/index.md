@@ -2,7 +2,7 @@
 
 Research, working experiments and new perspectives on AI, design and everyday life.
 
-Edition 003 · 2026-12-01 · Public review
+Edition 004 · 2026-12-02 · Public review
 
 ## Software for one.
 
@@ -14,17 +14,27 @@ Research interpretation · preprint
 
 [Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/record.json)
 
-## One rule, many forms.
+## A checklist that adapts.
 
-A parametric sculpture study
+One familiar list, eight possible trips.
 
-Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion.
+Compare a saved packing list with a context-sensitive version. Change the weather, plan or outlet standard and inspect why each item is suggested. A small working example of software that adapts to its user.
 
-Runnable design experiment · procedural
+Runnable design experiment · synthetic scenarios
 
-[Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json)
+[Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/record.json)
+
+## Full library
+
+- [Software for one.](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/) — research, Research interpretation · preprint
+- [A checklist that adapts.](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/) — experiment, Runnable design experiment · synthetic scenarios
+- [One rule, many forms.](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/) — experiment, Runnable design experiment · procedural
 
 ## Recent developments
+
+2026-12-02 — From a fixed list to a living collection
+
+The current edition introduces a second, everyday-life experiment and a complete library separate from editorial selection. Earlier records and versions remain accessible.
 
 2026-12-01 — From a statement to a collection
 
