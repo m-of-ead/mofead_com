@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "revision": "003",
-  "updated": "2026-12-01",
+  "revision": "004",
+  "updated": "2026-12-02",
   "publication": "public-review",
   "title": "Explorations.",
   "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
@@ -43,6 +43,41 @@
       ]
     },
     {
+      "id": "exploration-goal-before-optimization",
+      "slug": "goal-before-optimization",
+      "type": "exploration",
+      "version": "001",
+      "date": "2026-12-02",
+      "title": "Before we optimize, what are we optimizing for?",
+      "subtitle": "A reading reflection on identity, feedback and human–AI co-creation",
+      "summary": "Dan Koe's essay on personal change raises a design question: if AI makes execution cheaper, how do we keep the ability to reconsider what is worth doing? A feedback loop should improve not only the work, but our understanding of its purpose.",
+      "question": "Can a human–AI team improve its choice of goals, rather than merely its speed of execution?",
+      "status": "Reading reflection · proposed experiment, not yet tested",
+      "lenses": [
+        "Exploration",
+        "AI",
+        "Design"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "research-software-for-one",
+          "reason": "Explore how building and using software can reveal needs that were unclear before implementation."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-003",
+          "reason": "Investigate the conditions and evidence for productive human–AI co-creation."
+        }
+      ]
+    },
+    {
       "id": "experiment-form-grammar",
       "slug": "form-grammar",
       "type": "experiment",
@@ -79,6 +114,12 @@
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-02",
+      "title": "Question the goal, not only the output",
+      "text": "Add a source-linked reading reflection and a proposed human–AI design comparison; distinguish the essay's argument, our interpretation and untested hypotheses.",
+      "kind": "editorial-update"
+    },
     {
       "date": "2026-12-01",
       "title": "From a statement to a collection",

@@ -2,7 +2,7 @@
 
 Research, working experiments and new perspectives on AI, design and everyday life.
 
-Edition 003 · 2026-12-01 · Public review
+Edition 004 · 2026-12-02 · Public review
 
 ## Software for one.
 
@@ -13,6 +13,16 @@ A recent study of personal software suggests that needs become clearer as people
 Research interpretation · preprint
 
 [Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/record.json)
+
+## Before we optimize, what are we optimizing for?
+
+A reading reflection on identity, feedback and human–AI co-creation
+
+Dan Koe's essay on personal change raises a design question: if AI makes execution cheaper, how do we keep the ability to reconsider what is worth doing? A feedback loop should improve not only the work, but our understanding of its purpose.
+
+Reading reflection · proposed experiment, not yet tested
+
+[Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/record.json)
 
 ## One rule, many forms.
 
@@ -25,6 +35,10 @@ Runnable design experiment · procedural
 [Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json)
 
 ## Recent developments
+
+2026-12-02 — Question the goal, not only the output
+
+Add a source-linked reading reflection and a proposed human–AI design comparison; distinguish the essay's argument, our interpretation and untested hypotheses.
 
 2026-12-01 — From a statement to a collection
 

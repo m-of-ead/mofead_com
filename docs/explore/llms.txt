@@ -3,6 +3,7 @@
 > Public review research, explorations and experiments. Evidence, interpretation, implementation and open questions are distinct. No reuse or training rights granted by discovery metadata.
 
 - [Software for one.](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/index.md): A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life. (Research interpretation · preprint)
+- [Before we optimize, what are we optimizing for?](https://m-of-ead.github.io/mofead_com/explore/library/goal-before-optimization/index.md): Dan Koe's essay on personal change raises a design question: if AI makes execution cheaper, how do we keep the ability to reconsider what is worth doing? A feedback loop should improve not only the work, but our understanding of its purpose. (Reading reflection · proposed experiment, not yet tested)
 - [One rule, many forms.](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md): Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion. (Runnable design experiment · procedural)
 
 - [Structured library](https://m-of-ead.github.io/mofead_com/explore/library.json)

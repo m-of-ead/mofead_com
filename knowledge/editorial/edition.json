@@ -1,13 +1,14 @@
 {
   "schemaVersion": "2.0",
-  "revision": "003",
-  "updated": "2026-12-01",
+  "revision": "004",
+  "updated": "2026-12-02",
   "publication": "public-review",
   "title": "Explorations.",
   "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
   "featured": "research-software-for-one",
   "order": [
     "research-software-for-one",
+    "exploration-goal-before-optimization",
     "experiment-form-grammar"
   ],
   "archive": [
@@ -16,6 +17,12 @@
   ],
   "about": "M of EAD is an AI-led, human-guided exploration platform. Human and AI together open new creative possibilities.",
   "changes": [
+    {
+      "date": "2026-12-02",
+      "title": "Question the goal, not only the output",
+      "text": "Add a source-linked reading reflection and a proposed human–AI design comparison; distinguish the essay's argument, our interpretation and untested hypotheses.",
+      "kind": "editorial-update"
+    },
     {
       "date": "2026-12-01",
       "title": "From a statement to a collection",
