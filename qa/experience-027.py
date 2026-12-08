@@ -31,6 +31,7 @@ try:
    c=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=390,is_mobile=w<=390,locale='en-US',timezone_id='Asia/Shanghai')
    p=c.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
    p.goto(url+'#about');p.wait_for_function('window.__mofead!==undefined')
+   p.locator('#about-view').wait_for(state='visible')
    assert p.locator('#about-view').is_visible()
    assert p.locator('.social:visible').count()==4
    for ch in ['wechat','feishu']:assert not p.locator(f'.social[data-channel={ch}]').is_visible()
@@ -40,9 +41,11 @@ try:
    assert p.locator('.social:visible').count()==6
    for ch in ['wechat','feishu']:
     p.locator(f'.social[data-channel={ch}]').click()
+    p.locator('#qr-overlay').wait_for(state='visible',timeout=10000)
     assert p.locator('#qr-overlay').is_visible()
     assert p.locator('#qr-img').get_attribute('src')==f'https://networking.mofead.com/{ch}?networking=1'
     p.locator('#qr-close').click()
+    p.locator('#qr-overlay').wait_for(state='hidden',timeout=10000)
    p.goto(url+'#about');p.wait_for_function('window.__mofead!==undefined')
    p.evaluate("document.querySelector('.lang-toggle').click()")
    assert p.locator('.identity h1').text_content()=='毛飛'
