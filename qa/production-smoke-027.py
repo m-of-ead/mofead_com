@@ -15,15 +15,14 @@ def check(base):
   if not path:
    assert b'content="027"' in body and b'mofead-release' in body
    if body!=local:
+    # Cloudflare's zone inserts Web Analytics at the end of the body.
+    # Accept ONLY a single trailing Cloudflare Insights script plus newline.
     import re
-    start=next((i for i,(x,y) in enumerate(zip(body,local)) if x!=y),min(len(body),len(local)))
-    end=next((i for i,(x,y) in enumerate(zip(body[::-1],local[::-1])) if x!=y),min(len(body),len(local)))
-    redact=lambda b:re.sub(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',b'[IMAGE]',b)
-    print('HTML mismatch lengths, first/last match:',len(local),len(body),start,end,flush=True)
-    print('Observed change:',redact(body[max(0,start-35):min(len(body),start+650)]).decode('utf-8','replace'),flush=True)
-    print('Expected change:',redact(local[max(0,start-35):min(len(local),start+250)]).decode('utf-8','replace'),flush=True)
-    # A full byte comparison remains required; only report other checks before failing.
-    globals()['home_diff']=True
+    assert base=='https://mofead.com/','preview home bytes differ'
+    pattern=rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/[^"<>]+" integrity="sha512-[A-Za-z0-9+/=]+" data-cf-beacon=\'[^\'<>]+\' crossorigin="anonymous"></script>\n(?=</body></html>$)'
+    normalized,n=re.subn(pattern,b'',body)
+    assert n==1 and normalized==local,'unexpected HTML transformation'
+    print('PASS exact application HTML after excluding one verified Cloudflare Web Analytics injection',flush=True)
   else:
    assert hashlib.sha256(body).digest()==hashlib.sha256(local).digest(),path
  for path in ['thoughtfield.html','explore/','knowledge/','narrative-002/','beyond-the-prompt/']:
@@ -42,5 +41,4 @@ for ch in ['wechat','feishu']:
  status,h,body=fetch(base+'?networking=1');assert status==200 and h.get_content_type().startswith('image/') and len(body)>100,(ch,status)
  assert 'no-store' in h.get('Cache-Control','')
  print('PASS networking gate and image HTTP status:',ch,flush=True)
-assert not globals().get('home_diff',False),'home bytes differ (see diagnostics)'
 print('PASS hosted production smoke checks',flush=True)
