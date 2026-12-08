@@ -44,7 +44,7 @@ try:
                     p.on('pageerror',lambda e:errors.append(str(e)))
                     p.on('request',lambda r:external.append(r.url) if not r.url.startswith(url) else None)
                     p.on('response',lambda r:requests.update({r.url.split(url,1)[-1]:{'status':r.status,'type':r.headers.get('content-type','')}}))
-                    p.goto(url);faces=ready(p);content(p);check_overflow(p)
+                    p.goto(url+'thoughtfield.html');faces=ready(p);content(p);check_overflow(p)
                     assert p.title()=='M of EAD — Thoughtfield'
                     for path in ['assets/site.css','assets/experience.js','assets/fonts/bricolage-variable.woff2','assets/fonts/instrument-serif-italic.woff2']:
                         assert requests.get(path,{}).get('status')==200,(engine,path,requests)
@@ -61,8 +61,8 @@ try:
                     assert not errors and not external,(errors,external)
                     save(f'{engine}-{w}',{'faces':faces,'same_origin_requests':requests,'interactive_claims':True,'no_overflow':True,'errors':errors})
                     c.close()
-                c=browser.new_context(viewport={'width':390,'height':700},java_script_enabled=False);p=c.new_page();p.goto(url);assert p.locator('#compat').is_visible();assert p.locator('#source').is_visible();check_overflow(p);p.locator('.compat-node[data-place=search]').click();assert p.url.endswith('#claim-1');p.screenshot(path=str(OUT/f'{engine}-no-js.png'));c.close()
-                c=browser.new_context(viewport={'width':390,'height':700});p=c.new_page();p.route('**/assets/fonts/bricolage-variable.woff2',lambda route:route.abort());p.goto(url,wait_until='domcontentloaded');p.wait_for_function("document.documentElement.dataset.ready==='failed'");assert p.locator('#compat').is_visible();p.unroute('**/assets/fonts/bricolage-variable.woff2');p.locator('#retry').click();ready(p);c.close()
+                c=browser.new_context(viewport={'width':390,'height':700},java_script_enabled=False);p=c.new_page();p.goto(url+'thoughtfield.html');assert p.locator('#compat').is_visible();assert p.locator('#source').is_visible();check_overflow(p);p.locator('.compat-node[data-place=search]').click();assert p.url.endswith('#claim-1');p.screenshot(path=str(OUT/f'{engine}-no-js.png'));c.close()
+                c=browser.new_context(viewport={'width':390,'height':700});p=c.new_page();p.route('**/assets/fonts/bricolage-variable.woff2',lambda route:route.abort());p.goto(url+'thoughtfield.html',wait_until='domcontentloaded');p.wait_for_function("document.documentElement.dataset.ready==='failed'");assert p.locator('#compat').is_visible();p.unroute('**/assets/fonts/bricolage-variable.woff2');p.locator('#retry').click();ready(p);c.close()
                 save(engine+'-degraded','static navigation and font-failure recovery passed')
             finally:browser.close()
     save('status','PASS')

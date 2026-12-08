@@ -1,0 +1,8 @@
+const scope=new URL(self.registration.scope),PREFIX='mofead-'+scope.pathname+'-',CACHE=PREFIX+'027-release-2';
+const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
+const absolute=p=>new URL(p,scope).href;
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(absolute)))));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+if(r.mode==='navigate'&&(u.pathname===scope.pathname||u.pathname===scope.pathname+'index.html')){e.respondWith(fetch(r).then(async v=>{if(v.ok){const c=await caches.open(CACHE);await c.put(absolute('./index.html'),v.clone())}return v}).catch(()=>caches.match(absolute('./index.html'))));return}
+if(CORE.slice(2).some(p=>absolute(p)===u.href))e.respondWith(caches.match(r).then(v=>v||fetch(r)))});

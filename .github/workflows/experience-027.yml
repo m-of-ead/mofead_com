@@ -1,0 +1,20 @@
+name: Experience 027 acceptance
+on:
+  push:
+    branches: ['preview/thoughtfield']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/mofead-qa
+          /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
+          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium
+      - run: /tmp/mofead-qa/bin/python qa/experience-027.py

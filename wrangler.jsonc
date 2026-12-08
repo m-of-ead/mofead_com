@@ -1,0 +1,9 @@
+{
+  "name": "mofead-web-prod",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./docs"
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}
