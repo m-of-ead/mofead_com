@@ -37,7 +37,7 @@ assert 'M2 17h20M6 17a6 6 0 0 1 12 0' in html
 assert 'M20.5 14.2A9 9 0 0 1 9.8 3.5' in html
 assert 'm22 22-5-10-5 10' in html
 assert 'nativeImages=networking?{"wechat":"https://networking.mofead.com/wechat?networking=1","feishu":"https://networking.mofead.com/feishu?networking=1"}:{}' in html
-assert html.count('rel="manifest"')==1 and 'rel="apple-touch-icon"' in html
+assert html.count('<link rel="manifest"')==1 and 'rel="apple-touch-icon"' in html
 assert 'content="033"' in html
 for p in ['thoughtfield.html','explore/index.html','knowledge/index.html','narrative-002/index.html','beyond-the-prompt/index.html']:assert (SITE/p).is_file(),p
 s=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(SITE)));Thread(target=s.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{s.server_port}/'
