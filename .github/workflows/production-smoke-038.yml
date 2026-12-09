@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 - <<'PY'
-          import urllib.request,time,re,json,hashlib
+          import urllib.request,urllib.error,time,re,json,hashlib
           from pathlib import Path
           root='https://mofead.com/'
           def get(path):
@@ -44,7 +44,14 @@ jobs:
           assert b'data-edition="networking"' not in get('')
           print('PASS manifest, fonts, offline shell, both name-card PNG files',flush=True)
           for ch in ['wechat','feishu']:
-            with urllib.request.urlopen('https://networking.mofead.com/'+ch+'?networking=1',timeout=15) as r:
-              assert r.status==200 and r.headers.get_content_type().startswith('image/')
+            req=urllib.request.Request('https://networking.mofead.com/'+ch+'?networking=1',headers={'User-Agent':'MofEAD-Release-Check/027','Cache-Control':'no-cache'})
+            try:
+              with urllib.request.urlopen(req,timeout=15) as r:
+                assert r.status==200 and r.headers.get_content_type().startswith('image/')
+                assert len(r.read())>100 and 'no-store' in r.headers.get('Cache-Control','')
+              print('PASS QR endpoint',ch,flush=True)
+            except urllib.error.HTTPError as e:
+              print('QR endpoint HTTP failure',ch,e.code,'cf-mitigated=',e.headers.get('cf-mitigated'),'server=',e.headers.get('server'),flush=True)
+              raise
           print('PASS both networking QR endpoints',flush=True)
           PY
