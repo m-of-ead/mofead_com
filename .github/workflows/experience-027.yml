@@ -1,4 +1,4 @@
-name: Experience 032 acceptance
+name: Experience 033 acceptance
 on:
   push:
     branches: ['preview/thoughtfield']
@@ -17,4 +17,4 @@ jobs:
           python3 -m venv /tmp/mofead-qa
           /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
           /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium
-      - run: /tmp/mofead-qa/bin/python qa/experience-032.py
+      - run: /tmp/mofead-qa/bin/python qa/experience-033.py
