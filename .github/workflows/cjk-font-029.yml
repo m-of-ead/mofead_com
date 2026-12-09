@@ -1,0 +1,35 @@
+name: Generate pinned CJK font subset
+on:
+  push:
+    branches: ['qa/cjk-font-029']
+permissions:
+  contents: read
+jobs:
+  subset:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/fontenv
+          /tmp/fontenv/bin/pip install 'fonttools[woff]==4.61.1'
+          curl --fail --location --retry 2 https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf -o /tmp/NotoSansSC.ttf
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          f=Path('/tmp/NotoSansSC.ttf').read_bytes()
+          assert hashlib.sha1(f'blob {len(f)}\0'.encode()+f).hexdigest()=='5371a543be5fc670c7cdee9760c03554ee3e9b8e'
+          html=Path('docs/index.html').read_text()
+          chars=''.join(sorted(set(c for c in html if '\u3000'<=c<='\u9fff' or '\uff00'<=c<='\uffef')))
+          Path('/tmp/characters.txt').write_text(chars+'毛飛自动浅色深色')
+          PY
+          /tmp/fontenv/bin/pyftsubset /tmp/NotoSansSC.ttf --text-file=/tmp/characters.txt --flavor=woff2 --output-file=/tmp/MofEAD-CJK-029.woff2
+          python3 - <<'PY'
+          import base64,hashlib
+          from pathlib import Path
+          b=Path('/tmp/MofEAD-CJK-029.woff2').read_bytes()
+          s=base64.b64encode(b).decode()
+          print('FONT_SHA='+hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest())
+          for i in range(0,len(s),2000):print('FONT_CHUNK='+s[i:i+2000])
+          PY
