@@ -1,10 +1,10 @@
 {
-  "id": "./?networking=1",
+  "id": "./networking/",
   "name": "M of EAD",
   "short_name": "M of EAD",
   "description": "M of EAD personal networking card.",
-  "start_url": "./?networking=1#about",
-  "scope": "./",
+  "start_url": "./networking/",
+  "scope": "./networking/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",

@@ -1,0 +1,3 @@
+# Networking edition 034
+
+Install from /networking/ (trailing slash). Static manifest link in original HTML, path-based edition, no query or hash required. Default view is About; logo can open #home within the edition. Normal site and legacy ?networking=1 links remain supported. Shared source docs/index.html, generated docs/networking/index.html using node tools/build-networking.mjs. CI rejects drift. Distinct manifest identity and scope, root service worker with separate offline navigation cache keys. Same branding and fonts. Native QR endpoints remain online only and unlisted; this is not access control. No QR payloads are copied into public assets. Actual iOS installation still requires device test.

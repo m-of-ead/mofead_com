@@ -1,4 +1,4 @@
-name: Experience 033 acceptance
+name: Experience 034 acceptance
 on:
   push:
     branches: ['preview/thoughtfield']
@@ -13,8 +13,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - run: node tools/build-networking.mjs --check
       - run: |
           python3 -m venv /tmp/mofead-qa
           /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
           /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium
-      - run: /tmp/mofead-qa/bin/python qa/experience-033.py
+      - run: /tmp/mofead-qa/bin/python qa/experience-034.py
