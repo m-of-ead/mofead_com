@@ -22,7 +22,10 @@ jobs:
               assert r.status==200
               return r.read()
           def normalize(raw):
-            return re.sub(rb'<script defer src="https://static\.cloudflareinsights\.com/beacon\.min\.js[^"]*"[^>]*></script>\s*',b'',raw).rstrip()
+            pattern=rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/[^"<>]+" integrity="sha512-[A-Za-z0-9+/=]+" data-cf-beacon=\x27[^\x27<>]+\x27 crossorigin="anonymous"></script>\n(?=</body></html>$)'
+            normalized,n=re.subn(pattern,b'',raw)
+            assert n<=1,'unexpected repeated analytics injection'
+            return normalized.rstrip()
           for attempt in range(24):
             try:
               assert normalize(get('?release-check=038'))==Path('docs/index.html').read_bytes().rstrip(),'apex mismatch'
