@@ -1,0 +1,46 @@
+name: Production smoke 033
+on:
+  push:
+    branches: ['qa/production-smoke-033']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,time,re,json
+          from pathlib import Path
+          root='https://mofead.com/'
+          def get(path):
+            with urllib.request.urlopen(urllib.request.Request(root+path,headers={'User-Agent':'MofEAD-release-smoke/033','Cache-Control':'no-cache'}),timeout=20) as r:
+              assert r.status==200
+              return r.read()
+          expected=Path('docs/index.html').read_bytes()
+          for attempt in range(12):
+            try:
+              actual=get('?release-check=033')
+              normalized=re.sub(rb'<script defer src="https://static\.cloudflareinsights\.com/beacon\.min\.js[^"]*"[^>]*></script>\s*',b'',actual)
+              assert normalized.rstrip()==expected.rstrip(), 'production HTML differs'
+              break
+            except Exception as e:
+              print('attempt',attempt+1,str(e),flush=True)
+              if attempt==11:raise
+              time.sleep(5)
+          print('PASS exact 033 production HTML (excluding Cloudflare beacon)',flush=True)
+          for path in ['manifest.webmanifest','manifest-networking.webmanifest','sw.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','assets/fonts/InterVariable-4.1.woff2','assets/fonts/MofEAD-CJK-029.woff2']:
+            assert get(path)==Path('docs',path).read_bytes(),path
+          nm=json.loads(get('manifest-networking.webmanifest'))
+          assert nm['start_url']=='./?networking=1#about' and nm['id']=='./?networking=1'
+          assert b'content="033"' in get('?networking=1')
+          print('PASS exact PWA assets and networking launch manifest',flush=True)
+          for ch in ['wechat','feishu']:
+            with urllib.request.urlopen('https://networking.mofead.com/'+ch+'?networking=1',timeout=15) as r:
+              assert r.status==200 and r.headers.get_content_type().startswith('image/')
+          print('PASS networking image endpoints',flush=True)
+          PY
