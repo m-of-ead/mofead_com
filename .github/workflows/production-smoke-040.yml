@@ -36,12 +36,19 @@ jobs:
               if attempt==23:raise
               time.sleep(5)
           print('PASS both production HTML editions match source',flush=True)
+          failures=[]
           for path in ['manifest.webmanifest','manifest-networking.webmanifest','sw.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','assets/fonts/InterVariable-4.1.woff2','assets/fonts/MofEAD-CJK-029.woff2','assets/namecards/horizontal.png','assets/namecards/vertical.png','assets/analytics.js','assets/namecard-viewer.js']:
-            assert get(path)==Path('docs',path).read_bytes(),path
+            try:
+              assert get(path)==Path('docs',path).read_bytes(),path
+              print('PASS asset',path,flush=True)
+            except Exception as e:
+              print('FAIL asset',path,type(e).__name__,str(e),flush=True)
+              failures.append(path)
           nm=json.loads(get('manifest-networking.webmanifest'))
           assert nm['start_url']==nm['id']==nm['scope']=='./networking/'
           assert b'data-edition="networking"' in get('networking/')
           assert b'data-edition="networking"' not in get('')
+          assert not failures,failures
           print('PASS manifest, fonts, offline shell, both name-card PNG files',flush=True)
           for ch in ['wechat','feishu']:
             req=urllib.request.Request('https://networking.mofead.com/'+ch+'?networking=1',headers={'User-Agent':'MofEAD-Release-Check/027','Cache-Control':'no-cache'})
