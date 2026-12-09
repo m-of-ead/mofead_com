@@ -1,0 +1,119 @@
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+import json,struct,zlib,urllib.request
+from playwright.sync_api import sync_playwright
+import hashlib
+ROOT=Path(__file__).resolve().parents[1];SITE=ROOT/'docs'
+def check_png(name,size):
+ b=(SITE/'icons'/name).read_bytes()
+ assert b[:8]==b'\x89PNG\r\n\x1a\n'
+ assert struct.unpack('>II',b[16:24])==(size,size),name
+ i=8
+ while i<len(b):
+  n=struct.unpack('>I',b[i:i+4])[0]
+  assert zlib.crc32(b[i+4:i+8+n])==struct.unpack('>I',b[i+8+n:i+12+n])[0],name
+  i+=12+n
+ assert i==len(b)
+for n,s in [('apple-touch-icon.png',180),('icon-192.png',192),('icon-512.png',512),('maskable-512.png',512)]:check_png(n,s)
+m=json.loads((SITE/'manifest.webmanifest').read_text());assert m['display']=='standalone' and m['start_url']==m['scope']=='./'
+assert any(i['purpose']=='maskable' for i in m['icons'])
+font=(SITE/'assets/fonts/InterVariable-4.1.woff2').read_bytes()
+assert font[:4]==b'wOF2' and hashlib.sha1(f'blob {len(font)}\0'.encode()+font).hexdigest()=='5a8d3e72ad7ffb62af3b146e1b1f54ab5813a212'
+cjk=(SITE/'assets/fonts/MofEAD-CJK-029.woff2').read_bytes()
+assert cjk[:4]==b'wOF2' and hashlib.sha1(f'blob {len(cjk)}\0'.encode()+cjk).hexdigest()=='d3bc2206cfbe65c32ced65b5efad196e1a148e53'
+html=(SITE/'index.html').read_text()
+assert 'nativeImages=networking?{"wechat":"https://networking.mofead.com/wechat?networking=1","feishu":"https://networking.mofead.com/feishu?networking=1"}:{}' in html
+assert html.count('rel="manifest"')==1 and 'rel="apple-touch-icon"' in html
+assert 'content="030"' in html
+for p in ['thoughtfield.html','explore/index.html','knowledge/index.html','narrative-002/index.html','beyond-the-prompt/index.html']:assert (SITE/p).is_file(),p
+s=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(SITE)));Thread(target=s.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{s.server_port}/'
+try:
+ with sync_playwright() as pw:
+  b=pw.chromium.launch()
+  for w,h in [(1440,900),(390,844),(320,568),(844,390)]:
+   c=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=390,is_mobile=w<=390,locale='en-US',timezone_id='Asia/Shanghai')
+   p=c.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+   p.goto(url+'#about');p.wait_for_function('window.__mofead!==undefined')
+   p.locator('#about-view').wait_for(state='visible')
+   assert p.locator('#about-view').is_visible()
+   assert p.evaluate("""async()=>{const f=await document.fonts.load('700 56px Inter','Fei Mao');await document.fonts.ready;return f.some(x=>x.family.replace(/["']/g,'')==='Inter'&&x.status==='loaded')}""")
+   session=c.new_cdp_session(p)
+   session.send('DOM.enable');session.send('CSS.enable')
+   doc=session.send('DOM.getDocument')['root']['nodeId']
+   node=session.send('DOM.querySelector',{'nodeId':doc,'selector':'.identity h1'})['nodeId']
+   faces=session.send('CSS.getPlatformFontsForNode',{'nodeId':node})['fonts']
+   assert any(f['isCustomFont'] and 'Inter' in f['familyName'] and f['glyphCount']>0 for f in faces),faces
+   p.locator('#theme-toggle').click()
+   p.locator('#theme-panel').wait_for(state='visible')
+   assert p.locator('#theme-panel').bounding_box()['width']<=161
+   assert p.locator('#theme-panel [data-theme-choice=auto] [data-en]').text_content()=='Auto'
+   assert p.evaluate("""()=>[...document.querySelectorAll('#theme-panel .menu-item')].every(b=>{const l=b.querySelector('[data-en]'),t=b.querySelector('.tick'),r=document.createRange();r.selectNodeContents(l);return r.getClientRects().length===1&&r.getBoundingClientRect().right<=t.getBoundingClientRect().left+1})""")
+   theme_width=p.locator('#theme-panel').bounding_box()['width']
+   p.locator('[data-theme-choice=auto]').click()
+   if w<=760:
+    p.locator('#menu-toggle').click()
+    p.locator('#mobile-panel').wait_for(state='visible')
+    assert abs(p.locator('#mobile-panel').bounding_box()['width']-theme_width)<1
+    assert p.locator('#mobile-panel .translation-icon').count()==1
+    assert p.evaluate("""()=>[...document.querySelectorAll('#mobile-panel .menu-item')].every(b=>{const l=b.querySelector('span'),r=document.createRange();r.selectNodeContents(l);return r.getClientRects().length===1&&r.getBoundingClientRect().right<=b.lastElementChild.getBoundingClientRect().left+1})""")
+    p.locator('#menu-toggle').click()
+   p.locator('.social[data-channel=linkedin]').click()
+   p.locator('#qr-overlay').wait_for(state='visible')
+   assert p.evaluate("document.documentElement.classList.contains('qr-presenting')")
+   assert p.locator('#qr-overlay').evaluate("(e)=>getComputedStyle(e).touchAction==='manipulation'")
+   assert p.evaluate("""()=>{const el=document.getElementById('qr-img'),make=()=>new TouchEvent('touchend',{bubbles:true,cancelable:true,changedTouches:[new Touch({identifier:1,target:el,clientX:60,clientY:60})],touches:[]});el.dispatchEvent(make());const second=make();el.dispatchEvent(second);return second.defaultPrevented}""")
+   assert p.evaluate("document.getElementById('qr-overlay').scrollWidth<=document.getElementById('qr-overlay').clientWidth+1")
+   assert p.locator('#qr-close').evaluate("(e)=>getComputedStyle(e).outlineStyle==='none'")
+   p.keyboard.press('Tab')
+   assert p.evaluate("document.documentElement.dataset.input==='keyboard'")
+   p.locator('#qr-close').click()
+   p.locator('#qr-overlay').wait_for(state='hidden')
+   assert p.evaluate("!document.documentElement.classList.contains('qr-presenting')")
+   assert p.locator('.social:visible').count()==4
+   for ch in ['wechat','feishu']:assert not p.locator(f'.social[data-channel={ch}]').is_visible()
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+   p.goto(url+'#about/wechat');p.wait_for_function('location.hash==="#about"')
+   p.goto(url+'?networking=1#about');p.wait_for_function('window.__mofead!==undefined')
+   assert p.locator('.social:visible').count()==6
+   for ch in ['wechat','feishu']:
+    p.locator(f'.social[data-channel={ch}]').click()
+    p.locator('#qr-overlay').wait_for(state='visible',timeout=10000)
+    assert p.locator('#qr-overlay').is_visible()
+    assert p.locator('#qr-img').get_attribute('src')==f'https://networking.mofead.com/{ch}?networking=1'
+    p.locator('#qr-close').click()
+    p.locator('#qr-overlay').wait_for(state='hidden',timeout=10000)
+   p.goto(url+'#about');p.wait_for_function('window.__mofead!==undefined')
+   p.evaluate("document.querySelector('.lang-toggle').click()")
+   assert p.locator('.identity h1').text_content()=='毛飛'
+   assert p.evaluate("""async()=>{const f=await document.fonts.load('700 56px "MofEAD CJK"','毛飛');await document.fonts.ready;return f.some(x=>x.status==='loaded')}""")
+   doc=session.send('DOM.getDocument')['root']['nodeId']
+   node=session.send('DOM.querySelector',{'nodeId':doc,'selector':'.identity h1'})['nodeId']
+   faces=session.send('CSS.getPlatformFontsForNode',{'nodeId':node})['fonts']
+   assert sum(f['glyphCount'] for f in faces if f['isCustomFont'] and 'Noto Sans' in f['familyName'])>=2,faces
+   p.locator('#theme-toggle').click()
+   assert p.evaluate("""()=>{const l=document.querySelector('#theme-panel [data-theme-choice=auto] [data-en]'),r=document.createRange();r.selectNodeContents(l);return r.getClientRects().length===1}""")
+   p.locator('[data-theme-choice=auto]').click()
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+   p.locator('#theme-toggle').click()
+   p.locator('[data-theme-choice=dark]').click()
+   assert p.locator('html').get_attribute('data-theme')=='dark'
+   p.locator('#theme-toggle').click()
+   p.locator('[data-theme-choice=light]').click()
+   assert p.locator('html').get_attribute('data-theme')=='light'
+   if w==390:
+    p.goto(url);p.wait_for_function('window.__mofead!==undefined')
+    p.wait_for_function('!!navigator.serviceWorker.controller',timeout=15000)
+    for path in ['manifest.webmanifest','sw.js','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','assets/fonts/InterVariable-4.1.woff2','assets/fonts/MofEAD-CJK-029.woff2']:
+     assert p.evaluate("(path)=>fetch(path).then(r=>r.ok)",path),path
+    c.set_offline(True);p.goto(url+'?offline-check=1#about');p.wait_for_function('window.__mofead!==undefined')
+    assert p.locator('#about-view').is_visible()
+    assert p.evaluate("""async()=>{const f=await document.fonts.load('700 56px Inter','Fei Mao');return f.some(x=>x.status==='loaded')}""")
+    assert p.evaluate("""async()=>{const f=await document.fonts.load('700 56px "MofEAD CJK"','毛飛');return f.some(x=>x.status==='loaded')}""")
+    c.set_offline(False)
+   assert not errs,errs
+   print(w,h,'PASS',flush=True);c.close()
+  b.close()
+ print('PASS Experience 030 browser and installable shell contract',flush=True)
+finally:s.shutdown()
