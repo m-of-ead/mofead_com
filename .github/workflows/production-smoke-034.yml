@@ -1,0 +1,46 @@
+name: Production smoke 034
+on:
+  push:
+    branches: ['qa/production-smoke-034']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,time,re,json
+          from pathlib import Path
+          root='https://mofead.com/'
+          def get(path):
+            with urllib.request.urlopen(urllib.request.Request(root+path,headers={'User-Agent':'MofEAD-release-smoke/034','Cache-Control':'no-cache'}),timeout=20) as r:
+              assert r.status==200
+              return r.read()
+          def normalize(raw):
+            return re.sub(rb'<script defer src="https://static\.cloudflareinsights\.com/beacon\.min\.js[^"]*"[^>]*></script>\s*',b'',raw).rstrip()
+          for attempt in range(24):
+            try:
+              assert normalize(get('?release-check=034'))==Path('docs/index.html').read_bytes().rstrip()
+              assert normalize(get('networking/'))==Path('docs/networking/index.html').read_bytes().rstrip()
+              break
+            except Exception as e:
+              print('attempt',attempt+1,str(e),flush=True)
+              if attempt==23:raise
+              time.sleep(5)
+          print('PASS both production HTML editions match source',flush=True)
+          for path in ['manifest.webmanifest','manifest-networking.webmanifest','sw.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','assets/fonts/InterVariable-4.1.woff2','assets/fonts/MofEAD-CJK-029.woff2']:
+            assert get(path)==Path('docs',path).read_bytes(),path
+          nm=json.loads(get('manifest-networking.webmanifest'))
+          assert nm['start_url']==nm['id']==nm['scope']=='./networking/'
+          assert b'data-edition="networking"' in get('networking/')
+          assert b'data-edition="networking"' not in get('')
+          for ch in ['wechat','feishu']:
+            with urllib.request.urlopen('https://networking.mofead.com/'+ch+'?networking=1',timeout=15) as r:
+              assert r.status==200 and r.headers.get_content_type().startswith('image/')
+          print('PASS separate launch path, local resources, QR endpoints',flush=True)
+          PY
