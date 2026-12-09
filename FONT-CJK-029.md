@@ -1,0 +1,3 @@
+# 029 typography assets
+
+Inter v4.1 remains self-hosted. MofEAD CJK is a 36 KB approximate WOFF2 subset of Noto Sans SC variable Sans2.004, upstream notofonts/noto-cjk, Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf, source Git blob 5371a543be5fc670c7cdee9760c03554ee3e9b8e. Generated using fonttools[woff] 4.61.1, selecting CJK/full-width characters present in 028 HTML plus 毛飛自动浅色深色. Generation run 48196517618, output Git blob d3bc2206cfbe65c32ced65b5efad196e1a148e53. OFL license accompanies assets. Inter for Latin and numbers; CJK for Chinese, system fallback for future glyphs not covered by subset. Regenerate subset when adding Chinese copy. Both served locally and precached. Compact 160px theme menu Auto/Light/Dark, solar algorithm unchanged. No third-party font requests.
