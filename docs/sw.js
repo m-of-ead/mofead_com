@@ -1,5 +1,5 @@
-const scope=new URL(self.registration.scope),PREFIX='mofead-'+scope.pathname+'-',CACHE=PREFIX+'039-release-1';
-const CORE=['./','./index.html','./networking/','./manifest.webmanifest','./manifest-networking.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./assets/analytics.js','./assets/fonts/InterVariable-4.1.woff2','./assets/fonts/MofEAD-CJK-029.woff2'];
+const scope=new URL(self.registration.scope),PREFIX='mofead-'+scope.pathname+'-',CACHE=PREFIX+'040-release-1';
+const CORE=['./','./index.html','./networking/','./manifest.webmanifest','./manifest-networking.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./assets/analytics.js','./assets/namecard-viewer.js','./assets/namecards/horizontal.png','./assets/namecards/vertical.png','./assets/fonts/InterVariable-4.1.woff2','./assets/fonts/MofEAD-CJK-029.woff2'];
 const absolute=p=>new URL(p,scope).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(absolute)))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

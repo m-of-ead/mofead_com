@@ -1,4 +1,4 @@
-name: Experience 039 acceptance
+name: Experience 040 acceptance
 on:
   push:
     branches: ['preview/thoughtfield']
@@ -17,7 +17,8 @@ jobs:
       - run: |
           python3 -m venv /tmp/mofead-qa
           /tmp/mofead-qa/bin/pip install 'playwright==1.57.0'
-          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium
-      - run: /tmp/mofead-qa/bin/python qa/experience-039.py
+          /tmp/mofead-qa/bin/python -m playwright install --with-deps chromium webkit
+      - run: /tmp/mofead-qa/bin/python qa/experience-040.py
 
-      - run: /tmp/mofead-qa/bin/python qa/analytics-039.py
+      - run: /tmp/mofead-qa/bin/python qa/analytics-040.py
+      - run: /tmp/mofead-qa/bin/python qa/namecard-viewer-040.py

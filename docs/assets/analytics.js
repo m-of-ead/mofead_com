@@ -60,9 +60,11 @@
   const t=e.target?.closest?.('a,button');if(!t)return;
   if(t.id==='open-profile'&&channel()){send('social_link_open',{channel:channel(),section:current});return;}
   if(t.id==='copy-link'&&channel()){send('social_link_copy',{channel:channel(),section:current});return;}
-  if(t.matches('a.namecard-action')&&edition==='networking'){
-   const m=t.pathname.match(/\/(horizontal|vertical)\.png$/);
-   if(m)send('namecard_download',{orientation:m[1],section:current});return;
+  if(edition==='networking'&&['horizontal','vertical'].includes(t.dataset.orientation)){
+   if(t.matches('button.namecard-action'))send('namecard_view',{orientation:t.dataset.orientation,section:current});
+   else if(t.id==='namecard-save')send('namecard_download',{orientation:t.dataset.orientation,section:current});
+   else if(t.id==='namecard-share')send('namecard_share',{orientation:t.dataset.orientation,section:current});
+   return;
   }
   if(t.matches('a.project-link')){
    const project=t.hostname==='simplygood.cn'?'simplygood':t.hostname==='maketap.app'?'maketap':null;
