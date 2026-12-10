@@ -1,0 +1,71 @@
+name: Production smoke 041
+on:
+  push:
+    branches: ['qa/production-smoke-041']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,time,re,json,hashlib
+          from pathlib import Path
+          root='https://mofead.com/'
+          def get(path):
+            with urllib.request.urlopen(urllib.request.Request(root+path,headers={'User-Agent':'MofEAD-release-smoke/041','Cache-Control':'no-cache'}),timeout=20) as r:
+              assert r.status==200
+              return r.read()
+          def normalize(raw):
+            pattern=rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/[^"<>]+" integrity="sha512-[A-Za-z0-9+/=]+" data-cf-beacon=\x27[^\x27<>]+\x27 crossorigin="anonymous"></script>\n(?=</body></html>$)'
+            normalized,n=re.subn(pattern,b'',raw)
+            assert n<=1,'unexpected repeated analytics injection'
+            return normalized.rstrip()
+          for attempt in range(24):
+            try:
+              assert normalize(get('?release-check=041'))==Path('docs/index.html').read_bytes().rstrip(),'apex mismatch'
+              assert normalize(get('networking/?release-check=041'))==Path('docs/networking/index.html').read_bytes().rstrip(),'networking mismatch'
+              break
+            except Exception as e:
+              print('attempt',attempt+1,str(e),flush=True)
+              if attempt==23:raise
+              time.sleep(5)
+          for path in ['', 'networking/']:
+            raw=get(path)
+            assert b'content="041"' in raw and b'function localTheme(' in raw
+            assert all(token not in raw for token in [b'navigator.geolocation',b'getCurrentPosition',b'watchPosition',b'refreshLocation',b'solarCalc'])
+          print('PASS both production HTML editions match source and no location request',flush=True)
+          failures=[]
+          for path in ['manifest.webmanifest','manifest-networking.webmanifest','sw.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','assets/fonts/InterVariable-4.1.woff2','assets/fonts/MofEAD-CJK-029.woff2','assets/namecards/horizontal.png','assets/namecards/vertical.png','assets/analytics.js','assets/namecard-viewer.js']:
+            try:
+              assert get(path)==Path('docs',path).read_bytes(),path
+              print('PASS asset',path,flush=True)
+            except Exception as e:
+              print('FAIL asset',path,type(e).__name__,str(e),flush=True)
+              failures.append(path)
+          nm=json.loads(get('manifest-networking.webmanifest'))
+          assert nm['start_url']==nm['id']==nm['scope']=='./networking/'
+          assert b'data-edition="networking"' in get('networking/')
+          assert b'data-edition="networking"' not in get('')
+          assert not failures,failures
+          print('PASS manifest, fonts, offline shell, both name-card PNG files',flush=True)
+          for ch in ['wechat','feishu']:
+            req=urllib.request.Request('https://networking.mofead.com/'+ch+'?networking=1',headers={'User-Agent':'MofEAD-Release-Check/027','Cache-Control':'no-cache'})
+            try:
+              with urllib.request.urlopen(req,timeout=15) as r:
+                assert r.status==200 and r.headers.get_content_type().startswith('image/')
+                assert len(r.read())>100 and 'no-store' in r.headers.get('Cache-Control','')
+              print('PASS QR endpoint',ch,flush=True)
+            except urllib.error.HTTPError as e:
+              print('QR endpoint HTTP failure',ch,e.code,'cf-mitigated=',e.headers.get('cf-mitigated'),'server=',e.headers.get('server'),flush=True)
+              raise
+          print('PASS both networking QR endpoints',flush=True)
+          with urllib.request.urlopen(urllib.request.Request('https://cloud.umami.is/script.js',headers={'User-Agent':'Mozilla/5.0'}),timeout=20) as r:
+            assert r.status==200 and len(r.read())>100
+          print('PASS Umami tracker script reachable (no synthetic analytics sent)',flush=True)
+          PY
