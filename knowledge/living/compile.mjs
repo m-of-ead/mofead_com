@@ -1,3 +1,4 @@
+import {applySitePage,homeLocale,searchPreview} from './site-shell.mjs';
 export function living(library,catalog,edition,projection,brand){
  const fail=(v,m)=>{if(!v)throw Error(m)},id=s=>typeof s==="string"&&/^[a-z0-9-]+$/.test(s),date=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s,esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),json=x=>JSON.stringify(x,null,2)+"\n",types=["research","perspective","method","experiment","practice"],fields=["ai","design"],labels={research:"Research",perspective:"Perspectives",method:"Methods",experiment:"Experiments",practice:"Practice",archive:"Knowledge archive"},out={};
  fail(library.publication==="public-review"&&catalog.publication==="public-review"&&Array.isArray(library.records)&&Array.isArray(catalog.objects),"unexpected catalog");
@@ -36,7 +37,9 @@ export function living(library,catalog,edition,projection,brand){
  out["docs/content-index.json"]=json({schemaVersion:1,publication:"released",records:published});
  out["docs/sitemap.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${released.map(r=>`<url><loc>https://mofead.com${esc(r.path)}</loc><lastmod>${r.updatedAt}</lastmod></url>`).join("")}</urlset>\n`;
  out["docs/feed.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>M of EAD</title><link>https://mofead.com/</link><description>Original research and explorations</description>${released.map(r=>`<item><title>${esc(r.title)}</title><link>https://mofead.com${esc(r.path)}</link><guid isPermaLink="true">https://mofead.com${esc(r.path)}</guid><description>${esc(r.summary)}</description><pubDate>${new Date(r.publishedAt+"T00:00:00Z").toUTCString()}</pubDate></item>`).join("")}</channel></rss>\n`;
- return {out,home,records};
+ for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(out[key],key);
+ out["docs/assets/preview-search.json"]=searchPreview(sorted);
+ return {out,home:homeLocale(home),records};
 }
 export function patchHome(html,home){
  if(!html.includes("<!-- living-home:start -->"))throw Error("Missing home marker");
