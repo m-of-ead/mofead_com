@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess,sys
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
@@ -33,7 +34,7 @@ for name,w,h,digest in [('horizontal',1800,1000,'533a086ee9ec10d9454a24a60e39075
  assert hashlib.sha256(b).hexdigest()==digest
 html=(SITE/'index.html').read_text()
 person='<circle cx="12" cy="6.5" r="3.25"/><path d="M4.5 21v-2a7.5 6.25 0 0 1 15 0v2"/>'
-assert html.count(person)==4
+assert html.count(person)==2 # navigation uses information icon; profile imagery preserved.
 assert html.count(json.dumps(person)[1:-1])==1
 assert person in (SITE/'assets/icons/person.svg').read_text()
 assert 12.75-9.75-1.65>1.2 # clear space between the ink boundaries
@@ -212,3 +213,4 @@ try:
   b.close()
  print('PASS Experience 041 browser and installable shell contract',flush=True)
 finally:s.shutdown()
+subprocess.run([sys.executable,str(ROOT/'qa/site-shell-042b.py')],check=True)

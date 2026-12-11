@@ -1,3 +1,4 @@
+import {applySitePage} from './living/site-shell.mjs';
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
 function compile({manifest,payloads,templates,narratives,blobs}){
@@ -36,6 +37,7 @@ function compile({manifest,payloads,templates,narratives,blobs}){
  out["docs/catalog.json"]=json(catalog);
  out["docs/knowledge/index.html"]=head("M of EAD — Knowledge",'<link rel="stylesheet" href="read.css"><link rel="alternate" type="application/json" href="../catalog.json">')+`<body><header><a href="../narrative-002/">M of EAD.</a><a href="../catalog.json">JSON catalog</a></header><main><h1>Knowledge</h1><p>Public review inquiries. Explore the story or read the source without interaction.</p>${rows.map(({rec:r})=>`<section class="claim"><h2>${esc(r.label)}</h2><p class="kind">${r.id} · ${r.version} · ${esc(r.status)}</p><p>${esc(r.summary)}</p><nav><a href="${r.slug}/read/">Read directly</a><a href="${r.representations.experience}">Explore</a><a href="${r.slug}/index.md">Markdown</a><a href="${r.slug}/object.json">JSON</a></nav></section>`).join("")}</main><footer><a href="../llms.txt">Agent discovery index</a></footer></body></html>\n`;
  out["docs/llms.txt"]=`# M of EAD\n\n> Public review prototypes exploring human–AI co-creation, design and knowledge representation. Findings are draft, illustrative or source-qualified; read limitations. No training or reuse permission is granted by this index.\n\n## Knowledge inquiries\n${rows.map(({rec:r})=>`- [${r.label}](${r.representations.markdown}): ${r.summary}`).join("\n")}\n\n## Optional\n- [Structured catalog](${manifest.baseUrl}catalog.json): IDs, versions, direct reading, JSON, narrative definitions and related inquiries.\n`;
+ for(const key of Object.keys(out))if(key.startsWith("docs/knowledge/")&&key.endsWith("/index.html")&&!key.includes("/versions/"))out[key]=applySitePage(out[key],key);
  return out;
 }
 const manifest=JSON.parse(read('knowledge/manifest.json')),payloads={},templates={},narratives={},blobs={};

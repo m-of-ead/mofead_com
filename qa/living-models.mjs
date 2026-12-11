@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {living} from '../knowledge/living/compile.mjs';const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));const lib=read('docs/explore/library.json'),cat=read('docs/catalog.json'),e=read('docs/explore/edition.json'),p=read('knowledge/living/projection.json');const result=living(lib,cat,e,p,'brand');assert.equal(result.records.length,lib.records.length+cat.objects.length);assert.deepEqual(result,living(lib,cat,e,p,'brand'));assert.equal(JSON.parse(result.out['docs/content-index.json']).records.length,0);assert(!result.out['docs/sitemap.xml'].includes('github.io'));assert(result.out['docs/ai/index.html'].includes('How We Really Use AI'));assert(result.out['docs/design/index.html'].includes('One rule, many forms.'));const r=result.records[0],m={version:r.version,canonicalPath:r.path,primaryType:'research',fields:['ai'],topics:[],seriesIds:['fixture'],release:{state:'released',publishedAt:'2026-12-01',verifiedAt:'2026-12-02'}};const fixture={...p,records:{[r.id]:m},series:{fixture:{en:'Synthetic test only'}}};const verified=living(lib,cat,e,fixture,'brand');assert.equal(JSON.parse(verified.out['docs/content-index.json']).records.length,1);assert(verified.out['docs/series/fixture/index.html']);assert.throws(()=>living(lib,cat,e,{...fixture,records:{[r.id]:{...m,version:'stale'}}},'brand'));assert.throws(()=>living(lib,cat,e,{...fixture,records:{[r.id]:{...m,canonicalPath:'/bad/'}}},'brand'));assert.throws(()=>living(lib,cat,e,{...fixture,records:{[r.id]:{...m,release:{...m.release,state:'public-review'}}}},'brand'));console.log('PASS deterministic projection, review exclusion, exact-version release, series and negative guards');
+
+
+// 042B static locale and search projection checks. Browser interaction tests are separate.
+const siteShell=(await import('../knowledge/living/site-shell.mjs'));
+const fileName='docs/explore/library/how-we-really-use-ai-2026-12/index.html';
+const pilotPage=fs.readFileSync(new URL('../'+fileName,import.meta.url),'utf8');
+const pilotRecord=JSON.parse(fs.readFileSync(new URL('../docs/explore/library/how-we-really-use-ai-2026-12/record.json',import.meta.url),'utf8'));
+const english=pilotPage.split('<div data-locale-content="en" lang="en">')[1].split('<div data-locale-content="zh" lang="zh-CN">')[0];
+assert(!/[\u3400-\u9fff]/.test(english),'English report has mixed-language text');
+assert.deepEqual([...pilotPage.matchAll(/data-original-value="([^"]+)"/g)].map(m=>Number(m[1])),pilotRecord.charts.flatMap(c=>c.rows.map(r=>r.value)));
+for(const p of ['index.html','ai/index.html','design/index.html','explore/index.html','search/index.html','explore/library/index.html','knowledge/index.html']){
+ const page=fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
+ assert(page.includes('class="site-header"')&&page.includes('class="icon-button site-search"')&&!page.includes('>Search</span>'),p);
+}
+console.log('PASS shared navigation and exact locale chart value parity');

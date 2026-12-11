@@ -1,3 +1,4 @@
+import {applySitePage} from '../living/site-shell.mjs';
 function validateAdditions(records,distribution){
  const assert=(x,msg)=>{if(!x)throw Error(msg)};
  const patterns={
@@ -65,7 +66,7 @@ function compile(e,records,catalog,adapters,distribution={schemaVersion:1,record
  const head=(title,css,alts)=>`<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} — M of EAD</title><link rel="stylesheet" href="${css}">${alts}</head>`;
  const alts=(j,m)=>`<link rel="alternate" type="application/json" href="${j}"><link rel="alternate" type="text/markdown" href="${m}">`;
  const link=(u,t,cls="")=>`<a${cls?` class="${cls}"`:""} href="${esc(u)}">${esc(t)} <span aria-hidden="true">↗</span></a>`;
- const header=home=>`<a class="skip" href="#main">Skip to content</a><header><a class="brand" href="${home}">M of EAD.</a><nav aria-label="Navigation"><a href="${home}#collection">Explore</a><a href="${home}#experiments">Experiments</a><a href="${home}library/">Library</a></nav></header>`;
+ const header=home=>`<a class="skip" href="#main">Skip to content</a><header><a class="brand" href="${home}../">M of EAD</a><nav aria-label="Navigation"><a href="${home}">Exploration</a><a href="${home}../ai/">AI</a><a href="${home}../design/">Design</a><a href="${home}../#about">About</a><a href="${home}../search/">Search</a><a href="${home}library/">Library</a></nav></header>`;
  const footer=(j,m,k)=>`<footer><p>M of EAD. · Exploration / AI / Design · Public review</p><nav aria-label="Knowledge formats">${link(j,"JSON")}${link(m,"Markdown")}${link(k,"Knowledge catalog")}</nav></footer>`;
  const label=r=>r.type.charAt(0).toUpperCase()+r.type.slice(1),preview=r=>r.experiment?adapters[r.experiment.engine].preview(r.experiment):`<div class="editorial-question"><p class="eyebrow">The question</p><p>${esc(r.question)}</p></div>`;
  const f=by(e.featured),ex=ordered.filter(r=>r.id!==f.id&&r.type==="experiment"),rest=ordered.filter(r=>r.id!==f.id&&r.type!=="experiment");
@@ -88,6 +89,7 @@ function compile(e,records,catalog,adapters,distribution={schemaVersion:1,record
  addResearchOutput(r,distribution,esc,json,out,root);
  out[root+"record.json"]=json(obj);out[root+"versions/"+r.version+"/record.json"]=json(obj);
  }
+ for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(out[key],key,records);
  return out;
 }
 export {compile};

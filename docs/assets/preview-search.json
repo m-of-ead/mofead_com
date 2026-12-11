@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "publication": "public-review",
+  "records": [
+    {
+      "id": "research-ai-usage-2026-12",
+      "path": "/explore/library/how-we-really-use-ai-2026-12/",
+      "title": "How We Really Use AI",
+      "summary": "A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.",
+      "zh": {
+        "title": "全球人工智能使用现状",
+        "summary": "基于现有研究的中文预览：采用率、用途、工作任务及地区差异。完整译本待审核。"
+      }
+    },
+    {
+      "id": "experiment-repeat-trip",
+      "path": "/explore/library/repeat-trip/",
+      "title": "A checklist that adapts.",
+      "summary": "Compare a saved packing list with a context-sensitive version. Change the weather, plan or outlet standard and inspect why each item is suggested. A small working example of software that adapts to its user."
+    },
+    {
+      "id": "experiment-form-grammar",
+      "path": "/explore/library/form-grammar/",
+      "title": "One rule, many forms.",
+      "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion."
+    },
+    {
+      "id": "research-software-for-one",
+      "path": "/explore/library/software-for-one/",
+      "title": "Software for one.",
+      "summary": "A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life."
+    },
+    {
+      "id": "inquiry-002",
+      "path": "/knowledge/beyond-the-page/read/",
+      "title": "What if the web no longer needed a page?",
+      "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface."
+    },
+    {
+      "id": "inquiry-003",
+      "path": "/knowledge/beyond-the-prompt/read/",
+      "title": "Beyond the Prompt",
+      "summary": "Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief."
+    }
+  ]
+}
