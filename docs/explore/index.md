@@ -2,7 +2,7 @@
 
 Research, working experiments and new perspectives on AI, design and everyday life.
 
-Edition 004 · 2026-12-02 · Public review
+Edition 005 · 2026-12-11 · Public review
 
 ## Software for one.
 
@@ -24,13 +24,28 @@ Runnable design experiment · synthetic scenarios
 
 [Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/record.json)
 
+## How We Really Use AI
+
+Global AI usage status / 全球 AI 使用现状 · December 2026
+
+A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.
+
+Research review · evidence cutoff 11 December 2026
+
+[Read / explore](https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/) · [Record JSON](https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/record.json)
+
 ## Full library
 
 - [Software for one.](https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/) — research, Research interpretation · preprint
 - [A checklist that adapts.](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/) — experiment, Runnable design experiment · synthetic scenarios
+- [How We Really Use AI](https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/) — research, Research review · evidence cutoff 11 December 2026
 - [One rule, many forms.](https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/) — experiment, Runnable design experiment · procedural
 
 ## Recent developments
+
+2026-12-11 — How We Really Use AI / December 2026
+
+A first evidence review of global adoption and everyday and workplace uses, with an independent publication-link registry.
 
 2026-12-02 — From a fixed list to a living collection
 

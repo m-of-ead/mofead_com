@@ -16,6 +16,14 @@ Compare a saved packing list with a context-sensitive version. Change the weathe
 
 [Read](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/) · [Record](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/record.json) · [Version](https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/versions/001/record.json)
 
+## How We Really Use AI
+
+research · Research review · evidence cutoff 11 December 2026 · v001
+
+A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.
+
+[Read](https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/) · [Record](https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/record.json) · [Version](https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/versions/001/record.json)
+
 ## One rule, many forms.
 
 experiment · Runnable design experiment · procedural · v001

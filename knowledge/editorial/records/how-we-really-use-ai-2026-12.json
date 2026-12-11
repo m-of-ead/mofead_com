@@ -1,0 +1,942 @@
+{
+  "schemaVersion": "1.0",
+  "id": "research-ai-usage-2026-12",
+  "slug": "how-we-really-use-ai-2026-12",
+  "type": "research",
+  "version": "001",
+  "date": "2026-12-11",
+  "title": "How We Really Use AI",
+  "subtitle": "Global AI usage status / 全球 AI 使用现状 · December 2026",
+  "summary": "A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.",
+  "question": "How does AI use differ by purpose, intensity, region and product, and what does that mean for design?",
+  "status": "Research review · evidence cutoff 11 December 2026",
+  "lenses": [
+    "Exploration",
+    "AI",
+    "Design"
+  ],
+  "contributors": [
+    {
+      "role": "research and editorial synthesis",
+      "kind": "AI"
+    }
+  ],
+  "series": {
+    "id": "how-we-really-use-ai",
+    "edition": "2026-12",
+    "cutoff": "2026-12-11"
+  },
+  "sections": [
+    {
+      "title": "01 / Adoption is not intensity",
+      "kind": "evidence",
+      "sourceIds": [
+        "ms25",
+        "ms26",
+        "oecd"
+      ],
+      "paragraphs": [
+        "Global telemetry estimates point to growing reach, while a harmonized survey of nearly 70,000 adults across 62 countries finds much broader occasional use and limited daily workplace use. These populations and observation windows differ. Microsoft estimates 18.8% of working-age people used generative AI in Q2 2026.",
+        "全球采用率在上升，但 Microsoft 遥测估计与 OECD 成人自报调查不能直接比较。应分别追踪接触、反复使用及任务融入。"
+      ]
+    },
+    {
+      "title": "02 / China: scale and purposes",
+      "kind": "evidence",
+      "sourceIds": [
+        "cn25",
+        "cn26"
+      ],
+      "paragraphs": [
+        "CNNIC estimates more than 700 million users by H1 2026, compared with 515 million in June 2025. Question answering, visual content, text and office documents are prominent but overlapping purposes.",
+        "中国用户规模增长迅速；问答、视觉内容、文本与办公是不同但可能重叠的入口。中国本土平台生态不能用 ChatGPT 数据代替。"
+      ]
+    },
+    {
+      "title": "03 / US: information, work and life",
+      "kind": "evidence",
+      "sourceIds": [
+        "pew26",
+        "pew25"
+      ],
+      "paragraphs": [
+        "In February 2026, 49% of US adults report ever using AI chatbots, including 44% for ChatGPT (34% in 2025, with changed wording). Work use is 38% among employed adults. Everyday information, entertainment and emotional needs are distinct use cases. Brand measures allow multiple responses.",
+        "美国调查反映信息检索、工作、娱乐和生活支持的广泛需求。品牌曾经使用率不等于流量或收入市场份额。"
+      ]
+    },
+    {
+      "title": "04 / Europe is not one market",
+      "kind": "evidence",
+      "sourceIds": [
+        "eu25",
+        "euupdate"
+      ],
+      "paragraphs": [
+        "Eurostat's original 2025 release places EU27 use at 32.7% of people aged 16–74 in the preceding three months. The next individual-use article update is planned for 17 December 2026. This edition freezes the original 2025 figures.",
+        "欧洲按欧盟、成员国及英国等非欧盟国家分别研究；不能将不同年份和分母的数据混合排名。"
+      ]
+    },
+    {
+      "title": "05 / What people do at work",
+      "kind": "evidence",
+      "sourceIds": [
+        "gallupq2",
+        "gallupq3"
+      ],
+      "paragraphs": [
+        "US weekly workplace AI use increased from 19% in Q2 2025 to 32% in Q3 2026; daily use rose from 8% to 16%. Writing, research and problem solving are prominent. Among frequent users, 65% report unchanged mental effort. Time changes are reported, not experimentally measured.",
+        "高频采用增加，但节省执行时间不等于减少思考。信息检索、写作、判断与协作应分别研究。"
+      ]
+    },
+    {
+      "title": "06 / Product context changes behavior",
+      "kind": "evidence",
+      "sourceIds": [
+        "google",
+        "google-method",
+        "openai",
+        "openai-work",
+        "claude"
+      ],
+      "paragraphs": [
+        "Google ATLAS sampled 14,653,926 interactions in April 2026; over 86% are outside work and fewer than 10% of work interactions fully automate tasks. OpenAI Signals provides individual-plan messages through September 2026 and 165 work activities. Anthropic distinguishes explanations, documents, guidance and agentic work. Product mixes and denominators differ.",
+        "平台交互适合分析真实产出，但不代表全球人口。ChatGPT 个人套餐排除 Enterprise 与 Codex，Google 和 Claude 的不同产品也必须拆开。"
+      ]
+    },
+    {
+      "title": "07 / Design implications",
+      "kind": "interpretation",
+      "sourceIds": [],
+      "paragraphs": [
+        "The relevant design question is how people move from asking to making, delegating, verifying and returning to a task. Design for everyday low-friction assistance, professional depth, meaningful review and local language/device context, rather than a generic AI user.",
+        "MOFEAD 的研究视角：从真实任务出发，理解信息获取、执行、创作、复核与长期使用的不同交互机制。"
+      ]
+    },
+    {
+      "title": "08 / Method and next update",
+      "kind": "method",
+      "sourceIds": [],
+      "paragraphs": [
+        "The dataset preserves source, period, denominator and inequality qualifier. No harmonized task distribution or device split was established across all markets. The OpenAI downloadable CSV ZIP and CNNIC full 2026 PDF could not be retrieved; follow-up is required. Add EU 2026, UK and other markets, China device/brand data, country-level Signals tasks and a harmonized OECD comparison when underlying data are available.",
+        "截至 2026-12-11 的证据底稿，非全年度调查。下一版补齐设备、职业、区域任务与统一口径。未知不填零，多选不当作份额。"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ms25",
+      "title": "Microsoft — Global AI adoption in 2025",
+      "url": "https://www.microsoft.com/en-us/corporate-responsibility/topics/ai-economyinstitute/reports/global-ai-adoption-2025/",
+      "published": "2026",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "H1/H2 2025",
+      "locator": "Adjusted telemetry estimate"
+    },
+    {
+      "id": "ms26",
+      "title": "Microsoft — The continued state of global AI diffusion in 2026",
+      "url": "https://blogs.microsoft.com/on-the-issues/2026/09/21/the-continued-state-of-global-ai-diffusion-in-2026/",
+      "published": "2026-09-21",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "Q1/Q2 2026",
+      "locator": "Aged 15–64; tool coverage limitation especially China"
+    },
+    {
+      "id": "cn25",
+      "title": "CNNIC — 生成式人工智能应用发展报告（2025）",
+      "url": "https://www.cnnic.org.cn/n4/2025/1021/c88-11391.html",
+      "published": "2025-10-23",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "June 2025",
+      "locator": "Population and prevalence"
+    },
+    {
+      "id": "cn26",
+      "title": "CNNIC — 生成式人工智能应用发展报告（2026）",
+      "url": "https://www.cnnic.org.cn/n4/2026/1008/c88-11704.html",
+      "published": "2026-10-08",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "H1 2026; purposes December 2025 per indexed report footnote",
+      "locator": "Official summary; full PDF unavailable"
+    },
+    {
+      "id": "pew26",
+      "title": "Pew Research Center — Americans and AI 2026",
+      "url": "https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-2026-chatbots-smart-devices-and-views-on-impact/",
+      "published": "2026-06-17",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "17–23 February 2026; 5,119 adults",
+      "locator": "Ever-use; work among employed adults"
+    },
+    {
+      "id": "pew25",
+      "title": "Pew Research Center — ChatGPT use in the US",
+      "url": "https://www.pewresearch.org/short-reads/2025/06/25/34-of-us-adults-have-used-chatgpt-about-double-the-share-in-2023/",
+      "published": "2025-06-25",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "2025",
+      "locator": "Earlier question wording"
+    },
+    {
+      "id": "eu25",
+      "title": "Eurostat — 32.7% of EU people used generative AI tools in 2025",
+      "url": "https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20251216-3",
+      "published": "2025-12-16",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "2025; last 3 months",
+      "locator": "Age 16–74, multiple response, original release"
+    },
+    {
+      "id": "euupdate",
+      "title": "Eurostat — Use of artificial intelligence by individuals",
+      "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Use_of_artificial_intelligence_by_individuals",
+      "published": "2026-03",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "2025 data",
+      "locator": "Next planned update 17 December 2026"
+    },
+    {
+      "id": "gallupq2",
+      "title": "Gallup — Organizational AI Adoption Jumps Six Points",
+      "url": "https://www.gallup.com/workplace/712736/organizational-ai-adoption-jumps-six-points.aspx",
+      "published": "2026-07-20",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "Q2 2026",
+      "locator": "Workplace AI users, multi-select tasks"
+    },
+    {
+      "id": "gallupq3",
+      "title": "Gallup — How AI Is Changing the Way Employees Spend Time at Work",
+      "url": "https://www.gallup.com/workplace/716585/ai-changing-employees-spend-time-work.aspx",
+      "published": "2026-11-16",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "5–19 August 2026; 21,648 employees",
+      "locator": "Self-reported frequency and time change"
+    },
+    {
+      "id": "oecd",
+      "title": "OECD — Economic Outlook 2026 Issue 2, chapter 2",
+      "url": "https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/adopting-artificial-intelligence-from-technological-promise-to-economic-gains_0eaa0e7c.html",
+      "published": "2026-12",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "2026; nearly 70,000 adults in 62 countries",
+      "locator": "Survey, occasional use; distinct from telemetry"
+    },
+    {
+      "id": "google",
+      "title": "Google — Understanding the AI economy (ATLAS v1.0)",
+      "url": "https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/",
+      "published": "2026-07-23",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "April 2026",
+      "locator": "Sampled platform interactions"
+    },
+    {
+      "id": "google-method",
+      "title": "Google — ATLAS methodology",
+      "url": "https://ai.google/economy/atlas/methodology/",
+      "published": "2026",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "6–19 April 2026; 14,653,926 interactions",
+      "locator": "Gemini, AI Mode, API"
+    },
+    {
+      "id": "openai",
+      "title": "OpenAI Signals v3.0",
+      "url": "https://openai.com/signals/data/",
+      "published": "2026-10-26",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "July 2024–September 2026",
+      "locator": "Individual plans, excludes Enterprise/Codex"
+    },
+    {
+      "id": "openai-work",
+      "title": "OpenAI — ChatGPT's expanding world of work",
+      "url": "https://openai.com/index/chatgpt-expanding-world-of-work/",
+      "published": "2026-10-26",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "2025 Q1–2026 Q3",
+      "locator": "165 work activities, nearly 100 countries; CSV unavailable"
+    },
+    {
+      "id": "claude",
+      "title": "Anthropic Economic Index: Cadences",
+      "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+      "published": "2026-06-26",
+      "retrieved": "2026-12-11",
+      "kind": "primary report",
+      "period": "2026 sample",
+      "locator": "Claude product interactions, not population"
+    }
+  ],
+  "charts": [
+    {
+      "id": "global",
+      "title": "Global adoption estimates",
+      "titleZh": "全球采用率估计",
+      "scope": "Microsoft, half-year/quarter windows differ",
+      "sourceIds": [
+        "ms25",
+        "ms26"
+      ],
+      "unit": "%",
+      "note": "Adjusted telemetry, not survey ever-use.",
+      "rows": [
+        {
+          "label": "2025 H1",
+          "labelZh": "上半年",
+          "value": 15.1,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2025 H2",
+          "labelZh": "下半年",
+          "value": 16.3,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q1",
+          "labelZh": "第一季度",
+          "value": 17.8,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q2",
+          "labelZh": "第二季度",
+          "value": 18.8,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "global-regions",
+      "title": "Selected economies and regions",
+      "titleZh": "重点市场及区域",
+      "scope": "Microsoft Q2 2026, working-age population",
+      "sourceIds": [
+        "ms26"
+      ],
+      "unit": "%",
+      "note": "Coverage constraints especially China.",
+      "rows": [
+        {
+          "label": "UAE",
+          "labelZh": "阿联酋",
+          "value": 73.3,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Singapore",
+          "labelZh": "新加坡",
+          "value": 64.3,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Global North",
+          "labelZh": "全球北方",
+          "value": 28.8,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Global South",
+          "labelZh": "全球南方",
+          "value": 16.2,
+          "qualifier": "exact"
+        },
+        {
+          "label": "World",
+          "labelZh": "全球",
+          "value": 18.8,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "china-scale",
+      "title": "China: estimated users",
+      "titleZh": "中国用户规模",
+      "scope": "CNNIC, June 2025 and H1 2026",
+      "sourceIds": [
+        "cn25",
+        "cn26"
+      ],
+      "unit": "million",
+      "note": "515m, 36.5%; over 700m and over 50%. 700 is a lower bound.",
+      "rows": [
+        {
+          "label": "June 2025",
+          "labelZh": "2025 年 6 月",
+          "value": 515,
+          "qualifier": "exact"
+        },
+        {
+          "label": "H1 2026",
+          "labelZh": "2026 上半年",
+          "value": 700,
+          "qualifier": "more-than"
+        }
+      ]
+    },
+    {
+      "id": "china-purpose",
+      "title": "China: uses",
+      "titleZh": "中国：使用目的",
+      "scope": "CNNIC 2026 release; survey timing December 2025 per indexed footnote",
+      "sourceIds": [
+        "cn26"
+      ],
+      "unit": "%",
+      "note": "Multiple responses. Full PDF unavailable; values verified in official release summary.",
+      "rows": [
+        {
+          "label": "Question answering",
+          "labelZh": "问答",
+          "value": 76,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Images / video",
+          "labelZh": "图片视频",
+          "value": 47.8,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Text",
+          "labelZh": "文本",
+          "value": 37.6,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Office documents / summaries",
+          "labelZh": "办公文档与总结",
+          "value": 32.5,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "us-purpose",
+      "title": "US: chatbot uses",
+      "titleZh": "美国：聊天机器人用途",
+      "scope": "Pew, US adults, February 2026, ever-use",
+      "sourceIds": [
+        "pew26"
+      ],
+      "unit": "%",
+      "note": "38% for work uses employed-adult denominator.",
+      "rows": [
+        {
+          "label": "Information search",
+          "labelZh": "信息搜索",
+          "value": 42,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Entertainment",
+          "labelZh": "娱乐",
+          "value": 25,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Images / video",
+          "labelZh": "图像视频",
+          "value": 24,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Medical advice",
+          "labelZh": "医疗建议",
+          "value": 20,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Diet / fitness",
+          "labelZh": "饮食健身",
+          "value": 20,
+          "qualifier": "exact"
+        },
+        {
+          "label": "News",
+          "labelZh": "新闻",
+          "value": 13,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Emotional support",
+          "labelZh": "情感支持",
+          "value": 10,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Companionship",
+          "labelZh": "陪伴",
+          "value": 4,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "us-brands",
+      "title": "US: reported use by brand",
+      "titleZh": "美国：品牌使用率",
+      "scope": "Pew, US adults, February 2026",
+      "sourceIds": [
+        "pew26"
+      ],
+      "unit": "%",
+      "note": "Non-exclusive ever-use; not market share.",
+      "rows": [
+        {
+          "label": "ChatGPT",
+          "labelZh": "ChatGPT",
+          "value": 44,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Gemini",
+          "labelZh": "Gemini",
+          "value": 24,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Copilot",
+          "labelZh": "Copilot",
+          "value": 17,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Meta AI",
+          "labelZh": "Meta AI",
+          "value": 14,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Grok",
+          "labelZh": "Grok",
+          "value": 8,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Claude",
+          "labelZh": "Claude",
+          "value": 6,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Character.ai",
+          "labelZh": "Character.ai",
+          "value": 3,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "eu-purpose",
+      "title": "EU27: generative AI purposes",
+      "titleZh": "欧盟：使用目的",
+      "scope": "Eurostat original 2025 release, ages 16–74, past 3 months",
+      "sourceIds": [
+        "eu25"
+      ],
+      "unit": "%",
+      "note": "Multiple responses; frozen original release.",
+      "rows": [
+        {
+          "label": "Any use",
+          "labelZh": "任何用途",
+          "value": 32.7,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Personal",
+          "labelZh": "个人",
+          "value": 25.1,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Work",
+          "labelZh": "工作",
+          "value": 15.1,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Formal education",
+          "labelZh": "正规教育",
+          "value": 9.4,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "eu-country",
+      "title": "EU27: selected member states",
+      "titleZh": "欧盟：成员国差异",
+      "scope": "Eurostat original 2025 release, ages 16–74",
+      "sourceIds": [
+        "eu25"
+      ],
+      "unit": "%",
+      "note": "",
+      "rows": [
+        {
+          "label": "Denmark",
+          "labelZh": "丹麦",
+          "value": 48.4,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Estonia",
+          "labelZh": "爱沙尼亚",
+          "value": 46.6,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Malta",
+          "labelZh": "马耳他",
+          "value": 46.5,
+          "qualifier": "exact"
+        },
+        {
+          "label": "EU27",
+          "labelZh": "欧盟",
+          "value": 32.7,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Bulgaria",
+          "labelZh": "保加利亚",
+          "value": 22.5,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Italy",
+          "labelZh": "意大利",
+          "value": 19.9,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Romania",
+          "labelZh": "罗马尼亚",
+          "value": 17.8,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "us-weekly",
+      "title": "US employees: frequent use",
+      "titleZh": "美国职场：每周至少数次",
+      "scope": "Gallup, all US employees",
+      "sourceIds": [
+        "gallupq3"
+      ],
+      "unit": "%",
+      "note": "",
+      "rows": [
+        {
+          "label": "2025 Q2",
+          "labelZh": "2025 Q2",
+          "value": 19,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2025 Q3",
+          "labelZh": "2025 Q3",
+          "value": 23,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2025 Q4",
+          "labelZh": "2025 Q4",
+          "value": 26,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q1",
+          "labelZh": "2026 Q1",
+          "value": 28,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q2",
+          "labelZh": "2026 Q2",
+          "value": 30,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q3",
+          "labelZh": "2026 Q3",
+          "value": 32,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "us-daily",
+      "title": "US employees: daily use",
+      "titleZh": "美国职场：每天使用",
+      "scope": "Gallup, all US employees",
+      "sourceIds": [
+        "gallupq3"
+      ],
+      "unit": "%",
+      "note": "",
+      "rows": [
+        {
+          "label": "2025 Q2",
+          "labelZh": "2025 Q2",
+          "value": 8,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2025 Q3",
+          "labelZh": "2025 Q3",
+          "value": 10,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2025 Q4",
+          "labelZh": "2025 Q4",
+          "value": 12,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q1",
+          "labelZh": "2026 Q1",
+          "value": 13,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q2",
+          "labelZh": "2026 Q2",
+          "value": 15,
+          "qualifier": "exact"
+        },
+        {
+          "label": "2026 Q3",
+          "labelZh": "2026 Q3",
+          "value": 16,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "us-tasks",
+      "title": "US: selected workplace uses",
+      "titleZh": "美国：具体工作任务",
+      "scope": "Gallup Q2 2026, workplace AI users",
+      "sourceIds": [
+        "gallupq2"
+      ],
+      "unit": "%",
+      "note": "Multiple responses; not task time.",
+      "rows": [
+        {
+          "label": "Writing / editing",
+          "labelZh": "写作编辑",
+          "value": 51,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Search / research",
+          "labelZh": "搜索研究",
+          "value": 49,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Problem solving",
+          "labelZh": "解决问题",
+          "value": 39,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Knowledge management",
+          "labelZh": "知识管理",
+          "value": 31,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Analytics",
+          "labelZh": "数据分析",
+          "value": 18,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Presentations",
+          "labelZh": "演示文稿",
+          "value": 17,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Coding",
+          "labelZh": "编程",
+          "value": 16,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Automation",
+          "labelZh": "流程自动化",
+          "value": 16,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "us-time",
+      "title": "Frequent users reporting less time",
+      "titleZh": "美国高频使用者自报时间减少",
+      "scope": "Gallup Q3 2026, frequent workplace AI users",
+      "sourceIds": [
+        "gallupq3"
+      ],
+      "unit": "%",
+      "note": "Self-report, not measured time savings.",
+      "rows": [
+        {
+          "label": "Information gathering",
+          "labelZh": "收集信息",
+          "value": 52,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Writing",
+          "labelZh": "写作",
+          "value": 47,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Data analysis",
+          "labelZh": "数据分析",
+          "value": 38,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Creative work",
+          "labelZh": "创意工作",
+          "value": 29,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Review / correction",
+          "labelZh": "审查纠错",
+          "value": 23,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Deep thinking / solving",
+          "labelZh": "深入思考",
+          "value": 22,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Customer interaction",
+          "labelZh": "客户交流",
+          "value": 10,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "claude-output",
+      "title": "Claude: selected outputs",
+      "titleZh": "Claude：常见产出",
+      "scope": "June 2026; Chat/Cowork conversations",
+      "sourceIds": [
+        "claude"
+      ],
+      "unit": "%",
+      "note": "Selected categories, not complete distribution.",
+      "rows": [
+        {
+          "label": "Explanations",
+          "labelZh": "解释",
+          "value": 17,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Documents and reports",
+          "labelZh": "文档报告",
+          "value": 15,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Guidance",
+          "labelZh": "指导",
+          "value": 11,
+          "qualifier": "exact"
+        }
+      ]
+    },
+    {
+      "id": "claude-work",
+      "title": "Claude: work conversation outputs",
+      "titleZh": "Claude：工作产出",
+      "scope": "June 2026; work-classified Chat/Cowork conversations",
+      "sourceIds": [
+        "claude"
+      ],
+      "unit": "%",
+      "note": "",
+      "rows": [
+        {
+          "label": "Documents and reports",
+          "labelZh": "文档报告",
+          "value": 20,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Explanations",
+          "labelZh": "解释",
+          "value": 9,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Email drafts",
+          "labelZh": "邮件草稿",
+          "value": 7,
+          "qualifier": "exact"
+        },
+        {
+          "label": "Analysis and summaries",
+          "labelZh": "分析摘要",
+          "value": 6,
+          "qualifier": "exact"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Different populations, windows and units preclude a single comparable US/China/EU ranking. Percentages across sources are not additive.",
+    "This is a review of reported aggregates, not a new representative survey or raw microdata analysis. December is an evidence cutoff.",
+    "China full PDF and OpenAI CSV archive were unavailable; China purpose timing awaits full-report verification. Device split and detailed country task distributions remain missing.",
+    "EU 2025 original release figures are frozen; subsequent revisions and 2026 figures must be handled as a new version.",
+    "不同分母与时间窗口不能合并；中国完整报告、OpenAI CSV、欧洲 2026 数据及各市场设备细分待补齐。"
+  ],
+  "relations": [
+    {
+      "kind": "related-to",
+      "target": "research-software-for-one",
+      "reason": "Personal software is one design response to changing everyday AI use."
+    },
+    {
+      "kind": "related-knowledge",
+      "target": "inquiry-003",
+      "reason": "Interaction and judgment are part of human–AI collaboration."
+    }
+  ]
+}
