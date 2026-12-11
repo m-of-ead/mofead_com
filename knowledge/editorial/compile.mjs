@@ -1,3 +1,4 @@
+import {applySitePage} from '../living/site-shell.mjs';
 function validateAdditions(records,distribution){
  const assert=(x,msg)=>{if(!x)throw Error(msg)};
  const patterns={
@@ -88,6 +89,7 @@ function compile(e,records,catalog,adapters,distribution={schemaVersion:1,record
  addResearchOutput(r,distribution,esc,json,out,root);
  out[root+"record.json"]=json(obj);out[root+"versions/"+r.version+"/record.json"]=json(obj);
  }
+ for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(out[key],key,records);
  return out;
 }
 export {compile};

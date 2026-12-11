@@ -16,7 +16,7 @@ class Page(HTMLParser):
  def handle_starttag(self,t,a):
   a=dict(a)
   if 'id' in a:assert a['id'] not in self.ids,a;self.ids.add(a['id'])
-  if t=='script':self.scripts+=1
+  if t=='script' and not a.get('src','').endswith('/site-shell.js'):self.scripts+=1
   if t=='a':self.links.append(a.get('href',''))
 def page(path):
  p=Page();p.feed(path.read_text());text=' '.join(p.text)
