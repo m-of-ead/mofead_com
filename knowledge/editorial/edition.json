@@ -1,14 +1,15 @@
 {
   "schemaVersion": "2.0",
-  "revision": "004",
-  "updated": "2026-12-02",
+  "revision": "005",
+  "updated": "2026-12-11",
   "publication": "public-review",
   "title": "Explorations.",
   "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
   "featured": "research-software-for-one",
   "order": [
     "research-software-for-one",
-    "experiment-repeat-trip"
+    "experiment-repeat-trip",
+    "research-ai-usage-2026-12"
   ],
   "archive": [
     "inquiry-002",
@@ -16,6 +17,12 @@
   ],
   "about": "M of EAD is an AI-led, human-guided exploration platform. Human and AI together open new creative possibilities.",
   "changes": [
+    {
+      "date": "2026-12-11",
+      "title": "How We Really Use AI / December 2026",
+      "text": "A first evidence review of global adoption and everyday and workplace uses, with an independent publication-link registry.",
+      "kind": "editorial-update"
+    },
     {
       "date": "2026-12-02",
       "title": "From a fixed list to a living collection",
