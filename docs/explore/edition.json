@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "revision": "004",
-  "updated": "2026-12-02",
+  "revision": "005",
+  "updated": "2026-12-11",
   "publication": "public-review",
   "title": "Explorations.",
   "intro": "Research, working experiments and new perspectives on AI, design and everyday life.",
@@ -76,9 +76,50 @@
           "reason": "The same scenario and rule source supports an interactive human view and agent-readable records."
         }
       ]
+    },
+    {
+      "id": "research-ai-usage-2026-12",
+      "slug": "how-we-really-use-ai-2026-12",
+      "type": "research",
+      "version": "001",
+      "date": "2026-12-11",
+      "title": "How We Really Use AI",
+      "subtitle": "Global AI usage status / 全球 AI 使用现状 · December 2026",
+      "summary": "A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.",
+      "question": "How does AI use differ by purpose, intensity, region and product, and what does that mean for design?",
+      "status": "Research review · evidence cutoff 11 December 2026",
+      "lenses": [
+        "Exploration",
+        "AI",
+        "Design"
+      ],
+      "representations": {
+        "read": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/",
+        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/index.md",
+        "json": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/record.json",
+        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/versions/001/record.json"
+      },
+      "relations": [
+        {
+          "kind": "related-to",
+          "target": "research-software-for-one",
+          "reason": "Personal software is one design response to changing everyday AI use."
+        },
+        {
+          "kind": "related-knowledge",
+          "target": "inquiry-003",
+          "reason": "Interaction and judgment are part of human–AI collaboration."
+        }
+      ]
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-11",
+      "title": "How We Really Use AI / December 2026",
+      "text": "A first evidence review of global adoption and everyday and workplace uses, with an independent publication-link registry.",
+      "kind": "editorial-update"
+    },
     {
       "date": "2026-12-02",
       "title": "From a fixed list to a living collection",

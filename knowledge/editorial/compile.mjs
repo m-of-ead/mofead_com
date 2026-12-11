@@ -1,5 +1,51 @@
+function validateAdditions(records,distribution){
+ const assert=(x,msg)=>{if(!x)throw Error(msg)};
+ const patterns={
+  x:/^https:\/\/(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/\d+\/?$/,
+  linkedin:/^https:\/\/(?:www\.)?linkedin\.com\/(?:feed\/update\/urn:li:(?:share|activity|ugcPost):\d+|posts\/[A-Za-z0-9_%.-]+|pulse\/[A-Za-z0-9_%.-]+)\/?$/,
+  xiaohongshu:/^https:\/\/(?:www\.)?xiaohongshu\.com\/(?:explore|discovery\/item)\/[a-fA-F0-9]+\/?$/,
+  wechat:/^https:\/\/mp\.weixin\.qq\.com\/s\/[A-Za-z0-9_-]+\/?$/,
+  instagram:/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel)\/[A-Za-z0-9_-]+\/?$/,
+  youtube:/^https:\/\/(?:www\.)?youtube\.com\/(?:shorts\/[A-Za-z0-9_-]+|watch\?v=[A-Za-z0-9_-]+)$/,
+  threads:/^https:\/\/(?:www\.)?threads\.(?:net|com)\/@[A-Za-z0-9_.]+\/post\/[A-Za-z0-9_-]+\/?$/,
+  bluesky:/^https:\/\/bsky\.app\/profile\/[A-Za-z0-9._:-]+\/post\/[A-Za-z0-9]+\/?$/
+ };
+ const str=x=>typeof x==="string"&&x.trim().length>0;
+ assert(distribution?.schemaVersion===1&&distribution.records&&typeof distribution.records==="object"&&!Array.isArray(distribution.records),"distribution schema");
+ for(const [id,d] of Object.entries(distribution.records)){
+  const r=records.find(x=>x.id===id);
+  assert(r&&d.sourceVersion===r.version&&Array.isArray(d.links),"distribution version");
+  assert(new Set(d.links.map(x=>x.url)).size===d.links.length,"duplicate publication link");
+  for(const x of d.links)assert(Object.keys(x).every(k=>["channel","url","language","publishedAt","verifiedAt","returnLink"].includes(k))&&Object.hasOwn(patterns,x.channel)&&patterns[x.channel].test(x.url)&&["en","zh-CN","other"].includes(x.language)&&Number.isFinite(Date.parse(x.publishedAt))&&Number.isFinite(Date.parse(x.verifiedAt))&&Date.parse(x.verifiedAt)>=Date.parse(x.publishedAt)&&["included","not-supported","unverified"].includes(x.returnLink),"invalid exact publication link");
+ }
+ for(const r of records)if(r.charts){
+  const sources=new Set(r.sources.map(s=>s.id));
+  assert(Array.isArray(r.charts)&&new Set(r.charts.map(c=>c.id)).size===r.charts.length,"charts");
+  for(const c of r.charts)assert(/^[a-z0-9-]+$/.test(c.id)&&[c.title,c.titleZh,c.scope].every(str)&&["%","million"].includes(c.unit)&&Array.isArray(c.sourceIds)&&c.sourceIds.length&&c.sourceIds.every(id=>sources.has(id))&&Array.isArray(c.rows)&&c.rows.length&&c.rows.every(v=>str(v.label)&&str(v.labelZh)&&Number.isFinite(v.value)&&v.value>=0&&(c.unit!=="%"||v.value<=100)&&["exact","more-than"].includes(v.qualifier)),"chart data");
+ }
+}
+function addResearchOutput(r,distribution,esc,json,out,root){
+ const names={x:"X",linkedin:"LinkedIn",xiaohongshu:"小红书",wechat:"微信公众号",instagram:"Instagram",youtube:"YouTube",threads:"Threads",bluesky:"Bluesky"};
+ const d=distribution.records[r.id],value=(c,v)=>(v.qualifier==="more-than"?">":"")+v.value+(c.unit==="%"?"%":"m"),md=s=>String(s).replace(/\|/g,"\\|").replace(/\r?\n/g," ");
+ if(!r.charts&&!d)return;
+ let html=out[root+"index.html"],markdown=out[root+"index.md"];
+ if(r.charts){
+  const figures=r.charts.map(c=>{const max=c.unit==="%"?100:Math.max(...c.rows.map(v=>v.value));return `<figure id="chart-${esc(c.id)}"><figcaption><h3>${esc(c.title)}</h3><p lang="zh-CN">${esc(c.titleZh)}</p><p class="status">${esc(c.scope)}</p></figcaption><dl class="data-bars">${c.rows.map(v=>`<div><dt>${esc(v.label)} <small lang="zh-CN">${esc(v.labelZh)}</small></dt><dd><span class="data-track" aria-hidden="true"><i style="width:${max?100*v.value/max:0}%"></i></span><b>${esc(value(c,v))}</b></dd></div>`).join("")}</dl>${c.note?`<p class="status">${esc(c.note)}</p>`:""}<p class="status">Source: ${c.sourceIds.map(id=>`<a href="#source-${esc(id)}">${esc(r.sources.find(s=>s.id===id).title)}</a>`).join(" · ")}</p></figure>`}).join("");
+  html=html.replace('<section id="limitations">',`<section id="data-figures" class="data-figures"><p class="eyebrow">Evidence / 数据</p><h2>Data atlas.</h2><p>Read each chart within its own population and period. / 请在每张图的统计范围内比较。</p>${figures}<p><a href="record.json">Underlying figures / 指标数据 JSON</a></p></section><section id="limitations">`).replace("<body>",'<body class="research-report">');
+  markdown+="\n## Data atlas / 数据\n\n"+r.charts.map(c=>`### ${c.title} / ${c.titleZh}\n\n${c.scope}\n\n| Measure | 中文 | Value |\n|---|---|---:|\n${c.rows.map(v=>`| ${md(v.label)} | ${md(v.labelZh)} | ${value(c,v)} |`).join("\n")}\n\n${c.note||""}\n\nSources: ${c.sourceIds.map(id=>{const s=r.sources.find(x=>x.id===id);return `[${s.title}](${s.url})`}).join("; ")}`).join("\n\n")+"\n";
+ }
+ if(d){
+  const canonical="https://mofead.com/explore/library/"+r.slug+"/";
+  const items=d.links.length?d.links.map(x=>`<p><a rel="noopener noreferrer" href="${esc(x.url)}">${esc(names[x.channel])} · ${esc(x.language)}</a> — ${esc(x.publishedAt.slice(0,10))}</p>`).join(""):'<p class="status">No verified channel editions yet. 暂无已核验的渠道版本。</p>';
+  html=html.replace("</head>",`<link rel="canonical" href="${canonical}"></head>`).replace("</article></main>",`<section id="channel-editions"><p class="eyebrow">Distribution / 跨平台版本</p><h2>Read this elsewhere.</h2><p>同一篇研究的不同平台版本。Only verified, exact publications are listed.</p>${items}<p><a href="publication-links.json">Publication links JSON</a></p></section></article></main>`);
+  out[root+"publication-links.json"]=json({sourceId:r.id,sourceVersion:r.version,canonicalUrl:canonical,links:d.links});
+  markdown+="\n## Channel editions / 跨平台版本\n\n"+(d.links.length?d.links.map(x=>`- [${names[x.channel]}](${x.url}) · ${x.language} · ${x.publishedAt.slice(0,10)}`).join("\n"):"No verified channel editions yet.")+"\n\n[Publication links JSON](publication-links.json)\n";
+ }
+ out[root+"index.html"]=html.replace("</head>",'<link rel="stylesheet" href="../../research-data.css"></head>');
+ out[root+"index.md"]=markdown;
+}
 // Editorial compiler: pure deterministic transformation, no filesystem or private data.
-function compile(e,records,catalog,adapters){
+function compile(e,records,catalog,adapters,distribution={schemaVersion:1,records:{}}){
  const base="https://m-of-ead.github.io/mofead_com/",dir=base+"explore/",out={};const req=(v,m)=>{if(!v)throw Error(m)},str=s=>typeof s==="string"&&s.trim().length>0,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),json=o=>JSON.stringify(o,null,2)+"\n";
  req(e.schemaVersion==="2.0"&&e.publication==="public-review"&&/^\d{3}$/.test(e.revision)&&/^\d{4}-\d{2}-\d{2}$/.test(e.updated)&&[e.title,e.intro,e.about].every(str),"edition");
  const ids=new Set(records.map(r=>r.id)),slugs=new Set(records.map(r=>r.slug)),by=id=>records.find(r=>r.id===id);
@@ -11,6 +57,7 @@ function compile(e,records,catalog,adapters){
  req(r.relations.every(x=>str(x.reason)&&(x.kind==="related-to"?ids.has(x.target):x.kind==="related-knowledge"&&catalog.objects.some(o=>o.id===x.target))),"relation");
  if(r.type==="experiment"){req(r.experiment&&Object.hasOwn(adapters,r.experiment.engine)&&r.experiment.status==="runnable-prototype","unregistered experiment");adapters[r.experiment.engine].validate(r.experiment,req,str)}else req(!r.experiment,"unexpected experiment");
  }
+ validateAdditions(records,distribution);
  const rep=r=>({read:dir+"library/"+r.slug+"/",markdown:dir+"library/"+r.slug+"/index.md",json:dir+"library/"+r.slug+"/record.json",versionedJson:dir+"library/"+r.slug+"/versions/"+r.version+"/record.json"});
  const project=r=>({id:r.id,slug:r.slug,type:r.type,version:r.version,date:r.date,title:r.title,subtitle:r.subtitle,summary:r.summary,question:r.question,status:r.status,lenses:r.lenses,representations:rep(r),relations:r.relations});
  const ordered=e.order.map(by),remaining=records.filter(r=>!e.order.includes(r.id)).sort((a,b)=>a.id<b.id?-1:1),all=[...ordered,...remaining],archive=e.archive.map(id=>catalog.objects.find(o=>o.id===id)),library={schemaVersion:"1.0",publication:"public-review",updated:e.updated,records:all.map(project),knowledgeArchive:archive.map(o=>({id:o.id,label:o.label,status:o.status,representations:o.representations}))};
@@ -38,6 +85,7 @@ function compile(e,records,catalog,adapters){
  const interactive=r.experiment?adapters[r.experiment.engine].html(r.experiment,esc,link):"";
  out[root+"index.html"]=`${head(r.title,"../../editorial.css",alts("record.json","index.md"))}<body>${header("../../")}<main id="main" class="record"><section class="record-head"><p class="eyebrow">${esc(r.type)} / ${esc(r.date)} / v${esc(r.version)}</p><h1>${esc(r.title)}</h1><p class="intro-copy">${esc(r.subtitle)}</p><p>${esc(r.summary)}</p><p class="status">${esc(r.status)}</p></section>${interactive}<article class="reading"><p class="question">${esc(r.question)}</p>${r.sections.map((s,i)=>`<section id="section-${i+1}"><p class="eyebrow">${esc(s.kind)}</p><h2>${esc(s.title)}</h2>${s.paragraphs.map(t=>`<p>${esc(t)}</p>`).join("")}${(s.sourceIds||[]).map(id=>`<p>${link("#source-"+id,source(id).title)}</p>`).join("")}</section>`).join("")}<section id="limitations"><h2>Limits &amp; scope</h2>${r.limitations.map(t=>`<p>${esc(t)}</p>`).join("")}</section>${r.sources.length?`<section id="sources"><h2>Sources</h2>${r.sources.map(s=>`<div id="source-${esc(s.id)}"><p>${link(s.url,s.title)}</p><p class="status">${esc(s.authors||"")} · ${esc(s.kind)} · ${esc(s.published||"")} · ${esc(s.locator||"")}</p></div>`).join("")}</section>`:""}<section id="connected"><h2>Connected explorations</h2>${rels.map(x=>`<p>${link(x.url,x.title)} — ${esc(x.reason)}</p>`).join("")}</section></article></main>${footer("record.json","index.md","../../library.json")}</body></html>\n`;
  out[root+"index.md"]=`# ${r.title}\n\n${r.subtitle}\n\n${r.summary}\n\n${r.type} · ${r.date} · v${r.version} · ${r.status}\n\n## Question\n\n${r.question}\n\n${r.sections.map(s=>`## ${s.title} (${s.kind})\n\n${s.paragraphs.join("\n\n")}${(s.sourceIds||[]).map(id=>`\n\nSource: [${source(id).title}](${source(id).url})`).join("")}`).join("\n\n")}\n\n${r.experiment?adapters[r.experiment.engine].markdown(r.experiment,dir):""}## Limits & scope\n\n${r.limitations.join("\n\n")}\n\n${r.sources.map(s=>`- [${s.title}](${s.url}) — ${s.authors||""}, ${s.kind}, ${s.published||""}, ${s.locator||""}`).join("\n")}\n\n[Record JSON](${p.json}) · [Versioned JSON](${p.versionedJson}) · [Explore](${p.read})\n`;
+ addResearchOutput(r,distribution,esc,json,out,root);
  out[root+"record.json"]=json(obj);out[root+"versions/"+r.version+"/record.json"]=json(obj);
  }
  return out;

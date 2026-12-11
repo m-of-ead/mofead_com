@@ -1,0 +1,17 @@
+name: AI usage research candidate acceptance
+on:
+  pull_request:
+    paths: ['knowledge/editorial/**','knowledge/build-editorial.mjs','docs/explore/**','qa/editorial-models.mjs','.github/workflows/ai-usage-research.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 qa/editorial-framework.py
