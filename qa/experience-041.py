@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess,sys
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
@@ -212,3 +213,4 @@ try:
   b.close()
  print('PASS Experience 041 browser and installable shell contract',flush=True)
 finally:s.shutdown()
+subprocess.run([sys.executable,str(ROOT/'qa/site-shell-042b.py')],check=True)

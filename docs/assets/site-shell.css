@@ -63,3 +63,10 @@ html[lang="zh-CN"] [data-locale-content="zh"]{display:block}
 @media(max-width:760px){:root{--shell-pad:clamp(18px,5vw,28px);--shell-height:calc(62px + env(safe-area-inset-top,0px))}.site-header .brand{gap:9px}.site-header .brand>svg:first-child{width:36px}.site-header .brand>svg:nth-child(2){width:83px}.site-header .desktop-nav,.site-header .desktop-tools{display:none}.site-header .menu-toggle{display:grid}.site-header .header-right{gap:4px}#mobile-panel:not([hidden]){display:block}}
 @media(max-width:360px){:root{--shell-pad:16px}.site-header .brand{gap:8px}.site-header .brand>svg:first-child{width:32px}.site-header .brand>svg:nth-child(2){width:76px}.site-header .header-right{gap:0}.site-header{gap:4px}}
 @media(prefers-reduced-motion:reduce){.site-search-dialog{scroll-behavior:auto}}
+
+/* Neutral, readable legacy content surfaces under either selected theme. */
+html[data-site-shell] .trip-pane:nth-child(2),html[data-site-shell] .trip-preview{background:var(--shell-hover);color:var(--shell-fg)}
+html[data-site-shell] .one-form{color:var(--shell-fg)}
+html[data-site-shell] a:not(.primary){color:inherit}
+html[data-site-shell] .site-header .brand{color:var(--shell-fg)}
+.site-search-dialog a:focus-visible{outline-offset:-2px}
