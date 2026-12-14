@@ -29,12 +29,12 @@ export function validateLocaleInput(record,input){
  const byObs=new Map(observations.map(o=>[o.id,o])),bySource=new Map(record.sources.map(s=>[s.id,s]));
  need(byObs.size===observations.length&&bySource.size===record.sources.length&&new Set(charts.map(c=>c.id)).size===charts.length,'Duplicate research identities');
  for(const s of record.sources)need(id(s.id)&&str(s.title)&&safeUrl(s.url),'Invalid source');
- for(const o of observations)need(id(o.id)&&Number.isFinite(o.value)&&o.value>=0&&['percent','million-persons'].includes(o.unit)&&(o.unit!=='percent'||o.value<=100)&&['eq','gt','lt'].includes(o.qualifier)&&bySource.get(o.sourceId)?.url===o.sourceUrl,'Invalid observation');
+ for(const o of observations)need(id(o.id)&&Number.isFinite(o.value)&&o.value>=0&&['percent','million-persons','percent-change'].includes(o.unit)&&(o.unit!=='percent'||o.value<=100)&&['eq','gt','lt'].includes(o.qualifier)&&bySource.get(o.sourceId)?.url===o.sourceUrl,'Invalid observation');
  for(const c of charts){
   need(id(c.id)&&['%','million'].includes(c.unit)&&c.sourceIds.every(k=>bySource.has(k))&&c.rows.length>0&&new Set(c.rows.map(r=>r.observationId)).size===c.rows.length,'Invalid chart');
   for(const r of c.rows){
    const o=byObs.get(r.observationId);
-   need(o&&o.value===r.value&&(o.unit==='percent'?'%':'million')===c.unit&&c.sourceIds.includes(o.sourceId)&&({eq:'exact',gt:'more-than',lt:'less-than'})[o.qualifier]===r.qualifier,'Chart observation mismatch');
+   need(o&&o.value===r.value&&({percent:'%','million-persons':'million'})[o.unit]===c.unit&&c.sourceIds.includes(o.sourceId)&&({eq:'exact',gt:'more-than',lt:'less-than'})[o.qualifier]===r.qualifier,'Chart observation mismatch');
   }
  }
  for(const l of locales){
@@ -70,10 +70,10 @@ export function formatResearchValue(value,unit,qualifier,locale){
  return q+(value>=100?decimalShift(value,-2)+' 亿':value>=.01?decimalShift(value,2)+' 万':decimalShift(value,6)+' 人');
 }
 const ui={
- en:{research:'Research',preview:'Editorial preview · review pending',question:'Research question',figures:'Data atlas',figureNote:'Compare values only within their stated population and period. Follow each figure to its underlying observation.',evidence:'Observation register',source:'Source',sources:'Original sources',limitations:'Limits & scope',distribution:'Channel editions',noLinks:'No verified channel editions yet.',period:'Period',denominator:'Population / denominator',method:'Method',locator:'Evidence locator',freshness:'Freshness',precision:'Precision',published:'Published',details:'Underlying observations',back:'Back to top',json:'Record JSON',payload:'Locale JSON',markdown:'Markdown',skip:'Skip to content',footer:'Exploration / AI / Design · Editorial preview'},
- 'zh-CN':{research:'研究',preview:'编辑预览 · 待审核',question:'研究问题',figures:'数据图集',figureNote:'请在每张图表自身的统计人群与时间范围内比较。点击指标可查看原始观察记录。',evidence:'观察数据与证据',source:'来源',sources:'原始资料',limitations:'研究限制与范围',distribution:'渠道版本',noLinks:'暂无已核验的渠道版本。',period:'观察期',denominator:'统计对象 / 分母',method:'方法',locator:'证据位置',freshness:'时效',precision:'精度',published:'发布于',details:'查看数据依据',back:'返回顶部',json:'母本数据',payload:'双语数据',markdown:'Markdown',skip:'跳至正文',footer:'探索 / AI / 设计 · 编辑预览'}
+ en:{research:'Research',preview:'Editorial preview · review pending',question:'Research question',figures:'Data atlas',figureNote:'Compare values only within their stated population and period. Follow each figure to its underlying observation.',evidence:'Observation register',source:'Source',sources:'Original sources',limitations:'Limits & scope',distribution:'Channel editions',noLinks:'No verified channel editions yet.',period:'Period',denominator:'Population / denominator',method:'Method',locator:'Evidence locator',freshness:'Freshness',precision:'Precision',unit:'Metric unit',region:'Region',grain:'Observation type',comparison:'Comparison scope',published:'Published',details:'Underlying observations',back:'Back to top',json:'Record JSON',payload:'Locale JSON',markdown:'Markdown',skip:'Skip to content',footer:'Exploration / AI / Design · Editorial preview'},
+ 'zh-CN':{research:'研究',preview:'编辑预览 · 待审核',question:'研究问题',figures:'数据图集',figureNote:'请在每张图表自身的统计人群与时间范围内比较。点击指标可查看原始观察记录。',evidence:'观察数据与证据',source:'来源',sources:'原始资料',limitations:'研究限制与范围',distribution:'渠道版本',noLinks:'暂无已核验的渠道版本。',period:'观察期',denominator:'统计对象 / 分母',method:'方法',locator:'证据位置',freshness:'时效',precision:'精度',unit:'指标单位',region:'地区',grain:'观察类型',comparison:'比较口径',published:'发布于',details:'查看数据依据',back:'返回顶部',json:'母本数据',payload:'双语数据',markdown:'Markdown',skip:'跳至正文',footer:'探索 / AI / 设计 · 编辑预览'}
 };
-const valueUnit=o=>o.unit==='percent'?'%':'million';
+const valueUnit=o=>['percent','percent-change'].includes(o.unit)?'%':'million';
 const valueQualifier=o=>({eq:'exact',gt:'more-than',lt:'less-than'})[o.qualifier];
 function renderLanguage(v,l,channelLinks){
  const {record:r,payload:p}=v,a=p.locales[l],t=ui[l],zh=l==='zh-CN',tag=zh?'zh':'en',prefix=tag+'-';
@@ -81,7 +81,7 @@ function renderLanguage(v,l,channelLinks){
  const anchor=(kind,k)=>prefix+kind+'-'+k;
  const internal=(kind,k,label)=>'<a href="#'+esc(anchor(kind,k))+'">'+esc(label)+'</a>';
  const sourceLinks=ids=>ids.map(k=>internal('source',k,sources.get(k).title)).join(' · ');
- const value=o=>formatResearchValue(o.value,valueUnit(o),valueQualifier(o),l);
+ const value=o=>(o.unit==='percent-change'&&o.qualifier==='eq'&&o.value>0?'+':'')+formatResearchValue(o.value,valueUnit(o),valueQualifier(o),l);
  const info=(k,v)=>v==null?'':'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>';
  const top='<section class="lr-hero" id="'+prefix+'top"><p class="lr-kicker">'+t.research+' · '+esc(r.date)+' · v'+esc(r.version)+'</p><h1>'+esc(a.metadata.title)+'</h1><p class="lr-subtitle">'+esc(a.metadata.subtitle)+'</p><p class="lr-summary">'+esc(a.metadata.summary)+'</p><p class="lr-muted">'+t.preview+'</p></section>';
  const sections=a.sections.map(s=>'<section class="lr-section" id="'+esc(anchor('section',s.id))+'"><h2>'+esc(s.title)+'</h2>'+s.body.split(/\n\s*\n/).map(b=>'<p>'+esc(b)+'</p>').join('')+(s.sourceIds.length?'<p class="lr-reference">'+t.source+': '+sourceLinks(s.sourceIds)+'</p>':'')+'</section>').join('');
@@ -94,7 +94,7 @@ function renderLanguage(v,l,channelLinks){
  }).join('');
  const evidence=r.evidenceProvenance.observations.map(o=>{
   const x=a.evidenceText[o.id];
-  return '<details class="lr-observation" id="'+esc(anchor('obs',o.id))+'" data-observation-detail="'+esc(o.id)+'"><summary><span>'+esc(x.label)+'<small>'+esc(x.period)+'</small></span><span class="lr-value">'+esc(value(o))+'</span></summary><dl class="lr-facts">'+info(t.period,x.period)+info(t.denominator,x.denominator)+info(t.method,x.method)+info(t.precision,x.precision)+info(t.freshness,x.freshness)+info(t.locator,x.locator)+'</dl>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<p class="lr-reference">'+t.source+': '+internal('source',o.sourceId,sources.get(o.sourceId).title)+'</p></details>';
+  return '<details class="lr-observation" id="'+esc(anchor('obs',o.id))+'" data-observation-detail="'+esc(o.id)+'"><summary><span>'+esc(x.label)+'<small>'+esc(x.period)+'</small></span><span class="lr-value">'+esc(value(o))+'</span></summary><dl class="lr-facts">'+info(t.period,x.period)+info(t.denominator,x.denominator)+info(t.method,x.method)+info(t.unit,x.unit)+info(t.region,x.region)+info(t.grain,x.grain)+info(t.comparison,x.comparisonMode)+info(t.precision,x.precision)+info(t.freshness,x.freshness)+info(t.locator,x.locator)+'</dl>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<p class="lr-reference">'+t.source+': '+internal('source',o.sourceId,sources.get(o.sourceId).title)+'</p></details>';
  }).join('');
  const sourceCards=r.sources.map(s=>{const x=a.sourceDetails[s.id];return '<div class="lr-source" id="'+esc(anchor('source',s.id))+'"><h3><a href="'+esc(s.url)+'">'+esc(s.title)+'</a></h3><dl class="lr-facts">'+info(t.published,s.published)+info(t.period,x.period)+info(t.locator,x.locator)+'</dl>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div>'}).join('');
  const links=channelLinks.filter(x=>x.language===l);
