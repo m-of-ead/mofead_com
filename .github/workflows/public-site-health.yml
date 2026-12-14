@@ -1,0 +1,29 @@
+name: Public website health
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/public-site-health.mjs','docs/index.html','docs/manifest.webmanifest','docs/catalog.json','docs/explore/library.json','.github/workflows/public-site-health.yml']
+  push:
+    branches: [main]
+    paths: ['scripts/public-site-health.mjs','docs/index.html','docs/manifest.webmanifest','docs/catalog.json','docs/explore/library.json','.github/workflows/public-site-health.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-health-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/public-site-health.mjs --local
+      - name: Read-only production smoke
+        run: node scripts/public-site-health.mjs --live
