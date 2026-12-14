@@ -8,6 +8,7 @@ function updateTheme(){if(home)return;const h=new Date().getHours();root.dataset
 function locale(lang){
  if(home){if(readLang()!==lang)document.querySelector(".lang-toggle")?.click();return}
  root.lang=lang==="zh"?"zh-CN":"en";
+ const title=document.querySelector("title[data-title-en][data-title-zh]");if(title)document.title=lang==="zh"?title.dataset.titleZh:title.dataset.titleEn;
  all("[data-en][data-zh]").forEach(el=>{el.textContent=lang==="zh"?el.dataset.zh:el.dataset.en});
  all(".lang-toggle").forEach(b=>{b.title=tr("Switch to Chinese","切换英文");b.setAttribute("aria-label",b.title)});
  all(".lang-label").forEach(b=>b.textContent=tr("中文","English"));

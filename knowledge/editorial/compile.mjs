@@ -1,4 +1,5 @@
 import {applySitePage} from '../living/site-shell.mjs';
+import {compileLocalizedResearch} from './localized-research.mjs';
 function validateAdditions(records,distribution){
  const assert=(x,msg)=>{if(!x)throw Error(msg)};
  const patterns={
@@ -46,7 +47,9 @@ function addResearchOutput(r,distribution,esc,json,out,root){
  out[root+"index.md"]=markdown;
 }
 // Editorial compiler: pure deterministic transformation, no filesystem or private data.
-function compile(e,records,catalog,adapters,distribution={schemaVersion:1,records:{}}){
+function compile(e,records,catalog,adapters,distribution={schemaVersion:1,records:{}},exactLocales={}){
+ const localeFiles=new Set();
+ if(!exactLocales||typeof exactLocales!=='object'||Array.isArray(exactLocales)||Object.keys(exactLocales).some(id=>!records.some(r=>r.id===id&&r.type==='research')))throw Error('Unknown exact locale input');
  const base="https://m-of-ead.github.io/mofead_com/",dir=base+"explore/",out={};const req=(v,m)=>{if(!v)throw Error(m)},str=s=>typeof s==="string"&&s.trim().length>0,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),json=o=>JSON.stringify(o,null,2)+"\n";
  req(e.schemaVersion==="2.0"&&e.publication==="public-review"&&/^\d{3}$/.test(e.revision)&&/^\d{4}-\d{2}-\d{2}$/.test(e.updated)&&[e.title,e.intro,e.about].every(str),"edition");
  const ids=new Set(records.map(r=>r.id)),slugs=new Set(records.map(r=>r.slug)),by=id=>records.find(r=>r.id===id);
@@ -88,8 +91,12 @@ function compile(e,records,catalog,adapters,distribution={schemaVersion:1,record
  out[root+"index.md"]=`# ${r.title}\n\n${r.subtitle}\n\n${r.summary}\n\n${r.type} · ${r.date} · v${r.version} · ${r.status}\n\n## Question\n\n${r.question}\n\n${r.sections.map(s=>`## ${s.title} (${s.kind})\n\n${s.paragraphs.join("\n\n")}${(s.sourceIds||[]).map(id=>`\n\nSource: [${source(id).title}](${source(id).url})`).join("")}`).join("\n\n")}\n\n${r.experiment?adapters[r.experiment.engine].markdown(r.experiment,dir):""}## Limits & scope\n\n${r.limitations.join("\n\n")}\n\n${r.sources.map(s=>`- [${s.title}](${s.url}) — ${s.authors||""}, ${s.kind}, ${s.published||""}, ${s.locator||""}`).join("\n")}\n\n[Record JSON](${p.json}) · [Versioned JSON](${p.versionedJson}) · [Explore](${p.read})\n`;
  addResearchOutput(r,distribution,esc,json,out,root);
  out[root+"record.json"]=json(obj);out[root+"versions/"+r.version+"/record.json"]=json(obj);
+ if(Object.hasOwn(exactLocales,r.id)){
+  const exact=compileLocalizedResearch(r,exactLocales[r.id],{channelLinks:distribution.records[r.id]?.links??[]});
+  Object.assign(out,exact);localeFiles.add(root+"index.html");
  }
- for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(out[key],key,records);
+ }
+ for(const key of Object.keys(out))if(key.endsWith("/index.html")&&!localeFiles.has(key))out[key]=applySitePage(out[key],key,records);
  return out;
 }
 export {compile};

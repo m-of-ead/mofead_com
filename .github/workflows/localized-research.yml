@@ -1,0 +1,42 @@
+name: Localized research renderer
+on:
+  pull_request:
+    paths: ['knowledge/editorial/localized-research.mjs','knowledge/editorial/compile.mjs','knowledge/living/site-shell.mjs','docs/assets/localized-research.css','docs/assets/site-shell.*','scripts/test-localized-research.mjs','scripts/test-localized-research-browser.py','.github/workflows/localized-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: localized-renderer-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-localized-research.mjs --preview
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/test-localized-research-browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-localized-renderer-fixture
+          path: |
+            qa-localized-screens/
+            knowledge/editorial/localized-research.mjs
+            knowledge/living/site-shell.mjs
+            scripts/test-localized-research-browser.py
+            docs/assets/site-shell.css
+            docs/assets/site-shell.js
+            docs/assets/localized-research.css
+            docs/assets/fonts/InterVariable-4.1.woff2
+            docs/assets/fonts/MofEAD-CJK-029.woff2
+          retention-days: 1
