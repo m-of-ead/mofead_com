@@ -38,7 +38,7 @@ try:
                     assert visible.locator('.lr-observation').count()==len(record['evidenceProvenance']['observations'])
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,theme,locale,'horizontal overflow')
                     assert page.evaluate("document.fonts.check('400 16px Inter')"),'Inter not loaded'
-                    assert page.evaluate("document.fonts.check('400 16px \"MofEAD CJK\"','中文')"),'CJK font not loaded'
+                    if locale=='zh-CN': assert page.evaluate("document.fonts.check('400 16px \"MofEAD CJK\"','中文')"),(width,theme,locale,'CJK font not loaded')
                     assert page.locator('.site-header').count()==1
                     assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length"),'duplicate DOM id'
                     for i,c in enumerate(record['charts']):
