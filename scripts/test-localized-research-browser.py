@@ -97,6 +97,13 @@ try:
                             assert float(v.get_attribute('data-original-value'))==row['value']
                             assert v.get_attribute('data-original-unit')==c['unit']
                             assert v.get_attribute('data-qualifier')==row['qualifier']
+                            shape=rows.nth(j).evaluate("""e=>{
+                              const t=e.querySelector('.lr-track'),b=t.firstElementChild,tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();
+                              const rounded=x=>parseFloat(getComputedStyle(x).borderTopLeftRadius)>=x.getBoundingClientRect().height/2;
+                              return {track:rounded(t),bar:rounded(b),width:br.width,trackWidth:tr.width,inlineWidth:parseFloat(b.style.width)};
+                            }""")
+                            assert shape['track'] and shape['bar'],(width,theme,locale,c['id'],shape)
+                            assert abs(shape['width']-shape['trackWidth']*shape['inlineWidth']/100)<=1,(c['id'],shape)
                             if locale=='zh-CN' and c['unit']=='million':
                                 assert any(u in v.inner_text() for u in ('万','亿','人')) and '百万' not in v.inner_text()
                     assert not errors,errors

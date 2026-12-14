@@ -30,8 +30,8 @@ html[data-site-shell] .localized-research{font:400 16px/1.65 var(--shell-font);f
 .lr-bar-row dt a{display:inline-block;padding-block:4px}
 .lr-bar-row small,.lr-observation small{display:block;color:var(--shell-muted);font-size:12px;font-weight:400;margin-top:4px}
 .lr-bar-row dd{display:flex;gap:12px;align-items:center;min-width:0}
-.lr-track{height:12px;background:var(--shell-line);flex:1;min-width:12px;border-radius:2px;overflow:hidden}
-.lr-track i{height:100%;display:block;background:#e86f29}
+.lr-track{height:12px;background:var(--shell-line);flex:1;min-width:12px;border-radius:999px;overflow:hidden}
+.lr-track i{height:100%;display:block;background:#e86f29;border-radius:999px;min-width:0}
 .lr-value{flex:none;min-width:82px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px;font-weight:550;white-space:nowrap;color:var(--shell-fg)}
 .lr-limits{padding-left:22px;display:grid;gap:14px;line-height:1.8;overflow-wrap:anywhere}
 .lr-observation{border-top:1px solid var(--shell-line);padding:0 0 12px}
