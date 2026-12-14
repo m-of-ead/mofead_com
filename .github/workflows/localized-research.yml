@@ -1,7 +1,7 @@
 name: Localized research renderer
 on:
   pull_request:
-    paths: ['knowledge/editorial/localized-research.mjs','knowledge/editorial/compile.mjs','knowledge/living/site-shell.mjs','docs/assets/localized-research.css','docs/assets/site-shell.*','scripts/test-localized-research.mjs','scripts/test-localized-research-browser.py','.github/workflows/localized-research.yml']
+    paths: ['knowledge/editorial/localized-research.mjs','knowledge/editorial/compile.mjs','knowledge/living/site-shell.mjs','docs/assets/localized-research.css','docs/assets/living.css','docs/assets/site-shell.*','scripts/test-localized-research.mjs','scripts/test-localized-research-browser.py','.github/workflows/localized-research.yml']
   workflow_dispatch:
 permissions:
   contents: read

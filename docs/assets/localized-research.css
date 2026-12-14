@@ -9,7 +9,7 @@ html[data-site-shell] .localized-research{font:400 16px/1.65 var(--shell-font);f
 .lr-hero{max-width:1240px;margin:auto;padding:clamp(48px,7vw,112px) clamp(18px,6vw,96px) clamp(40px,5vw,80px);border-bottom:1px solid var(--shell-line)}
 .lr-kicker,.lr-muted,.lr-reference{font-size:14px;line-height:1.6;color:var(--shell-muted);font-weight:400}
 .lr-kicker{letter-spacing:.045em;display:flex;align-items:center;gap:8px}
-.lr-kicker:before{content:"";width:7px;height:7px;flex:none;background:#ff633a}
+.lr-kicker:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#ff633a}
 .lr-hero h1{font-size:clamp(39px,6.2vw,90px);line-height:1.06;letter-spacing:-.045em;font-weight:650;max-width:18ch;margin:20px 0 24px;overflow-wrap:anywhere}
 .lr-hero .lr-subtitle{font-size:clamp(19px,2.2vw,29px);max-width:45ch;line-height:1.4}
 .lr-hero .lr-summary{font-size:clamp(17px,1.4vw,20px);max-width:72ch;margin-top:20px}

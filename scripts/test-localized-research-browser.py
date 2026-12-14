@@ -1,11 +1,12 @@
 """Render public fixtures (or a private local preview) with no external network."""
-import argparse, contextlib, functools, http.server, json, pathlib, threading
+import argparse, contextlib, functools, http.server, json, pathlib, threading, hashlib, subprocess
 from playwright.sync_api import sync_playwright
 parser=argparse.ArgumentParser()
 parser.add_argument('--root',default='qa-localized-preview')
 parser.add_argument('--slug',default='example-research')
 parser.add_argument('--output',default='qa-localized-screens')
 parser.add_argument('--chromium',default=None)
+parser.add_argument('--dx-root',default=None,help='Optional trusted local pinned private DX frontend-quality directory. Never fetch or copy into public CI.')
 args=parser.parse_args()
 root=pathlib.Path(args.root).resolve(); out=pathlib.Path(args.output).resolve();out.mkdir(parents=True,exist_ok=True)
 record=json.loads((root/'explore/library'/args.slug/'record.json').read_text())
@@ -15,7 +16,9 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}'
-checks=[]
+checks=[];dx_plans=[];dx_observations=[]
+dx=pathlib.Path(args.dx_root).resolve() if args.dx_root else None
+revision=hashlib.sha256((root/'explore/library'/args.slug/'index.html').read_bytes()+b'\0'+(root/'assets/localized-research.css').read_bytes()+b'\0'+(root/'assets/site-shell.css').read_bytes()+b'\0'+(root/'assets/site-shell.js').read_bytes()).hexdigest()
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
@@ -50,6 +53,29 @@ try:
                     vals=colors['vals']
                     assert all(a>b for a,b in zip(colors['ratios'],colors['ratios'][1:])),(theme,locale,colors)
                     assert min(colors['ratios'])>=4.5,(theme,locale,colors)
+
+                    # A circular decorative dot is a declared role, not a ban on rectangles.
+                    marker=visible.locator('.lr-kicker').first.evaluate("""e=>{
+                      const s=getComputedStyle(e,'::before');
+                      return {width:parseFloat(s.width),height:parseFloat(s.height),radius:s.borderTopLeftRadius,content:s.content};
+                    }""")
+                    assert abs(marker['width']-marker['height'])<.1 and marker['radius']=='50%' and marker['content']!='none',marker
+                    for selector in (['#menu-toggle','#theme-toggle','.site-search'] if width<=760 else ['.desktop-tools .lang-toggle','#theme-toggle','.site-search','.about-nav']):
+                        control=page.locator(selector)
+                        assert control.is_visible() and control.get_attribute('aria-label'),selector
+                    if dx:
+                        page.add_script_tag(path=str(dx/'scripts/frontend-quality-browser.js'))
+                        prefix='[data-locale-content="'+lang+'"] '
+                        roles=['.lr-hero h1','.lr-hero .lr-subtitle','.lr-hero .lr-summary','.lr-meta dt:first-of-type']
+                        # dt:first-of-type matches each metadata cell; use first cell only.
+                        roles[-1]='.lr-meta>div:first-child dt'
+                        specs=[{'id':f'role-{i}','rule':'UI-010','target':prefix+roles[i],'related':prefix+roles[i+1]} for i in range(3)]
+                        specs += [{'id':'date','rule':'UI-011','target':prefix+'.lr-hero h1','related':prefix+'.lr-meta time'},{'id':'marker','rule':'UI-012','target':prefix+'.lr-hero .lr-kicker::before'},{'id':'search-name','rule':'UI-013','target':'.site-search'},{'id':'theme-name','rule':'UI-013','target':'#theme-toggle'},{'id':'overflow','rule':'UI-005'}]
+                        if locale=='zh-CN' and theme=='dark':specs.append({'id':'cjk-regular','rule':'UI-008','target':prefix+'.lr-hero h1'})
+                        case={'id':f'actual-{width}-{theme}-{lang}','viewport':{'width':width,'height':900},'theme':theme,'state':'loaded','locale':locale,'checks':specs}
+                        obs=page.evaluate('(x)=>DXFrontendQualityCapture(x.case,x.revision)',{'case':case,'revision':revision})
+                        image=page.screenshot(path=str(out/f'dx-{width}-{theme}-{lang}.png'),animations='disabled')
+                        obs['screenshot_sha256']=hashlib.sha256(image).hexdigest();dx_plans.append(case);dx_observations.append(obs)
                     assert visible.locator('.lr-figure').count()==len(record['charts'])
                     assert visible.locator('.lr-observation').count()==len(record['evidenceProvenance']['observations'])
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,theme,locale,'horizontal overflow')
@@ -90,3 +116,12 @@ finally:
     server.shutdown();server.server_close()
 (out/'result.json').write_text(json.dumps({'scope':'local rendered geometry and interactions; not aesthetic or editorial approval','checks':checks},indent=2))
 print(f'{len(checks)} actual viewport/theme/locale combinations passed')
+
+if dx:
+    packet={'artifact_revision':revision,'coverage':'responsive-both-themes','plan':dx_plans,'observations':dx_observations}
+    f=out/'dx-quality-input.json';f.write_text(json.dumps(packet,ensure_ascii=False,indent=2))
+    run=subprocess.run(['node',str(dx/'scripts/frontend-quality.mjs'),str(f)],capture_output=True,text=True)
+    (out/'dx-quality-result.json').write_text(run.stdout)
+    result=json.loads(run.stdout)
+    assert run.returncode==0 and not result['findings'] and not result['pending'],result
+    print('DX frontend-quality on actual rendered research:',result['checked_count'],'measurements;',result['status'])
