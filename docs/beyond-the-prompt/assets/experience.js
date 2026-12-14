@@ -17,7 +17,7 @@ const iconNames={route:'map-pin',offline:'wifi-slash',help:'chat-circle-text',ne
 const glyphs=window.MofeadPhosphor||{};
 function glyphFor(action){
  for(const prefix of ['goal-','payload-','approach-','evidence-'])if(action.startsWith(prefix))return action.slice(prefix.length);
- return ({'explore-lenses':'evidence','other-evidence':'evidence',retry:'restart',resume:'compare'})[action]||action;
+ return ({direct:'topic',start:'agency','explore-lenses':'evidence','other-evidence':'evidence',retry:'restart',resume:'compare'})[action]||action;
 }
 function glyph(name){const v=document.createElementNS('http://www.w3.org/2000/svg','svg'),key=iconNames[name]||'arrow-right';v.setAttribute('viewBox','0 0 256 256');v.setAttribute('fill','currentColor');v.setAttribute('aria-hidden','true');v.setAttribute('focusable','false');v.setAttribute('data-phosphor',key);v.classList.add('choice-glyph');v.innerHTML=glyphs[key]||'';return v}
 const stageArt={
@@ -124,7 +124,7 @@ function prepareLiving(node){
  l.legend.querySelector('[data-key=human]').hidden=!model.humanOpacity;l.legend.querySelector('[data-key=ai]').hidden=!model.aiOpacity;l.legend.querySelector('[data-key=observed]').hidden=!model.observedOpacity;l.legend.querySelector('[data-key=shared]').hidden=!model.sharedOpacity;
  l.caption.textContent=stageArt[artFor(node)].caption;
  if(['trial','detail'].includes(node))l.caption.textContent=observed?'The highlighted need stays fixed; the dashed line follows the last choice you actually explored.':'The same need stays in view while you try this guide.';
- if(synergy)l.caption.textContent='The human context and AI perspective converge into a proposed direction. The illustration is fictional, not a navigation or performance result.';
+ if(synergy)l.caption.textContent='The illustration represents your original need, the alternative AI perspective and the entry you explored. It is not a navigation or performance result.';
  l.target=model;l.from=l.current||model;
  if(!l.current||paused||mq.matches){l.current=model;l.progress=1;paintLiving(model);l.svg.dataset.transition='settled'}else{l.progress=0;l.svg.dataset.transition='moving';paintLiving(l.current)}
  return l.figure;
@@ -138,6 +138,7 @@ function sharedBrief(g,a){
   ['Human insight',g.situation],
   [state.asked?'Question considered':'Question to consider',g.question],
   ['Design direction',a.name+' — '+a.description],
+  ['What you observed',state.complete.includes(state.approach)?'Found the requested information.':state.attempts[state.approach].length?'Explored a different item; the need still requires verification.':'Not tested during this visit.'],
   ['Next test',g.task+' Compare both approaches with the same information; observe task completion and clarity.']
  ]){dl.append(el('dt',label),el('dd',value))}
  q.append(dl,el('p','The brief is assembled from your choices and the authored example. It is not a new AI-generated design or a proven performance result.','brief-status'));
@@ -146,11 +147,14 @@ function sharedBrief(g,a){
 
 function illustrate(n,node){
  const figure=prepareLiving(node);
- if(['trial','detail'].includes(node)){n.firstElementChild.append(figure);return}
- const children=Array.from(n.children),i=node==='end'?Math.min(3,children.length):children.findIndex(c=>c.classList.contains('choices'));
- const copy=el('div',undefined,'scene-copy'),actions=el('div',undefined,'scene-actions');
- children.forEach((c,j)=>(i<0||j<i?copy:actions).append(c));
- n.classList.add('visual-story');n.append(copy,figure,actions);
+ if(['trial','detail'].includes(node)){n.append(figure);return}
+ const children=Array.from(n.children),i=children.findIndex(c=>c.classList.contains('choices'));
+ const copy=el('div',undefined,'scene-copy'),actions=el('div',undefined,'scene-actions'),notes=el('div',undefined,'scene-notes');
+ children.forEach((c,j)=>(i<0||j<i?copy:j===i?actions:notes).append(c));
+ n.classList.add('visual-story');
+ // DOM order is reading and keyboard order on narrow screens. The desktop
+ // grid places the retained artwork beside the story, not below long notes.
+ n.append(copy,actions,figure,notes);
 }
 function updateCue(){const cue=$('#scroll-cue');if(cue)cue.hidden=space.scrollHeight-space.clientHeight-space.scrollTop<=8}
 function updateChapter(configured){
@@ -161,7 +165,7 @@ function updateChapter(configured){
  exp.dataset.chapter=configured.chapter;requestAnimationFrame(updateCue)
 }
 
-function choose(label,action,fn,desc){const b=el('button',undefined,'choice');b.type='button';b.dataset.choice=action;const labelBox=el('span',label,'choice-label');if(desc)labelBox.append(el('small',desc));const arrow=glyph('direct');arrow.classList.add('arr');const leading=glyph(glyphFor(action));if(leading.dataset.phosphor!=='arrow-right')b.append(leading);b.append(labelBox,arrow);b.onclick=fn;return b}
+function choose(label,action,fn,desc){const b=el('button',undefined,'choice');b.type='button';b.dataset.choice=action;const labelBox=el('span',label,'choice-label');if(desc)labelBox.append(el('small',desc));const arrow=glyph('direct');arrow.classList.add('arr');const leading=glyph(glyphFor(action));if(leading.dataset.phosphor!=='arrow-right')b.append(leading);else b.append(el('span',undefined,'choice-icon-spacer'));b.append(labelBox,arrow);b.onclick=fn;return b}
 function choiceList(items){const n=el('div',undefined,'choices');for(const a of items)n.append(choose(...a));return n}
 function story(title,body,context,em){const n=el('div',undefined,'story');if(context)n.append(el('p',context,'context'));const h=el('h1');h.append(document.createTextNode(title));if(em)h.append(document.createTextNode(' '),el('em',em));h.tabIndex=-1;n.append(h);if(body)n.append(el('p',body));return n}
 function move(node,patch={}){if(!nodes.get(state.node)?.next.includes(node))throw Error('Invalid narrative edge '+state.node+' → '+node);stack.push(copy(state));state={...state,...patch,node};render(true)}
@@ -169,14 +173,15 @@ function restart(goal=null){orbit.yaw=Mesh.DEFAULT.yaw;orbit.tilt=Mesh.DEFAULT.t
 function begin(goal){move('decision',{goal,approach:null,selected:null})}
 function trial(approach){move('trial',{approach,selected:null})}
 function detail(id){const tries=copy(state.attempts);tries[state.approach].push(id);const complete=id===state.goal?[...new Set([...state.complete,state.approach])]:state.complete;move('detail',{selected:id,attempts:tries,complete})}
-function updateAdvance(){const btn=$('#advance'),inTrial=['trial','detail'].includes(state.node);btn.hidden=!inTrial;if(!inTrial){delete btn.dataset.choice;return}const tried=state.node==='detail';btn.dataset.choice=tried?'evidence':'skip-trial';btn.setAttribute('aria-label',tried?'Continue to chapter four':'Skip interface test and continue to chapter four');btn.replaceChildren(el('span',tried?'Continue':'Skip test'),glyph('direct'));btn.onclick=()=>move('reveal');}
+function updateAdvance(){const btn=$('#advance'),inTrial=['trial','detail'].includes(state.node);btn.hidden=!inTrial;if(!inTrial){delete btn.dataset.choice;return}const tried=state.node==='detail';btn.dataset.choice=tried?'evidence':'skip-trial';btn.setAttribute('aria-label',tried?'Review result and continue to chapter four':'Skip interface test and continue to chapter four');btn.replaceChildren(el('span',tried?'Review result':'Skip test'),glyph('direct'));btn.onclick=()=>move('reveal');}
 function render(focus=false){
  if(anim)anim.cancel();scene.replaceChildren();const g=byId(data.goals,state.goal),a=byId(data.approaches,state.approach);
  exp.dataset.node=state.node;exp.dataset.goal=state.goal||'';exp.dataset.approach=state.approach||'';
  let world='start',n,options=[];
  switch(state.node){
  case 'start':
-  n=story('One traveler.','You are the designer. Your assignment: create a city guide with AI for a traveler who has just arrived. First understand their need, then choose and test a design.','Beyond the Prompt','A better question.');
+  n=story('Better questions.','You are the designer. Your brief: build a city guide. But a visitor may need just one thing. Can AI help you ask a better question?','Beyond the Prompt','Better possibilities.');
+  n.append(el('p','Choose a need, test a guide, and write a shared brief.','compact story-promise'));
   if(remembered){
     const old=byId(data.goals,remembered.goal),other=approaches.find(x=>!remembered.complete.includes(x));
     n.append(el('p','Last time you explored: '+old.label+'.','compact'));
@@ -186,20 +191,20 @@ function render(focus=false){
   }else options.push(['Meet the traveler','start',()=>move('goals')]);
   n.append(choiceList(options));break;
  case 'goals':
-  world='choice';n=story('What does the traveler need?','A visitor has just arrived at Central Station in the fictional city of Meridian. Choose one immediate need. You will design for this same person throughout the story.','01 · Understand the person');
+  world='choice';n=story('Start with the person.','A visitor has just arrived at Central Station in fictional Meridian. A city guide is your initial assignment. What does this person actually need right now?','01 / 05 · Understand the need');
   n.append(choiceList(data.goals.map(x=>[x.label,'goal-'+x.id,()=>begin(x.id)])));break;
  case 'decision':
-  world='choice';n=story('Two ways to work with AI.',g.situation,'02 · Your design assignment · '+g.label);
-  n.append(el('p','The original brief asks for a city guide. You can ask AI to organize the usual guide, or invite it to question what the traveler really needs.','compact'));
-  n.append(choiceList([['Follow the brief','direct',()=>trial('topic'),'Try a conventional guide organized by topic.'],['Question the brief with AI','question',()=>move('challenge',{asked:true}),'Consider the traveler’s need before choosing.']]));const brief=el('details',undefined,'research-note');brief.append(el('summary','Read the full brief'),el('p',data.brief));n.append(brief);break;
+  world='choice';n=story('Build the guide, or rethink it?',g.situation,'02 / 05 · Choose an approach · '+g.label);
+  n.append(el('p','The original brief: make a city guide. Your chosen need: '+g.label.toLowerCase()+'. Decide whether to ask AI to execute the brief or examine the need first.','compact'));
+  n.append(choiceList([['Follow the brief','direct',()=>trial('topic'),'Build a conventional guide organized by topic.'],['Question the brief with AI','question',()=>move('challenge',{asked:true}),'Explore whether a different organization would help.']]));const brief=el('details',undefined,'research-note');brief.append(el('summary','Read the full brief'),el('p',data.brief));n.append(brief);break;
  case 'challenge':
-  world='challenge';n=story('What if we start with the need?',g.question,'02 · AI offers another perspective · '+g.label);
-  n.append(el('p','This is a question to explore, not a verdict. Choose which of the two guide prototypes to test.','compact'));
+  world='challenge';n=story('AI asks a different question.',g.question,'02 / 05 · Reconsider the brief · '+g.label);
+  n.append(el('p','Both prototypes contain the same four pieces of information. Only the way into them changes. You decide which to test first.','compact'));
   n.append(choiceList(data.approaches.map(x=>[x.name,'approach-'+x.id,()=>trial(x.id),x.description])));break;
  case 'trial':case 'detail':{
   world=state.approach;n=el('div',undefined,'trial');const isDetail=state.node==='detail';
-  const left=story(isDetail?'What did the guide reveal?':'Test your design.',g.task,'03 · Try the prototype as the traveler · '+g.label);
-  left.append(el('p',isDetail?'This is an observation about your design. Continue to turn it into a shared brief.':'Imagine you are using the guide. Choose an item to look for the original need. There is no pass or fail.','compact'));n.append(left);
+  const left=story(isDetail?'What did you discover?':'Test the guide.',g.task,'03 / 05 · Test the design · '+g.label);
+  left.append(el('p',isDetail?'You have seen what this entry contains. Try another entry, compare the other guide, or review your result.':'You are still the designer. Try the sample interface as if you were the traveler. Which entry would you choose to find the requested information?','compact'));n.append(left);
   const device=el('section',undefined,'device');device.dataset.approach=state.approach;device.setAttribute('aria-label',a.name+' prototype');
   device.append(el('p','MERIDIAN / CENTRAL STATION · '+a.name,'mini'),el('h2',state.approach==='topic'?'Explore the city.':'What do you need?'));
   if(!isDetail){
@@ -213,31 +218,36 @@ function render(focus=false){
   }
   n.append(device);break;}
  case 'reveal':{
-  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'04 · Turn the test into a design decision');
-  n.append(el('p',a.name+' · '+g.label,'fusion-direction'));
+  const s=byId(data.sources,graph.reveal.sourceId);n=story(graph.reveal.title,graph.reveal.lead,'04 / 05 · Review the result');
+  const tried=state.attempts[state.approach],found=state.complete.includes(state.approach);
+  const observation=found?'You found the requested information in this guide.':tried.length?'You explored '+byId(data.goals,tried[tried.length-1]).title.toLowerCase()+', rather than the original need.':'You skipped the interface test. The design still needs to be tested.';
+  const comparison=el('section',undefined,'narrative-comparison');comparison.setAttribute('aria-label','Same information, two entry points');
+  for(const [id,label] of [['topic','By topic'],['intent','By need']]){const part=el('div',undefined,'comparison-part');part.dataset.approach=id;part.dataset.selected=String(id===state.approach);const labelRow=el('span',label,'comparison-label');part.append(labelRow,el('strong',g[id==='topic'?'category':'intent']));if(id===state.approach)part.append(el('span','Your chosen guide','comparison-selected'));comparison.append(part)}
+  n.append(comparison,el('p',observation,'trial-observation compact'));
   n.append(choiceList([[graph.reveal.composeLabel,'compose',()=>move('end')],[graph.reveal.nextLabel,'explore-lenses',()=>move('evidence')]]));
   const pair=el('div',undefined,'synergy-pair');pair.setAttribute('aria-label','Complementary contributions');
-  const human=el('section',undefined,'synergy-part');human.append(el('h2','Human · lived context'),el('p','You identified a need: '+g.label+'.','compact'));
-  const ai=el('section',undefined,'synergy-part');ai.append(el('h2','AI · alternative perspectives'),el('p',(state.asked?'The question you considered: ':'A question you could explore: ')+g.question,'compact'));
-  pair.append(human,ai);n.append(pair);const tried=state.attempts[state.approach];const observation=state.complete.includes(state.approach)?'You found the requested information in this guide.':tried.length?'You explored '+byId(data.goals,tried[tried.length-1]).title.toLowerCase()+', rather than the original need. That is a design observation, not a failure.':'You skipped the interface test. The design still needs to be tested.';n.append(el('p',observation,'trial-observation compact'));
-  const proof=el('details',undefined,'research-note');proof.append(el('summary','Evidence and limits'),el('p',s.text),el('p',s.limit,'compact'));const link=el('a',s.citation+' ↗','text-action');link.href=s.url;proof.append(link);n.append(proof,el('p','This is a possible collaborative process, not proof that this design outperforms either contributor alone.','compact'));break;}
+  const human=el('section',undefined,'synergy-part');human.append(el('h2','Human · purpose and judgment'),el('p','You identified a need: '+g.label+'. You decide whether the interface serves it.','compact'));
+  const ai=el('section',undefined,'synergy-part');ai.append(el('h2','AI · a different perspective'),el('p',(state.asked?'The question you considered: ':'A question you could explore: ')+g.question,'compact'));
+  pair.append(human,ai);n.append(pair);
+  n.append(el('p','The point is not that the second guide always wins. AI can help reveal another way to frame a problem; human judgment and testing determine whether it is useful.','synergy-result'));
+  const proof=el('details',undefined,'research-note');proof.append(el('summary','Evidence and limits'),el('p',s.text),el('p',s.limit,'compact'));const link=el('a',s.citation+' ↗','text-action');link.href=s.url;proof.append(link);n.append(proof,el('p','These are authored examples, not live AI output or a controlled comparison.','compact'));break;}
  case 'evidence':
-  world='evidence';n=story('What makes us better together?','The ambition is synergy. Explore what research can teach us about performance, creative diversity and human agency.','Three lenses on collaboration');n.append(choiceList(data.sources.map(s=>[s.label,'evidence-'+s.id,()=>move('finding',{evidence:s.id,seen:[...new Set([...state.seen,s.id])]})])));break;
+  world='evidence';n=story('What makes us better together?','The ambition is synergy. Explore what research can teach us about performance, creative diversity and human agency.','04 / 05 · Optional research · same design decision');n.append(choiceList(data.sources.map(s=>[s.label,'evidence-'+s.id,()=>move('finding',{evidence:s.id,seen:[...new Set([...state.seen,s.id])]})])));break;
  case 'finding':{
-  world='evidence';const s=byId(data.sources,state.evidence);n=story(s.title,s.text,'Research · '+s.citation);n.append(el('p',s.limit,'compact'));const a=el('a','Read the study ↗','text-action');a.href=s.url;n.append(a,choiceList([['Reflect on my choices','finish',()=>move('end')],['Explore another finding','other-evidence',()=>move('evidence')]]));break;}
+  world='evidence';const s=byId(data.sources,state.evidence);n=story(s.title,s.text,'04 / 05 · Optional research · '+s.citation);n.append(el('p',s.limit,'compact'));const a=el('a','Read the study ↗','text-action');a.href=s.url;n.append(a,choiceList([['Reflect on my choices','finish',()=>move('end')],['Explore another finding','other-evidence',()=>move('evidence')]]));break;}
  case 'end':{
-  world='end';n=story('Create together.','Your choices now become a brief for the next design iteration: who it serves, what to question, what to build, and what to test.','05 · Your shared design brief');n.className='outcome';const results=el('div',undefined,'decision');
+  world='end';n=story('A better brief.','You began with a city guide. You now have a specific need, a design direction and a question to test. That is the purpose of working together.','05 / 05 · Write the brief');n.className='outcome';const results=el('div',undefined,'decision');
   results.append(el('p','Need: '+g.label),el('p','Brief: '+(state.asked?'Questioned before choosing':'Used directly')));
   for(const id of approaches){if(state.attempts[id].length)results.append(el('p',byId(data.approaches,id).name+': '+state.attempts[id].length+' selection(s) · '+(state.complete.includes(id)?'task found':'not completed')))}
   if(state.evidence)results.append(el('p','Explored: '+byId(data.sources,state.evidence).label));
-  n.append(sharedBrief(g,a),el('p',g.reflection,'compact'),results,el('p','The goal is to bring different strengths together, choose thoughtfully, and test what we create.','synergy-result'),el('p','These are your own choices, not a design-quality score. '+data.limitation,'compact'));
+  n.append(sharedBrief(g,a));
   options=[];if(state.complete.length<2)options.push(['Try the alternative','compare',()=>trial(approaches.find(x=>!state.complete.includes(x)))]);
-  options.push(['Choose another perspective','other-evidence',()=>move('evidence')],['Remember this exploration','remember',()=>{if(remember()){const b=scene.querySelector('[data-choice=remember]');b.textContent='Saved on this browser';b.disabled=true}}],['Start a new exploration','restart',()=>restart()]);
+  options.push(['Choose another perspective','other-evidence',()=>move('evidence')],['Remember this exploration','remember',()=>{if(remember()){const b=scene.querySelector('[data-choice=remember]');b.querySelector('.choice-label').textContent='Saved on this browser';b.disabled=true}}],['Start a new exploration','restart',()=>restart()]);
   if(remembered)options.push(['Forget saved exploration','forget',()=>{clearMemory();render(true)}]);
-  n.append(choiceList(options));const related=el('a','Explore a related inquiry: Beyond the Page ↗','text-action');related.href='../narrative-002/';n.append(related);break;}
+  n.append(choiceList(options),el('p',g.reflection,'compact'),results,el('p','Better questions make better possibilities; testing determines which are useful.','synergy-result'),el('p','These are your own choices, not a design-quality score. '+data.limitation,'compact'));const related=el('a','Explore a related inquiry: Beyond the Page ↗','text-action');related.href='../narrative-002/';n.append(related);break;}
  default:restart();return;
  }
- const configured=nodes.get(state.node);exp.dataset.world=configured.world==='approach'?state.approach:configured.world;exp.dataset.role=configured.role;illustrate(n,state.node);scene.append(n);space.scrollTop=0;$('#back').disabled=!stack.length;updateChapter(configured);updateAdvance();status('Exploring '+state.node);
+ const configured=nodes.get(state.node);exp.dataset.world=configured.world==='approach'?state.approach:configured.world;exp.dataset.role=configured.role;illustrate(n,state.node);scene.append(n);space.scrollTop=0;$('#back').disabled=!stack.length;updateChapter(configured);updateAdvance();status(graph.chapters.find(c=>c.id===configured.chapter).label+(g?' · '+g.label:'')+(a?' · '+a.name:''));
  if(focus){const h=scene.querySelector('h1');h?.focus({preventScroll:true});space.scrollTop=0}
  const title=n.querySelector('h1');if(!paused&&!mq.matches&&title?.animate)anim=title.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.22,.68,.32,1)'});
  resize();
