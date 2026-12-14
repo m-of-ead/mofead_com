@@ -53,3 +53,20 @@ html[lang=zh-CN] .lr-section h2{letter-spacing:0;line-height:1.45;font-weight:50
 html[lang=zh-CN][data-theme=dark] .localized-research :is(h1,h2,h3,.lr-bar-row dt,.lr-observation summary){font-weight:400}
 html[lang=zh-CN] .localized-research .lr-value{font-weight:550}
 @media(max-width:620px){.lr-hero h1{margin:16px 0 20px}.lr-reading{padding-bottom:56px}.lr-bar-row{grid-template-columns:1fr;gap:8px}.lr-bars{gap:22px}.lr-bar-row dd{gap:10px}.lr-facts{grid-template-columns:1fr}.lr-value{min-width:64px;font-size:14px}.lr-reference{font-size:13px}.lr-section h2{margin-bottom:18px}}
+
+/* Editorial hierarchy: contrast roles, not arbitrary opacity. Dates are independent metadata. */
+html[data-site-shell] .localized-research{color:var(--shell-text-body)}
+.localized-research :is(h1,h2,h3,.lr-value){color:var(--shell-text-primary)}
+.lr-hero .lr-subtitle,.lr-question>p:not(.lr-kicker){color:var(--shell-text-body)}
+.lr-hero .lr-summary{color:var(--shell-text-secondary);line-height:1.75}
+.lr-kicker,.lr-muted,.lr-reference,.lr-bar-row small,.lr-observation small,.lr-facts dt,.lr-footer{color:var(--shell-text-meta)}
+.lr-bar-row dt,.lr-facts dd,.lr-source>p,.lr-limits{color:var(--shell-text-body)}
+.lr-reference a,.lr-links a{color:var(--shell-text-secondary)}
+.lr-meta{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px 32px;margin:28px 0 0!important;padding-top:20px;border-top:1px solid var(--shell-line);font-size:13px;line-height:1.5}
+.lr-meta>div{display:grid;gap:4px;min-width:0}
+.lr-meta dt{color:var(--shell-text-meta);font-size:11px;font-weight:400}
+.lr-meta dd{color:var(--shell-text-secondary);font-weight:400}
+.lr-meta time{font-variant-numeric:tabular-nums;white-space:normal}
+.lr-observation summary{color:var(--shell-text-body)}
+html[lang=zh-CN][data-theme=dark] .localized-research :is(h1,h2,h3){font-weight:400}
+@media(max-width:620px){.lr-meta{gap:16px 24px;margin-top:24px!important;padding-top:16px}.lr-meta>div:last-child{flex-basis:100%}}

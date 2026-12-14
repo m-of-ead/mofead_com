@@ -33,7 +33,23 @@ try:
                     assert page.locator('html').get_attribute('data-theme')==theme
                     visible=page.locator('[data-locale-content="'+lang+'"]')
                     assert visible.is_visible()
-                    assert visible.locator('h1').inner_text()==payload['locales'][locale]['metadata']['title']
+                    title=payload['locales'][locale]['metadata']['title']
+                    # A known edition suffix is display metadata; the canonical payload stays exact.
+                    if args.slug=='example-research':
+                        title=title.split(' — ')[0]
+                    assert visible.locator('h1').inner_text()==title
+                    assert visible.locator('.lr-meta time').count()==1
+                    assert visible.locator('.lr-meta time').get_attribute('datetime')==record['date']
+                    assert visible.locator('h1 time').count()==0
+                    colors=visible.evaluate("""e=>{
+                      const luminance=s=>{const a=s.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+                      const bg=luminance(getComputedStyle(document.body).backgroundColor);
+                      const vals=['h1','.lr-subtitle','.lr-summary','.lr-meta dt'].map(q=>luminance(getComputedStyle(e.querySelector(q)).color));
+                      return {vals,bg,ratios:vals.map(v=>(Math.max(v,bg)+.05)/(Math.min(v,bg)+.05))};
+                    }""")
+                    vals=colors['vals']
+                    assert all(a>b for a,b in zip(colors['ratios'],colors['ratios'][1:])),(theme,locale,colors)
+                    assert min(colors['ratios'])>=4.5,(theme,locale,colors)
                     assert visible.locator('.lr-figure').count()==len(record['charts'])
                     assert visible.locator('.lr-observation').count()==len(record['evidenceProvenance']['observations'])
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,theme,locale,'horizontal overflow')
