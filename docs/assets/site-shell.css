@@ -80,3 +80,36 @@ html[data-site-shell] .site-header .brand{color:var(--shell-fg)}
 html[data-site-shell]{color-scheme:light}
 html[data-site-shell][data-theme=dark]{color-scheme:dark}
 @media(prefers-color-scheme:dark){html[data-site-shell]:not([data-theme]){color-scheme:dark}}
+
+
+/* Shared public controls and editorial rhythm, without changing source records. */
+.site-header .icon-button:hover,.site-header .language:hover{border-radius:50%}
+#theme-panel,#mobile-panel{width:max-content;min-width:168px;max-width:calc(100vw - 2*var(--shell-pad));padding:8px;border-radius:16px}
+#mobile-panel{min-width:200px}
+#theme-panel .menu-item,#mobile-panel .menu-item{padding:10px 12px;min-height:44px;gap:10px;border-radius:12px}
+#mobile-panel .living-mobile-nav a{border-radius:10px;padding:10px 12px}
+.site-search-dialog{border-radius:20px}
+.site-search-dialog h2{color:var(--shell-text-primary);font-weight:550}
+.site-search-dialog label{color:var(--shell-text-secondary)}
+.site-search-dialog input{border:1px solid var(--shell-line);border-radius:999px;min-height:44px;padding:12px 16px}
+.site-search-dialog input::placeholder{color:var(--shell-text-meta);opacity:1}
+.site-search-dialog .search-close{border-radius:50%;min-width:44px}
+.site-search-dialog .search-status{color:var(--shell-text-meta)}
+.site-search-dialog .search-results a{color:var(--shell-text-primary);font-weight:500}
+.site-search-dialog .search-results a span{color:var(--shell-text-body)}
+html[data-site-shell] .locale-empty button{border-radius:999px;min-height:44px;padding:10px 16px}
+html[data-site-shell] .collection-intro{padding-block:clamp(34px,4.7vw,68px)}
+html[data-site-shell] .collection-intro h1{font-size:clamp(42px,5.1vw,74px);line-height:1.08;font-weight:550;letter-spacing:-.04em;color:var(--shell-text-primary)}
+html[data-site-shell] .collection-intro .intro-copy{color:var(--shell-text-body);font-size:clamp(17px,1.65vw,22px);line-height:1.6;margin-top:16px}
+html[data-site-shell] :is(.collection-intro,.library-group,.related,.collection-feature,.experiment-list,.record-head,.reading) .eyebrow,html[data-site-shell] .edition,html[data-site-shell] :is(.library-row,.record-head,.reading,.collection-feature,.experiment-row) .status{color:var(--shell-text-meta);font-size:12px;font-weight:400;line-height:1.6}
+html[data-site-shell] :is(.collection-feature,.experiment-row,.library-row,.related,.record-head,.reading) :is(h1,h2,h3){color:var(--shell-text-primary)}
+html[data-site-shell] :is(.collection-feature,.experiment-row,.library-row,.related,.record-head,.reading) p:not(.eyebrow):not(.status):not(.edition){color:var(--shell-text-body)}
+html[data-site-shell] :is(.collection-feature,.experiment-row,.library-row,.related) :is(h2,h3){font-size:clamp(25px,3.2vw,46px);line-height:1.18;letter-spacing:-.025em;font-weight:550}
+html[data-site-shell] :is(.collection-feature,.library-row,.experiment-row,.related) .links{margin-block:20px 0;gap:12px 16px}
+html[data-site-shell] :is(.collection-feature,.library-row,.experiment-row,.related) .links a.primary{border-radius:999px;min-height:44px;padding:10px 16px;font-size:14px;font-weight:500;gap:8px;background:var(--shell-fg);color:var(--shell-bg)}
+html[data-site-shell] :is(.collection-feature,.library-row,.experiment-row,.related) .links a:not(.primary){border-radius:999px;min-height:44px;padding:10px 16px;font-size:14px;gap:8px;text-decoration:none;background:var(--shell-hover);color:var(--shell-text-secondary)}
+html[data-site-shell] .library-row{border-color:var(--shell-line)}
+html[data-site-shell] .library-group{padding-block:32px;border-color:var(--shell-line)}
+html[data-site-shell] .editorial-question{border-color:var(--shell-line);border-radius:16px}
+html[data-site-shell] .editorial-question p:last-child{font-size:clamp(18px,2vw,28px);line-height:1.5;color:var(--shell-text-body)}
+html[lang=zh-CN][data-theme=dark] :is(.locale-empty,.collection-intro,.record-head,.reading) :is(h1,h2,h3,p){font-weight:400}
