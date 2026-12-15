@@ -1,0 +1,100 @@
+"""Public-only editorial acceptance; optional DX scan uses a trusted local checkout only."""
+import argparse,functools,http.server,threading,pathlib,json,hashlib,subprocess
+from playwright.sync_api import sync_playwright
+p=argparse.ArgumentParser();p.add_argument('--root',default='docs');p.add_argument('--out',default='qa-public-editorial');p.add_argument('--chromium');p.add_argument('--dx-root');args=p.parse_args()
+root=pathlib.Path(args.root).resolve();out=pathlib.Path(args.out).resolve();out.mkdir(parents=True,exist_ok=True)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
+dx=pathlib.Path(args.dx_root).resolve() if args.dx_root else None
+revision=hashlib.sha256(b'\0'.join((root/f).read_bytes() for f in ('assets/living.css','assets/site-shell.css','assets/living.js','ai/index.html','design/index.html','search/index.html','explore/index.html','explore/library/index.html'))).hexdigest()
+results=[];controls=[];plans={};captures={}
+def snap(page,name):return page.screenshot(path=str(out/(name+'.png')),full_page=True,animations='disabled')
+def fit(page):assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),page.url
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
+  for width,height in [(1440,1000),(1024,900),(390,844),(320,740)]:
+   for theme in ('light','dark'):
+    ctx=browser.new_context(viewport={'width':width,'height':height},color_scheme=theme)
+    ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    ctx.add_init_script("localStorage.setItem('mofead-theme-mode',"+json.dumps(theme)+")")
+    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    for route in ('ai','design','search','explore','explore/library'):
+     page.goto(origin+'/'+route+'/?lang=en',wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
+     assert page.locator('html').get_attribute('data-theme')==theme
+     assert page.locator('html').get_attribute('lang')=='en';fit(page)
+     name=route.replace('/','-')+f'-{width}-{theme}'
+     if route in ('ai','design','search'):
+      form=page.locator('.living-filters');assert form.is_visible()
+      rows=page.locator('.living-list .living-row');count=rows.count();assert count
+      for row in rows.all():
+       assert row.locator('.living-meta .living-type').count()==1
+       if row.locator('.living-date').count():assert row.locator('.living-date').get_attribute('datetime')==row.locator('.living-date').inner_text()
+       assert row.locator('h2 time').count()==0 and row.locator('.living-row-arrow').count()==1
+      colors=rows.first.evaluate("""e=>{
+       const lum=s=>{const a=s.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+       const bg=lum(getComputedStyle(document.body).backgroundColor);
+       return ['h2','.living-summary','.living-type','.living-state'].map(q=>{const v=lum(getComputedStyle(e.querySelector(q)).color);return (Math.max(v,bg)+.05)/(Math.min(v,bg)+.05)});
+      }""")
+      assert all(a>b for a,b in zip(colors,colors[1:])) and min(colors)>=4.5,(name,colors)
+      marker=page.locator('.living-main .living-kicker').first.evaluate("e=>{const s=getComputedStyle(e,'::before');return [s.width,s.height,s.borderTopLeftRadius]}")
+      assert marker[0]==marker[1] and marker[2]=='50%',marker
+      for select in form.locator('select').all():
+       key=select.get_attribute('name')
+       def geo():return select.evaluate("""e=>{
+        const r=e.getBoundingClientRect(),a=e.closest('.living-select-shell').querySelector('svg').getBoundingClientRect(),s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=s.font;const text=c.measureText(e.selectedOptions[0].textContent).width;
+        return {width:r.width,text,height:r.height,inset:r.right-a.right,top:a.top-r.top,bottom:r.bottom-a.bottom,gap:a.left-r.left-parseFloat(s.borderLeftWidth)-parseFloat(s.paddingLeft)-text,center:Math.abs((r.top+r.bottom-a.top-a.bottom)/2),pad:parseFloat(s.paddingLeft),appearance:s.appearance,round:parseFloat(s.borderTopRightRadius),pointer:getComputedStyle(e.closest('.living-select-shell').querySelector('svg')).pointerEvents};
+       }""")
+       for opt in select.locator('option').evaluate_all('ns=>ns.map(n=>n.value)'):
+        select.select_option(opt);m=geo()
+        assert m['height']>=44 and m['appearance']=='none' and m['round']>=m['height']/2 and m['inset']>=13.5 and min(m['top'],m['bottom'])>=12 and m['gap']>=8 and m['pad']>=14 and m['center']<=1 and m['width']<=m['text']+74 and m['pointer']=='none',(name,key,opt,m)
+        controls.append({'case':name,'field':key,'option':opt,**m});fit(page)
+       select.select_option('')
+       if route=='ai':
+        bad=page.add_style_tag(content='.living-select-caret{inset-inline-end:0!important}')
+        assert geo()['inset']<12;bad.evaluate('e=>e.remove()');assert geo()['inset']>=13.5
+       select.focus();select.press('ArrowDown');assert select.input_value()!='';select.select_option('')
+      form.locator('input[name=q]').fill('mofead-no-matching-record-zz');assert page.locator('.living-row:visible').count()==0
+      assert page.locator('[data-living-count]').inner_text().startswith('0 of ')
+      form.get_by_role('button',name='Reset').click();assert page.locator('.living-row:visible').count()==count
+      assert form.locator('.living-reset').evaluate("e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.height>=44&&parseFloat(s.borderTopLeftRadius)>=r.height/2&&parseFloat(s.paddingTop)>=8}")
+      fit(page);snap(page,name)
+      if dx:
+       page.add_script_tag(path=str(dx/'scripts/frontend-quality-browser.js'))
+       specs=[{'id':'overflow','rule':'UI-005'},
+       {'id':'heading-body','rule':'UI-010','target':'.living-row:first-child h2','related':'.living-row:first-child .living-summary'},
+       {'id':'body-type','rule':'UI-010','target':'.living-row:first-child .living-summary','related':'.living-row:first-child .living-type'},
+       {'id':'type-meta','rule':'UI-010','target':'.living-row:first-child .living-type','related':'.living-row:first-child .living-state'},
+       {'id':'kicker','rule':'UI-012','target':'.living-main .living-kicker::before'},
+       {'id':'reset','rule':'UI-014','target':'.living-filters','related':'.living-reset'}]
+       if rows.first.locator('time').count():specs.append({'id':'date','rule':'UI-011','target':'.living-row:first-child h2','related':'.living-row:first-child time'})
+       for key in form.locator('select').evaluate_all('ns=>ns.map(n=>n.name)'):
+        selector='.living-select-shell:has(select[name="'+key+'"])'
+        specs.extend([{'id':'edge-'+key,'rule':'UI-003','target':selector,'related':selector+' .living-select-caret'},{'id':'target-'+key,'rule':'UI-006','target':selector+' select'}])
+       case={'id':name,'viewport':{'width':width,'height':height},'theme':theme,'locale':'en','state':route,'checks':specs}
+       obs=page.evaluate('(x)=>DXFrontendQualityCapture(x.case,x.revision)',{'case':case,'revision':revision})
+       obs['screenshot_sha256']=hashlib.sha256(snap(page,'dx-'+name)).hexdigest()
+       plans.setdefault(route,[]).append(case);captures.setdefault(route,[]).append(obs)
+      results.append({'page':route,'width':width,'theme':theme,'locale':'en','records':count,'contrast':colors})
+      page.goto(origin+'/'+route+'/?lang=zh',wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
+      assert page.locator('html').get_attribute('lang')=='zh-CN' and page.locator('.locale-empty').is_visible();fit(page)
+      if theme=='dark':assert page.locator('.locale-empty h1').evaluate('e=>getComputedStyle(e).fontWeight')=='400'
+      snap(page,name+'-zh');results.append({'page':route,'width':width,'theme':theme,'locale':'zh-CN'})
+     else:
+      assert page.locator('.collection-intro h1').count()==1
+      snap(page,name);results.append({'page':route,'width':width,'theme':theme,'locale':'en'})
+    assert not errors,errors;ctx.close()
+  browser.close()
+finally:
+ server.shutdown()
+if dx:
+ for route in plans:
+  packet={'artifact_revision':revision,'coverage':'responsive-both-themes','plan':plans[route],'observations':captures[route]}
+  path=out/('dx-input-'+route+'.json');path.write_text(json.dumps(packet,ensure_ascii=False))
+  run=subprocess.run(['node',str(dx/'scripts/frontend-quality.mjs'),str(path)],capture_output=True,text=True)
+  result=json.loads(run.stdout);(out/('dx-result-'+route+'.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2))
+  assert run.returncode==0 and not result['findings'] and not result['pending'],result
+(out/'result.json').write_text(json.dumps({'revision':revision,'states':results,'selects':controls,'dx_invoked':bool(dx)},indent=2))
+print('Public editorial UI:',len(results),'page/viewport/theme/locale states;',len(controls),'native filter option measurements; min caret inset',min(x['inset'] for x in controls),'px; min gap',min(x['gap'] for x in controls),'px; no overflow.')

@@ -1,4 +1,12 @@
 import {applySitePage,homeLocale,searchPreview} from './site-shell.mjs';
+const glyphs={"caret-down":"M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z","magnifying-glass":"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z","arrow-up-right":"M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"};
+function refineLivingMarkup(html){
+ const glyph=(cls,d)=>`<svg class="${cls}" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
+ return html
+ .replace(/<p class="living-meta">([^<]+)<\/p>/g,(all,body)=>{const parts=body.split(" / ");const type=parts.shift(),state=parts.pop(),date=parts[0];if(!type||!state||parts.length>1||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return all;return `<p class="living-meta"><span class="living-type">${type}</span>${date?`<time class="living-date" datetime="${date}">${date}</time>`:""}<span class="living-state">${state}</span></p>`})
+ .replace(/(<article class="living-row"[^>]*>[\s\S]*?<h2><a href="[^"]+">)([\s\S]*?) <span aria-hidden="true">↗<\/span><\/a><\/h2><p>/g,(_m,a,title)=>`${a}<span class="living-title-text">${title}</span>${glyph("living-row-arrow",glyphs["arrow-up-right"])}</a></h2><p class="living-summary">`)
+ .replace(/<form class="living-filters" data-living-filters hidden>([\s\S]*?)<\/form>/g,(_m,form)=>`<form class="living-filters" data-living-filters hidden aria-label="Filter records">${form.replace('<label>Search <input type="search" name="q" autocomplete="off"></label>',`<label class="living-search-field"><span class="filter-label">Search</span><span class="living-search-shell">${glyph("living-search-icon",glyphs["magnifying-glass"])}<input type="search" name="q" autocomplete="off" placeholder="Find a record…"></span></label>`).replace(/<label>([^<]+) <select name="([^"]+)">([\s\S]*?)<\/select><\/label>/g,(_a,label,key,options)=>`<label class="living-filter-field"><span class="filter-label">${label}</span><span class="living-select-shell"><select name="${key}">${options}</select>${glyph("living-select-caret",glyphs["caret-down"])}</span></label>`).replace('<button type="reset">Reset</button>','<button class="living-reset" type="reset" data-dx-action-role="tertiary"><span>Reset</span></button>')}</form>`);
+}
 export function living(library,catalog,edition,projection,brand){
  const fail=(v,m)=>{if(!v)throw Error(m)},id=s=>typeof s==="string"&&/^[a-z0-9-]+$/.test(s),date=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s,esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),json=x=>JSON.stringify(x,null,2)+"\n",types=["research","perspective","method","experiment","practice"],fields=["ai","design"],labels={research:"Research",perspective:"Perspectives",method:"Methods",experiment:"Experiments",practice:"Practice",archive:"Knowledge archive"},out={};
  fail(library.publication==="public-review"&&catalog.publication==="public-review"&&Array.isArray(library.records)&&Array.isArray(catalog.objects),"unexpected catalog");
@@ -37,9 +45,9 @@ export function living(library,catalog,edition,projection,brand){
  out["docs/content-index.json"]=json({schemaVersion:1,publication:"released",records:published});
  out["docs/sitemap.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${released.map(r=>`<url><loc>https://mofead.com${esc(r.path)}</loc><lastmod>${r.updatedAt}</lastmod></url>`).join("")}</urlset>\n`;
  out["docs/feed.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>M of EAD</title><link>https://mofead.com/</link><description>Original research and explorations</description>${released.map(r=>`<item><title>${esc(r.title)}</title><link>https://mofead.com${esc(r.path)}</link><guid isPermaLink="true">https://mofead.com${esc(r.path)}</guid><description>${esc(r.summary)}</description><pubDate>${new Date(r.publishedAt+"T00:00:00Z").toUTCString()}</pubDate></item>`).join("")}</channel></rss>\n`;
- for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(out[key],key);
+ for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(refineLivingMarkup(out[key]),key);
  out["docs/assets/preview-search.json"]=searchPreview(sorted);
- return {out,home:homeLocale(home),records};
+ return {out,home:homeLocale(refineLivingMarkup(home)),records};
 }
 export function patchHome(html,home){
  if(!html.includes("<!-- living-home:start -->"))throw Error("Missing home marker");
