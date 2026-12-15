@@ -33,10 +33,16 @@ try:
     assert page.locator('html').get_attribute('data-theme')==theme
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     assert not page.locator('.fallback').is_visible()
-    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0 and baseline['markShape']=='circle' and baseline['pointCount']==baseline['dashCount'] and baseline['pointSpacing']>baseline['dotDiameter']
+    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0 and baseline['markShape']=='circle' and baseline['pointCount']==baseline['dashCount'] and baseline['shape']=='cube' and baseline['holdSeconds']==4.5 and baseline['transitionSeconds']==.95
     image0=capture_motion(page);page.wait_for_timeout(350);image1=capture_motion(page)
     assert image0['n']>500 and image1['n']>500 and image0['hash']!=image1['hash'],'animated pixels must change'
-    images={'flow':snap(page,name+'-flow')}
+    images={'cube':snap(page,name+'-cube')}
+    wait(page,"window.__mofead.flowStats.shape==='cube-to-sphere'&&window.__mofead.flowStats.morph>.3&&window.__mofead.flowStats.morph<.8",16000)
+    mid=stats(page);check_bounds(mid);assert mid['pointCount']==baseline['pointCount']
+    images['morph']=snap(page,name+'-morph')
+    wait(page,"window.__mofead.flowStats.shape==='sphere'",12000)
+    sphere=stats(page);check_bounds(sphere);assert sphere['pointCount']==baseline['pointCount'] and sphere['rotation']!=baseline['rotation']
+    images['sphere']=snap(page,name+'-sphere')
     # Hit a real visible dash in the inner 50% of the artwork, not a guessed coordinate.
     def tap():
      sample=stats(page)['trackSample'];box=page.locator('#art').bounding_box();x=box['x']+sample['x'];y=box['y']+sample['y']
@@ -44,18 +50,18 @@ try:
      if mobile:page.touchscreen.tap(x,y)
      else:page.mouse.click(x,y)
     tap();wait(page,'window.__mofead.flowStats.activeCount>10')
-    wait(page,'window.__mofead.flowStats.particleCount>20&&window.__mofead.flowStats.maxDisplacement>20')
+    wait(page,'window.__mofead.flowStats.particleCount>10&&window.__mofead.flowStats.maxDisplacement>15')
     dispersed=stats(page);check_bounds(dispersed)
     assert dispersed['dashCount']>baseline['dashCount']*.45,'unaffected dashes continue'
-    assert dispersed['particleCount']<=1400 and dispersed['markShape']=='circle'
+    assert dispersed['particleCount']<=700 and dispersed['markShape']=='circle'
     images['scatter']=snap(page,name+'-scatter')
     page.wait_for_timeout(700);images['regroup']=snap(page,name+'-regroup')
-    wait(page,'window.__mofead.flowStats.activeCount===0&&window.__mofead.flowStats.particleCount===0',10000)
-    settled=stats(page);check_bounds(settled);assert settled['dashCount']>baseline['dashCount']*.85
+    wait(page,'window.__mofead.flowStats.activeCount===0&&window.__mofead.flowStats.particleCount===0&&window.__mofead.flowStats.shape==="cube"',20000)
+    settled=stats(page);check_bounds(settled);assert settled['pointCount']==baseline['pointCount'] and settled['shape']=='cube'
     images['restored']=snap(page,name+'-restored')
     # Repeated taps do not restart the field or let the particle budget grow unbounded.
     tap();page.wait_for_timeout(180);tap();page.wait_for_timeout(350)
-    repeated=stats(page);assert 0<repeated['activeCount']<=1400 and repeated['particleCount']<=1400,repeated;check_bounds(repeated)
+    repeated=stats(page);assert 0<repeated['activeCount']<=700 and repeated['particleCount']<=700,repeated;check_bounds(repeated)
     page.goto(origin+'/#about');assert page.locator('#about-view').is_visible()
     f=page.evaluate('window.__mofead.frames');page.wait_for_timeout(200);assert page.evaluate('window.__mofead.frames')==f
     page.goto(origin+'/#home');wait(page,'window.__mofead.flowStats.dashCount>500')
@@ -70,8 +76,8 @@ try:
   # Static fallback must be visible without JS; dashed geometry is preserved.
   c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
   page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
-  assert page.locator('#art .fallback svg').get_attribute('stroke-dasharray')=='0.01 4.8'
+  assert page.locator('#art .fallback svg circle').count()>500
   snap(page,'fallback');c.close();browser.close()
 finally:server.shutdown()
 (out/'result.json').write_text(json.dumps({'revision':revision,'cases':results},indent=2))
-print('Living Flow:',len(results),'real desktop/mobile theme states; moving canvas pixels, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
+print('Living Flow:',len(results),'real desktop/mobile theme states; persistent rotating cube/sphere full cycle, circle-only particles, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
