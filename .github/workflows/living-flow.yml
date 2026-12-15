@@ -1,0 +1,43 @@
+name: Public Living Flow acceptance
+on:
+  pull_request:
+    paths: ['docs/index.html','docs/assets/living-flow.js','docs/sw.js','scripts/test-living-flow.py','.github/workflows/living-flow.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: living-flow-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check docs/assets/living-flow.js && node knowledge/build-living.mjs --check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/test-living-flow.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-flow-evidence
+          path: |
+            qa-living-flow/
+            docs/index.html
+            docs/assets/living-flow.js
+            docs/assets/living.css
+            docs/assets/site-shell.css
+            docs/assets/site-shell.js
+            docs/assets/fonts/InterVariable-4.1.woff2
+            docs/assets/fonts/MofEAD-CJK-029.woff2
+            scripts/test-living-flow.py
+          retention-days: 2

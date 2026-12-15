@@ -1,0 +1,77 @@
+"""Actual homepage motion acceptance. Public content only, no third-party requests."""
+import argparse,functools,http.server,threading,pathlib,json,hashlib,time,statistics
+from playwright.sync_api import sync_playwright
+p=argparse.ArgumentParser();p.add_argument('--root',default='docs');p.add_argument('--out',default='qa-living-flow');p.add_argument('--chromium');args=p.parse_args()
+root=pathlib.Path(args.root).resolve();out=pathlib.Path(args.out).resolve();out.mkdir(parents=True,exist_ok=True)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
+revision=hashlib.sha256((root/'index.html').read_bytes()+b'\0'+(root/'assets/living-flow.js').read_bytes()).hexdigest()
+results=[]
+def wait(page,expr,timeout=8000):page.wait_for_function(expr,timeout=timeout)
+def stats(page):return page.evaluate('window.__mofead.flowStats')
+def snap(page,name):
+ data=page.screenshot(path=str(out/(name+'.png')),animations='disabled')
+ return hashlib.sha256(data).hexdigest()
+def check_bounds(s):
+ b=s['fitBounds'];assert b and b['minx']>=0 and b['maxx']<=b['w'] and b['miny']>=b['top']-1 and b['maxy']<=b['bottom']+1,b
+def capture_motion(page):
+ return page.evaluate("""()=>{const c=document.querySelector('#field'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let hash=2166136261,n=0;for(let i=3;i<d.length;i+=4){if(d[i]>0)n++;hash=Math.imul(hash^d[i],16777619)}return {hash,n}}""")
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
+  for width,height in [(1440,900),(1024,768),(390,844),(320,740)]:
+   for theme in ('light','dark'):
+    mobile=width<=500;name=f'{width}-{theme}'
+    context=browser.new_context(viewport={'width':width,'height':height},color_scheme=theme,has_touch=mobile,device_scale_factor=1,service_workers='block')
+    context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    context.add_init_script("localStorage.setItem('mofead-theme-mode',"+json.dumps(theme)+");localStorage.setItem('mofead-language','en')")
+    page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(origin+'/',wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
+    wait(page,'window.__mofead?.flowStats?.dashCount>500&&window.__mofead.frames>3')
+    assert page.locator('html').get_attribute('data-theme')==theme
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    assert not page.locator('.fallback').is_visible()
+    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0
+    image0=capture_motion(page);page.wait_for_timeout(350);image1=capture_motion(page)
+    assert image0['n']>500 and image1['n']>500 and image0['hash']!=image1['hash'],'animated pixels must change'
+    images={'flow':snap(page,name+'-flow')}
+    # Hit a real visible dash in the inner 50% of the artwork, not a guessed coordinate.
+    def tap():
+     sample=stats(page)['trackSample'];box=page.locator('#art').bounding_box();x=box['x']+sample['x'];y=box['y']+sample['y']
+     assert 0<x<width and 0<y<height,(name,x,y)
+     if mobile:page.touchscreen.tap(x,y)
+     else:page.mouse.click(x,y)
+    tap();wait(page,'window.__mofead.flowStats.activeCount>10')
+    wait(page,'window.__mofead.flowStats.particleCount>20&&window.__mofead.flowStats.maxDisplacement>20')
+    dispersed=stats(page);check_bounds(dispersed)
+    assert dispersed['dashCount']>baseline['dashCount']*.45,'unaffected dashes continue'
+    assert dispersed['particleCount']<=2400
+    images['scatter']=snap(page,name+'-scatter')
+    page.wait_for_timeout(700);images['regroup']=snap(page,name+'-regroup')
+    wait(page,'window.__mofead.flowStats.activeCount===0&&window.__mofead.flowStats.particleCount===0',10000)
+    settled=stats(page);check_bounds(settled);assert settled['dashCount']>baseline['dashCount']*.85
+    images['restored']=snap(page,name+'-restored')
+    # Repeated taps do not restart the field or let the particle budget grow unbounded.
+    tap();page.wait_for_timeout(180);tap();page.wait_for_timeout(350)
+    repeated=stats(page);assert 0<repeated['activeCount']<=1200 and repeated['particleCount']<=2400,repeated;check_bounds(repeated)
+    page.goto(origin+'/#about');assert page.locator('#about-view').is_visible()
+    f=page.evaluate('window.__mofead.frames');page.wait_for_timeout(200);assert page.evaluate('window.__mofead.frames')==f
+    page.goto(origin+'/#home');wait(page,'window.__mofead.flowStats.dashCount>500')
+    page.emulate_media(reduced_motion='reduce');page.wait_for_timeout(180)
+    f=page.evaluate('window.__mofead.frames');page.wait_for_timeout(250);assert page.evaluate('window.__mofead.frames')==f
+    assert stats(page)['particleCount']==0;check_bounds(stats(page))
+    images['reduced']=snap(page,name+'-reduced')
+    page.emulate_media(reduced_motion='no-preference');wait(page,f'window.__mofead.frames>{f}')
+    assert not errors,errors
+    results.append({'case':name,'width':width,'height':height,'theme':theme,'input':'touch' if mobile else 'mouse','baselineDashes':baseline['dashCount'],'scatteredParticles':dispersed['particleCount'],'maxDisplacement':dispersed['maxDisplacement'],'settledParticles':settled['particleCount'],'repeatedActive':repeated['activeCount'],'screenshotDigests':images})
+    context.close()
+  # Static fallback must be visible without JS; dashed geometry is preserved.
+  c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
+  page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
+  assert page.locator('#art .fallback svg').get_attribute('stroke-dasharray')=='5 7'
+  snap(page,'fallback');c.close();browser.close()
+finally:server.shutdown()
+(out/'result.json').write_text(json.dumps({'revision':revision,'cases':results},indent=2))
+print('Living Flow:',len(results),'real desktop/mobile theme states; moving canvas pixels, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
