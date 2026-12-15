@@ -1,4 +1,4 @@
-/* Living Flow: an original arc-length filament / particle field.
+/* Living Flow: an original arc-length point field. Every visible mark is a round point.
  * The curve geometry is the existing MOFEAD Optical Flow composition.
  * No third-party runtime, textures, timers, network or user data.
  */
@@ -13,7 +13,7 @@
    w=Math.max(1,width);h=Math.max(1,height);top=clamp(upper,0,h);bottom=clamp(lower,top,h);targets=[];
   }
   function curves(t){
-   const mobile=w<500,n=mobile?44:Math.min(92,Math.round(w/18)+31),steps=mobile?84:116,raw=[];
+   const mobile=w<500,n=mobile?28:Math.min(68,Math.round(w/24)+22),steps=mobile?84:116,raw=[];
    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
    for(let j=0;j<n;j++){
     const v=j/(n-1)*2-1,pts=[];
@@ -43,56 +43,49 @@
    accent=color||accent;light=theme!=='dark';ctx.clearRect(0,0,w,h);
    if(bottom-top<16)return;
    for(const [key,a] of active)if(t-a.time>=3.65)active.delete(key);
-   const lanes=curves(t),mobile=w<500,period=mobile?11.8:15,dashLength=mobile?5.2:7.2,width=mobile?.85:1.02,groups=new Set(),visibleIds=new Set();
+   const lanes=curves(t),mobile=w<500,spacing=mobile?4.4:5.2,period=spacing*3+2.8,radius=mobile?.82:1.0,groups=new Set(),visibleIds=new Set();
    targets=[];let dashCount=0,particleCount=0,maxDisplacement=0,sumDisplacement=0,moved=0,minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
-   const bounds=(x,y,pad=0)=>{minx=Math.min(minx,x-pad);miny=Math.min(miny,y-pad);maxx=Math.max(maxx,x+pad);maxy=Math.max(maxy,y+pad)};
-   const strokeBuckets=Array.from({length:8},()=>[]),dotBuckets=Array.from({length:8},()=>[]);
-   const stroke=(x,y,tx,ty,len,alpha)=>{if(alpha<=.02||len<.1)return;const i=clamp(Math.round(alpha*7),0,7);strokeBuckets[i].push(x-tx*len/2,y-ty*len/2,x+tx*len/2,y+ty*len/2);bounds(x,y,len/2+width);dashCount++};
-   const dot=(x,y,r,alpha)=>{if(alpha<=.02||r<.1)return;const i=clamp(Math.round(alpha*7),0,7);dotBuckets[i].push(x,y,r);bounds(x,y,r);particleCount++};
+   const bounds=(x,y,r)=>{minx=Math.min(minx,x-r);miny=Math.min(miny,y-r);maxx=Math.max(maxx,x+r);maxy=Math.max(maxy,y+r)};
+   const buckets=Array.from({length:12},()=>[]);
+   const dot=(x,y,r,alpha)=>{if(alpha<=.025||r<.1)return false;const i=clamp(Math.round(alpha*11),1,11);buckets[i].push(x,y,r);bounds(x,y,r);return true};
    for(let j=0;j<lanes.length;j++){
-    const lane=lanes[j],v=j/(lanes.length-1)*2-1,shade=.45+.55*Math.sin((v+1)*Math.PI*.5),phase=t*(mobile?17:24)*(0.85+hash(j)*.30)+hash(j+9)*period,alpha=(light?.22:.20)+(light?.40:.48)*shade;
-    for(let k=Math.ceil(-phase/period);k<=Math.floor((lane.length-phase)/period);k++){
-     const distance=k*period+phase,p=sample(lane,distance),key=j+':'+k,fade=smooth(0,period*.85,distance)*smooth(0,period*.85,lane.length-distance),a=active.get(key);
+    const lane=lanes[j],v=j/(lanes.length-1)*2-1,shade=.35+.65*Math.sin((v+1)*Math.PI*.5),phase=t*(mobile?17:24)*(.88+hash(j)*.24)+hash(j+9)*period,alpha=(light?.35:.32)+(light?.39:.49)*shade;
+    // Three individually spaced round points, then a slightly wider gap. No strokes.
+    for(let g=Math.floor(-phase/period);g<=Math.floor((lane.length-phase)/period);g++)for(let m=0;m<3;m++){
+     const distance=g*period+m*spacing+phase;if(distance<0||distance>lane.length)continue;
+     const k=g*3+m,p=sample(lane,distance),key=j+':'+k,fade=smooth(0,period*.9,distance)*smooth(0,period*.9,lane.length-distance),a=active.get(key);
      targets.push({key,j,k,x:p.x,y:p.y,tx:p.tx,ty:p.ty});visibleIds.add(key);
-     if(!a){stroke(p.x,p.y,p.tx,p.ty,dashLength*fade,alpha*fade);continue}
+     if(!a){if(dot(p.x,p.y,radius,alpha*fade))dashCount++;continue}
      groups.add(a.group);
-     const age=Math.max(0,t-a.time),split=smooth(0,.23,age)*(1-smooth(2.45,3.62,age)),spread=smooth(0,.82,age)*(1-smooth(.9,3.50,age)),angle=a.angle,drift=a.force*spread;
-     // The moving dash is replaced, not covered by a second particle effect.
-     // Each independent fragment has a different direction and settling path.
-     const tangentOffset=dotOffset=>{const q=safeOffset(p.x,p.y,Math.cos(angle)*drift+dotOffset*p.tx,Math.sin(angle)*drift+dotOffset*p.ty);return [p.x+q[0],p.y+q[1]]};
-     const q=tangentOffset(0),disp=Math.hypot(q[0]-p.x,q[1]-p.y);maxDisplacement=Math.max(maxDisplacement,disp);sumDisplacement+=disp;moved++;
-     if(split<.999)stroke(q[0],q[1],p.tx,p.ty,dashLength*fade*(1-split),alpha*fade*(1-split));
-     if(split>.001){
-      for(let b=0;b<2;b++){
-       const theta=angle+(b?1:-1)*(.20+a.jitter*.53),f=drift*(b?.74:1.08),curl=Math.sin(age*2.2+a.jitter*TAU)*(b?1:-1)*9*spread;
-       const [dx,dy]=safeOffset(p.x,p.y,Math.cos(theta)*f+p.tx*curl,Math.sin(theta)*f+p.ty*curl);
-       dot(p.x+dx,p.y+dy,(mobile?.96:1.15)*(b?.76:1),alpha*fade*split*(b?.75:1));
-      }
-     }
+     const age=Math.max(0,t-a.time),spread=smooth(0,.72,age)*(1-smooth(.88,3.62,age)),angle=a.angle,drift=a.force*spread;
+     // The same point changes position continuously, then settles onto its moving slot.
+     // No new fragments, opacity switch, length morph or line drawing.
+     const curl=Math.sin(age*2.4+a.jitter*TAU)*12*spread;
+     const [dx,dy]=safeOffset(p.x,p.y,Math.cos(angle)*drift+p.tx*curl,Math.sin(angle)*drift+p.ty*curl),disp=Math.hypot(dx,dy);
+     maxDisplacement=Math.max(maxDisplacement,disp);sumDisplacement+=disp;moved++;
+     if(dot(p.x+dx,p.y+dy,radius,alpha*fade))particleCount++;
     }
    }
-   // A moving slot can leave the bounded trajectory; retire it rather than wrap a scattered dot across the screen.
    for(const key of active.keys())if(!visibleIds.has(key))active.delete(key);
-   ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.lineWidth=width;ctx.lineCap='round';
-   for(let i=0;i<8;i++){
-    const s=strokeBuckets[i],d=dotBuckets[i];ctx.globalAlpha=i/7;
-    if(s.length){ctx.beginPath();for(let k=0;k<s.length;k+=4){ctx.moveTo(s[k],s[k+1]);ctx.lineTo(s[k+2],s[k+3])}ctx.stroke()}
+   ctx.fillStyle=accent;
+   for(let i=1;i<12;i++){
+    const d=buckets[i];ctx.globalAlpha=i/11;
     if(d.length){ctx.beginPath();for(let k=0;k<d.length;k+=3){ctx.moveTo(d[k]+d[k+2],d[k+1]);ctx.arc(d[k],d[k+1],d[k+2],0,TAU)}ctx.fill()}
    }
    ctx.globalAlpha=1;
-   stats={dashCount,particleCount,activeCount:active.size,impulseCount:groups.size,maxDisplacement,meanDisplacement:moved?sumDisplacement/moved:0,fitBounds:Number.isFinite(minx)?{minx,miny,maxx,maxy,top,bottom,w,h}:null,trackSample:targets[Math.floor(targets.length*.43)]||null};
+   stats={dashCount,particleCount,activeCount:active.size,impulseCount:groups.size,maxDisplacement,meanDisplacement:moved?sumDisplacement/moved:0,fitBounds:Number.isFinite(minx)?{minx,miny,maxx,maxy,top,bottom,w,h}:null,trackSample:targets[Math.floor(targets.length*.43)]||null,markShape:'circle',pointCount:dashCount+particleCount,dotDiameter:radius*2,pointSpacing:spacing};
   }
   function burst(x,y,t){
    if(!targets.length||x<0||x>w||y<top-16||y>bottom+16)return 0;
    const mobile=w<500,r=mobile?102:Math.min(175,w*.16),available=targets.filter(p=>!active.has(p.key)).map(p=>({p,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d);
    if(!available.length||available[0].d>r)return 0;
-   const group=++serial;let count=0;const limit=Math.max(0,Math.min(mobile?330:680,1200-active.size));
+   const group=++serial;let count=0;const limit=Math.max(0,Math.min(mobile?380:900,1400-active.size));
    for(const {p,d} of available){
     if(d>=r||count>=limit)break;
     const seed=hash(p.j*193+p.k*17+group*23),falloff=1-smooth(r*.28,r,d);
     if(falloff<.09||seed>falloff*.87+.13)continue;
-    const direction=d<2?seed*TAU:Math.atan2(p.y-y,p.x-x)+(seed-.5)*1.12;
-    active.set(p.key,{time:t,angle:direction,force:(mobile?67:116)*(.32+.68*falloff)*(.6+.65*hash(seed*813)),jitter:seed,group});count++;
+    const direction=d<2?seed*TAU:Math.atan2(p.y-y,p.x-x)+(seed-.5)*1.65;
+    active.set(p.key,{time:t,angle:direction,force:(mobile?74:126)*(.32+.68*falloff)*(.6+.65*hash(seed*813)),jitter:seed,group});count++;
    }
    return count
   }

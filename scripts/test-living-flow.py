@@ -33,7 +33,7 @@ try:
     assert page.locator('html').get_attribute('data-theme')==theme
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     assert not page.locator('.fallback').is_visible()
-    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0
+    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0 and baseline['markShape']=='circle' and baseline['pointCount']==baseline['dashCount'] and baseline['pointSpacing']>baseline['dotDiameter']
     image0=capture_motion(page);page.wait_for_timeout(350);image1=capture_motion(page)
     assert image0['n']>500 and image1['n']>500 and image0['hash']!=image1['hash'],'animated pixels must change'
     images={'flow':snap(page,name+'-flow')}
@@ -47,7 +47,7 @@ try:
     wait(page,'window.__mofead.flowStats.particleCount>20&&window.__mofead.flowStats.maxDisplacement>20')
     dispersed=stats(page);check_bounds(dispersed)
     assert dispersed['dashCount']>baseline['dashCount']*.45,'unaffected dashes continue'
-    assert dispersed['particleCount']<=2400
+    assert dispersed['particleCount']<=1400 and dispersed['markShape']=='circle'
     images['scatter']=snap(page,name+'-scatter')
     page.wait_for_timeout(700);images['regroup']=snap(page,name+'-regroup')
     wait(page,'window.__mofead.flowStats.activeCount===0&&window.__mofead.flowStats.particleCount===0',10000)
@@ -55,7 +55,7 @@ try:
     images['restored']=snap(page,name+'-restored')
     # Repeated taps do not restart the field or let the particle budget grow unbounded.
     tap();page.wait_for_timeout(180);tap();page.wait_for_timeout(350)
-    repeated=stats(page);assert 0<repeated['activeCount']<=1200 and repeated['particleCount']<=2400,repeated;check_bounds(repeated)
+    repeated=stats(page);assert 0<repeated['activeCount']<=1400 and repeated['particleCount']<=1400,repeated;check_bounds(repeated)
     page.goto(origin+'/#about');assert page.locator('#about-view').is_visible()
     f=page.evaluate('window.__mofead.frames');page.wait_for_timeout(200);assert page.evaluate('window.__mofead.frames')==f
     page.goto(origin+'/#home');wait(page,'window.__mofead.flowStats.dashCount>500')
@@ -70,7 +70,7 @@ try:
   # Static fallback must be visible without JS; dashed geometry is preserved.
   c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
   page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
-  assert page.locator('#art .fallback svg').get_attribute('stroke-dasharray')=='5 7'
+  assert page.locator('#art .fallback svg').get_attribute('stroke-dasharray')=='0.01 4.8'
   snap(page,'fallback');c.close();browser.close()
 finally:server.shutdown()
 (out/'result.json').write_text(json.dumps({'revision':revision,'cases':results},indent=2))
