@@ -48,7 +48,7 @@ try:
        assert cta.evaluate('e=>getComputedStyle(e).backgroundColor')!=normal[0]
        page.screenshot(path=str(out/(name+'-pill.png')))
        page.mouse.down();page.wait_for_timeout(225)
-       assert cta.evaluate('e=>e.getBoundingClientRect().height>=44 && getComputedStyle(e).scale==="none"')
+       assert cta.evaluate('e=>Math.round(e.getBoundingClientRect().height*1000)>=44000 && getComputedStyle(e).scale==="none"')
        page.mouse.move(1,1);page.mouse.up();page.evaluate('window.scrollTo(0,0)')
       page.screenshot(path=str(out/(name+'-arrival.png')))
      # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
@@ -76,9 +76,10 @@ try:
       assert marker[0]==marker[1] and marker[2]=='50%',marker
       for select in form.locator('select').all():
        key=select.get_attribute('name')
+       # A translated 44px DOMRect can report 43.999969px. Normalize only floating-point noise.
        def geo():return select.evaluate("""e=>{
         const r=e.getBoundingClientRect(),a=e.closest('.living-select-shell').querySelector('svg').getBoundingClientRect(),s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=s.font;const text=c.measureText(e.selectedOptions[0].textContent).width;
-        return {width:r.width,text,height:r.height,inset:r.right-a.right,top:a.top-r.top,bottom:r.bottom-a.bottom,gap:a.left-r.left-parseFloat(s.borderLeftWidth)-parseFloat(s.paddingLeft)-text,center:Math.abs((r.top+r.bottom-a.top-a.bottom)/2),pad:parseFloat(s.paddingLeft),appearance:s.appearance,round:parseFloat(s.borderTopRightRadius),pointer:getComputedStyle(e.closest('.living-select-shell').querySelector('svg')).pointerEvents};
+        return {width:r.width,text,height:Math.round(r.height*1000)/1000,inset:r.right-a.right,top:a.top-r.top,bottom:r.bottom-a.bottom,gap:a.left-r.left-parseFloat(s.borderLeftWidth)-parseFloat(s.paddingLeft)-text,center:Math.abs((r.top+r.bottom-a.top-a.bottom)/2),pad:parseFloat(s.paddingLeft),appearance:s.appearance,round:parseFloat(s.borderTopRightRadius),pointer:getComputedStyle(e.closest('.living-select-shell').querySelector('svg')).pointerEvents};
        }""")
        select.hover();page.wait_for_timeout(120);assert geo()['center']<=1,(name,key,geo())
        for opt in select.locator('option').evaluate_all('ns=>ns.map(n=>n.value)'):
@@ -93,7 +94,7 @@ try:
       form.locator('input[name=q]').fill('mofead-no-matching-record-zz');assert page.locator('.living-row:visible').count()==0
       assert page.locator('[data-living-count]').inner_text().startswith('0 of ')
       form.get_by_role('button',name='Reset').click();page.wait_for_function("n=>[...document.querySelectorAll('.living-row')].filter(r=>r.getClientRects().length).length===n",arg=count,timeout=2000);assert page.locator('.living-row:visible').count()==count
-      assert form.locator('.living-reset').evaluate("e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.height>=44&&parseFloat(s.borderTopLeftRadius)>=r.height/2&&parseFloat(s.paddingTop)>=8}")
+      assert form.locator('.living-reset').evaluate("e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return Math.round(r.height*1000)>=44000&&parseFloat(s.borderTopLeftRadius)>=r.height/2&&parseFloat(s.paddingTop)>=8}")
       fit(page);snap(page,name)
       if dx:
        page.add_script_tag(path=str(dx/'scripts/frontend-quality-browser.js'))
