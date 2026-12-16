@@ -47,7 +47,7 @@
   animation:letterFlip 7s calc(.62s + var(--delay)) cubic-bezier(.3,.6,.26,1) infinite backwards
  }
  .flap-strip i::after{content:attr(data-letter)}
- .flap-strip i::before{content:attr(data-number);animation-name:numberFlip;font-size:.82em;text-align:center;line-height:1.82;color:var(--shell-accent)}
+ .flap-strip i::before{content:attr(data-number);animation-name:numberFlip;display:grid;place-content:center;scale:var(--fit) 1;font-size:.82em;text-align:center;line-height:1.82;color:var(--shell-accent)}
  @keyframes letterFlip{
   0%,3%{transform:rotateX(-90deg)}
   7%,82%{transform:rotateX(0deg)}

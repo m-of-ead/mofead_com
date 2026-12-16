@@ -54,6 +54,14 @@ try:
     const x=measure(2500),y=measure(7100),z=measure(9500);
     return x[0]===y[0]&&y[0]===z[0]&&x[1]!==y[1]&&x[1]===z[1]&&y[2]==='1'&&s.textContent===s.dataset.en
    }""")
+   # Inspect narrow glyphs and both sides of the flip without disabling animations.
+   for phase,at in [('flip',1080),('exit',6810),('rest',2650)]:
+    sig.evaluate("(s,t)=>{for(const a of s.getAnimations({subtree:true})){a.pause();a.currentTime=t}}",at)
+    page.screenshot(path=str(out/f'{width}-signature-{phase}.png'))
+   page.evaluate("document.documentElement.dataset.theme="+json.dumps('light' if theme=='dark' else 'dark'))
+   page.wait_for_timeout(500)
+   page.screenshot(path=str(out/f'{width}-signature-alt.png'))
+   page.evaluate("document.documentElement.dataset.theme="+json.dumps(theme))
    pair=page.evaluate("['.site-header','#art'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")
    assert pair==['mofead-header','mofead-form'],pair
    if width<761:page.locator('#menu-toggle').click()
@@ -86,6 +94,9 @@ try:
   assert page.evaluate("""()=>[...document.querySelectorAll('.desktop-nav .living-nav-link')].every(a=>{const i=a.querySelector('.nav-form').getBoundingClientRect(),t=a.querySelector('span').getBoundingClientRect();return i.width===18&&t.left-i.right>=9&&a.getBoundingClientRect().height>=44})""")
   page.locator('.desktop-nav a').first.focus();page.keyboard.press('Tab')
   wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
+  page.wait_for_selector('#home-view .flap-strip i',state='attached')
+  page.locator('#home-view .signature').evaluate("s=>{for(const a of s.getAnimations({subtree:true})){a.pause();a.currentTime=2600}}")
+  page.screenshot(path=str(out/'zh-loop.png'))
   snap(page,'nav-761-zh')
   page.keyboard.press('Tab');wait(page,"__mofead.flowStats.pinned==='cube'")
   page.emulate_media(reduced_motion='reduce')
