@@ -16,8 +16,7 @@
 @keyframes arrive044{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
  .site-header{view-transition-name:mofead-header}
- #home-view .art,.living-deck,.collection-intro .intro-copy{text-wrap:pretty}
-.section-trace{view-transition-name:mofead-form}
+ #home-view .art,.section-trace{view-transition-name:mofead-form}
  ::view-transition-group(*){animation-duration:520ms;animation-timing-function:var(--settle)}
  ::view-transition-old(root){animation:exit044 210ms ease-in both}
  ::view-transition-new(root){animation:arrive044 280ms 100ms ease-out both}

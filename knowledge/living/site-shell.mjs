@@ -32,7 +32,7 @@ export function applySitePage(html,file,records=[]){
  if(isPilot&&(!r||r.version!=="001"))throw Error("pilot localization must be reviewed against new version");
  if(r)html=englishResearch(html,r);
  html=html.replaceAll("assets/living.css\"","assets/living.css?v="+SHELL_STYLE_REV+"\"").replace(/<header(?:\s[^>]*)?>[\s\S]*?<\/header>/,shellFor(prefix,false,active)).replace(/<html lang="en">/,'<html lang="en" data-site-shell="true">').replace("</head>",`<link rel="stylesheet" href="${prefix}assets/site-shell.css?v=${SHELL_STYLE_REV}"><script defer src="${prefix}assets/site-shell.js"></script></head>`);
- if(active && parts.length===2)html=html.replace("</head>",`<link rel="stylesheet" href="${prefix}assets/interface.css?v=044b1"><script defer data-section="${route}" src="${prefix}assets/interface.js?v=044b1"></script></head>`);
+ if(active && parts.length===2)html=html.replace("</head>",`<link rel="stylesheet" href="${prefix}assets/interface.css?v=044b2"><script defer data-section="${route}" src="${prefix}assets/interface.js?v=044b1"></script></head>`);
  html=html.replace(/<main([^>]*)>/,(whole,attrs)=>`<main${/\bid=/.test(attrs)?"":' id="main"'}${attrs}>`);
  const collection=["docs/explore/index.html","docs/explore/library/index.html","docs/ai/index.html","docs/design/index.html","docs/search/index.html","docs/knowledge/index.html"].includes(file);
  const heading=({ai:"人工智能",design:"设计",search:"搜索",knowledge:"知识库"})[route]||"探索";

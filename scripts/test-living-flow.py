@@ -34,11 +34,14 @@ try:
    page.screenshot(path=str(out/f'{width}-reveal.png'))
    wait(page,"!document.querySelector('.reveal-line')")
    assert title.text_content()==original
+   pair=page.evaluate("['.site-header','#art'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")
+   assert pair==['mofead-header','mofead-form'],pair
    if width<761:page.locator('#menu-toggle').click()
    page.locator(('.desktop-nav' if width>760 else '.living-mobile-nav')+' a[href$="ai/"]').click()
    page.wait_for_url(origin+'/ai/')
    page.wait_for_selector('.section-trace')
-   page.wait_for_timeout(195)
+   assert page.evaluate("['.site-header','.section-trace'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
+   page.wait_for_timeout(140)
    page.screenshot(path=str(out/f'{width}-transfer.png'))
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
