@@ -165,6 +165,8 @@ try:
        const s=getComputedStyle(document.querySelector(sel));return [Number(s.color.match(/\d+/)[0]),parseFloat(s.fontSize)]
       })''')
       assert all((a[0]>b[0] if theme=='dark' else a[0]<b[0]) and a[1]>b[1] for a,b in zip(levels,levels[1:])),levels
+      # An ordered scale can still look flat. Measure the actual rendered separation.
+      assert all(abs(a[0]-b[0])>=gap for a,b,gap in zip(levels,levels[1:],[40,36,22])),levels
       page.locator('.reading #section-1').first.scroll_into_view_if_needed()
       page.evaluate("scrollTo(0,document.querySelector('.reading').getBoundingClientRect().top+scrollY-72)")
       page.screenshot(path=str(out/f'body-{width}-{theme}.png'))

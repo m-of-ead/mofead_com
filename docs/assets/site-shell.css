@@ -72,9 +72,9 @@ html[data-site-shell] .site-header .brand{color:var(--shell-fg)}
 .site-search-dialog a:focus-visible{outline-offset:-2px}
 
 /* Semantic text roles: use opaque theme tokens, never group opacity for readable content. */
-:root{--shell-text-primary:#111111;--shell-text-lead:#272727;--shell-text-body:#484848;--shell-text-secondary:#595959;--shell-text-meta:#686868}
-:root[data-theme=dark]{--shell-text-primary:#f5f5f5;--shell-text-lead:#dedede;--shell-text-body:#bcbcbc;--shell-text-secondary:#a7a7a7;--shell-text-meta:#969696}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-text-primary:#f5f5f5;--shell-text-lead:#dedede;--shell-text-body:#bcbcbc;--shell-text-secondary:#a7a7a7;--shell-text-meta:#969696}}
+:root{--shell-text-primary:#000;--shell-text-lead:#303030;--shell-text-body:#585858;--shell-text-secondary:#646464;--shell-text-meta:#707070}
+:root[data-theme=dark]{--shell-text-primary:#fff;--shell-text-lead:#d2d2d2;--shell-text-body:#a5a5a5;--shell-text-secondary:#959595;--shell-text-meta:#8b8b8b}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-text-primary:#fff;--shell-text-lead:#d2d2d2;--shell-text-body:#a5a5a5;--shell-text-secondary:#959595;--shell-text-meta:#8b8b8b}}
 
 /* Actual computed scheme is required by browser/assistive technology and DX capture. */
 html[data-site-shell]{color-scheme:light}
@@ -261,3 +261,10 @@ html[data-site-shell] main :is(.reading,.record-head) :is(.eyebrow,.status){font
 html[data-site-shell] main .reading .eyebrow{margin-bottom:12px}
 html[data-site-shell][lang=zh-CN] main :is(.reading,.record-head) :is(h1,h2,h3){line-height:1.35;letter-spacing:0}
 html[data-site-shell][lang=zh-CN][data-theme=dark] main :is(.reading,.record-head,.collection-feature,.collection-intro) :is(h1,h2,h3,p.intro-copy,p.lede){font-weight:400}
+
+/* Use the editorial ramp on the hero too. Keep utility controls independent. */
+#home-view .headline,#about-view .identity h1{color:var(--shell-text-primary)}
+#home-view .description,#about-view .bio{color:var(--shell-text-body)}
+#home-view :is(.eyebrow,.description .signature,.entry small,.copyright){color:var(--shell-text-meta)}
+#about-view .role{color:var(--shell-text-lead)}
+html[data-site-shell] .trip-preview :is(.eyebrow,.status){color:var(--shell-text-secondary)}

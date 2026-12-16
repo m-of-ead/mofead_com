@@ -49,3 +49,6 @@ Use one accent for rollover labels and icons. Action motion must preserve the hi
 - [ ] Compare the same article on phone and desktop, both themes. Read H1, lead, body, sources in descending contrast and size. Check the question or pull quote as its own typographic role with room before the following heading. Keep small copy above 4.5:1. Chinese dark text stays regular.
 - [ ] Match the homepage mesh at every width (866 below 500 CSS px, 1,946 otherwise). Share perspective, surface lighting and the two-lap Möbius path. Scale the projection uniformly and preserve a minimum subpixel radius. Inspect idle, drag, scatter and return. Both loops should stay open while idle.
 - [ ] Measure alpha-weighted coverage for subpixel dots and verify real screenshots. Never use a point-count cap as a proxy for visual density.
+
+## 046B — verify separation as well as contrast
+- [ ] Compare actual headline, standfirst, paragraph and metadata on both themes. For the neutral palette, adjacent sRGB channel differences must reach 40, 36 and 22 respectively. Check at least 84 steps between hero headline and description and 22 between description and signature. Retain 4.5:1 against the painted surface for small copy.
