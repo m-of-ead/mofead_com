@@ -22,3 +22,5 @@ About uses a portrait event badge with a centered clip, head, shoulders and a si
 Exploration uses a sphere, AI a tilted infinity ribbon and Design an isometric cube. The shared navigation keeps the localized text as the accessible name. Use a 44 px interaction height and at least 6 px between glyph and text. Check both menus and narrow desktop at 761 px, including actual dark Chinese font weight and first-tap mobile navigation. On the homepage, mouse dwell or visible keyboard focus previews the target in place. Leaving resumes automatic play. Touch links remain single tap; reduced motion skips retargeting.
 
 The ribbon has a figure-eight projection with a half twist and separated crossing in 3D. Slow pitch and yaw keep both openings visible at rest. Test navigation retargeting, drag, random flow and motion reduction together.
+
+When motion preference changes, cancel pending navigation intent and clear the pin/blend immediately; the reduced-motion renderer also clears motion state defensively. Inspect runtime state and compare frozen canvas pixels before and after hovering a new category, not only the previous rendered frame's debug snapshot.

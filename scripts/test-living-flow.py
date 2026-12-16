@@ -166,9 +166,13 @@ try:
   wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
   snap(page,'nav-761-zh')
   page.keyboard.press('Tab');wait(page,"__mofead.flowStats.pinned==='cube'")
-  page.emulate_media(reduced_motion='reduce');page.wait_for_timeout(180)
-  page.locator('.desktop-nav a').first.hover();page.wait_for_timeout(240)
-  assert stats(page)['pinned'] is None
+  page.emulate_media(reduced_motion='reduce')
+  wait(page, "matchMedia('(prefers-reduced-motion: reduce)').matches && __mofead.flowStats.pinned===null && __mofead.flowStats.blend===0")
+  page.wait_for_timeout(200)
+  frozen_frames=page.evaluate('__mofead.frames');frozen_pixels=capture_motion(page)
+  page.locator('.desktop-nav a').first.hover();page.wait_for_timeout(300)
+  assert stats(page)['pinned'] is None and stats(page)['blend']==0
+  assert page.evaluate('__mofead.frames')==frozen_frames and capture_motion(page)==frozen_pixels
   c.close()
   # A real mobile tap must navigate on the first activation, not become a hover-only gate.
   c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block')

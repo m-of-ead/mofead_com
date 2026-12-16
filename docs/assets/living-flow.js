@@ -97,8 +97,9 @@
   let pinned=null,blend=0;
   // Retarget from the pixels currently on screen, including when hovering during dispersion.
   function preview(name){
+   if(!name){pinned=null;return}
+   if(dragging||!['sphere','mobius','cube'].includes(name))return;
    pinned=name;
-   if(!name||dragging)return;
    if(seq.shape===name&&age<seq.hold){age=0;return}
    for(const p of model)p.from=p.screen;
    queue.length=0;
@@ -117,6 +118,7 @@
    w=Math.max(1,width);h=Math.max(1,height);top=clamp(upper,0,h);bottom=clamp(lower,top,h);const next=w<500?13:19;if(next!==n){n=next;model=points(n);dust(model,seq.seed);active.clear()}targets=[];
   }
   function draw(t,theme,color,reduced=false){
+   if(reduced){pinned=null;blend=0;active.clear()}
    const ah=bottom-top;ctx.clearRect(0,top,w,ah);if(ah<16||!model.length)return;
    const dt=Math.max(0,t-prev);prev=t;
    if(!dragging&&!reduced){
@@ -230,7 +232,7 @@
     active.set(p.id,{time:t,angle,force:(mobile?55:105)*(.3+.7*falloff)*(.65+.55*hash(seed*731)),seed,group});count++}
    return count;
   }
-  return {resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return stats}};
+  return {resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return {...stats,pinned,blend,dragging}}};
  }
  global.MofeadLivingFlow=Object.freeze({create});
 })(globalThis);

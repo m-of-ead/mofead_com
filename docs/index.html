@@ -215,13 +215,15 @@ function stop(){clearPreview();if(raf)cancelAnimationFrame(raf);raf=0;last=0;dow
 // Preview a section on deliberate hover or keyboard focus. Keep native links, including touch.
 let hoverTimer=0;
 function clearPreview(){
- clearTimeout(hoverTimer);flow?.preview(null);
+ clearTimeout(hoverTimer);hoverTimer=0;flow?.preview(null);
 }
 for(const link of document.querySelectorAll('.desktop-nav .living-nav-link')){
  const form=link.querySelector('[data-form]')?.dataset.form;
  function suggest(){
   clearTimeout(hoverTimer);
+  if(reduce.matches){clearPreview();return}
   hoverTimer=setTimeout(()=>{
+   hoverTimer=0;
    if(form&&visible&&!home.hidden&&!document.hidden&&!reduce.matches&&!down)flow?.preview(form);
   },140);
  }
