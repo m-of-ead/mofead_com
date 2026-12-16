@@ -48,8 +48,11 @@ try:
    sig=page.locator('#home-view .description .signature')
    assert sig.evaluate("""s=>{
     const all=s.getAnimations({subtree:true}),a=all.find(v=>v.animationName==='letterFlip');
-    if(!a||a.effect.getTiming().iterations!==Infinity||!all.some(v=>v.animationName==='numberFlip'))return false;
+    if(!a||a.effect.getTiming().iterations!==Infinity||!all.some(v=>v.animationName==='alternateFlip'))return false;
     const glyph=s.querySelector('i');
+    if(![...s.querySelectorAll('i')].every(i=>/[a-z]/i.test(i.dataset.letter)
+      ? /^[a-z]$/i.test(i.dataset.alternate)&&i.dataset.letter!==i.dataset.alternate
+      : i.dataset.alternate===''))return false;
     const measure=t=>{for(const v of all)v.currentTime=t;return [s.offsetHeight,getComputedStyle(glyph,'::after').transform,getComputedStyle(s).opacity]};
     const x=measure(2500),y=measure(7100),z=measure(9500);
     return x[0]===y[0]&&y[0]===z[0]&&x[1]!==y[1]&&x[1]===z[1]&&y[2]==='1'&&s.textContent===s.dataset.en
@@ -80,6 +83,19 @@ try:
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('#home-view .description .signature').evaluate("s=>s.getAnimations().length===0 && getComputedStyle(s).opacity==='1'")
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
+   # Verify title and arrow use the same accent as the tested pill.
+   row=page.locator('#living-home .living-row:visible').first
+   for mode in ('light','dark'):
+    page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
+    row.locator('h2 a').hover(timeout=6000)
+    page.wait_for_timeout(380)
+    assert row.evaluate("""r=>{
+     const ctx=document.createElement('canvas').getContext('2d');
+     const norm=v=>(ctx.fillStyle=v.trim(),ctx.fillStyle);
+     const accent=norm(getComputedStyle(r).getPropertyValue('--shell-accent'));
+     return ['.living-title-text','.living-row-arrow'].every(q=>norm(getComputedStyle(r.querySelector(q)).color)===accent)
+    }"""),(width,mode)
+    row.screenshot(path=str(out/f'{width}-{mode}-highlight.png'))
    c.close()
   print("PASS responsive line masks, title restoration, native transfer and motion preference",flush=True)
   # Narrow desktop, including longer translated labels and keyboard-only selection.
@@ -96,6 +112,7 @@ try:
   wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
   page.wait_for_selector('#home-view .flap-strip i',state='attached')
   page.locator('#home-view .signature').evaluate("s=>{for(const a of s.getAnimations({subtree:true})){a.pause();a.currentTime=2600}}")
+  assert page.locator('#home-view .flap-strip i').evaluate_all("tiles=>tiles.every(t=>/^[一-鿿]?$/.test(t.dataset.alternate))")
   page.screenshot(path=str(out/'zh-loop.png'))
   snap(page,'nav-761-zh')
   page.keyboard.press('Tab');wait(page,"__mofead.flowStats.pinned==='cube'")

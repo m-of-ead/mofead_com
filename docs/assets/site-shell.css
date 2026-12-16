@@ -162,13 +162,13 @@ html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-h
  html body :is(button,a[role=button],.primary,.links a,.qr-action,.return-link,.project-link,.library-entry a,.living-home-link a,select):not(:disabled,[aria-disabled=true],.menu-item,.icon-button,.language):hover{
   translate:0 -2px;box-shadow:none
  }
- html body :is(.site-header .icon-button,.site-header button,.menu-item,.living-mobile-nav a,.search-results a):not(:disabled,[aria-disabled=true]):hover{color:var(--shell-focus);background-color:var(--action-tint)}
+ html body :is(.site-header .icon-button,.site-header button,.menu-item,.living-mobile-nav a,.search-results a):not(:disabled,[aria-disabled=true]):hover{color:var(--shell-accent);background-color:var(--action-tint)}
  html body .site-header :is(.icon-button,button):not(:disabled):hover>svg{color:var(--shell-accent);transform:scale(1.09)}
  
  html[data-site-shell] body main .links a.primary:hover,html body :is(.qr-action.primary,.primary):not(:disabled,[aria-disabled=true]):hover{background-color:var(--shell-accent);color:var(--action-ink)}
  html[data-site-shell] body main :is(.feature,.library-row,.experiment-row,.related) .links a:not(.primary):hover,
- html body :is(.locale-empty button,.site-search-dialog button,.living-reset,.social):not(:disabled,[aria-pressed=true]):hover{color:var(--shell-focus);background-color:var(--action-tint)}
- html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a):hover{color:var(--shell-focus)}
+ html body :is(.locale-empty button,.site-search-dialog button,.living-reset,.social):not(:disabled,[aria-pressed=true]):hover{color:var(--shell-accent);background-color:var(--action-tint)}
+ html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a):hover{color:var(--shell-accent)}
 }
 html body :is(button,a[role=button],.primary,.links a,.icon-button,.qr-action,.return-link,.project-link,.library-entry a,.living-mobile-nav a):not(:disabled,[aria-disabled=true]):active{translate:0 0;box-shadow:inset 0 2px 5px #0002,inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
 @media(prefers-reduced-motion:reduce){
@@ -179,7 +179,7 @@ html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row
  transition:color .18s ease,text-underline-offset .2s var(--action-ease)
 }
 html body :is(.reading a,.record-head a,footer a){text-underline-offset:.18em}
-html body :is(.reading a,.record-head a,footer a):focus-visible{color:var(--shell-focus);outline:2px solid currentColor;outline-offset:3px}
+html body :is(.reading a,.record-head a,footer a):focus-visible{color:var(--shell-accent);outline:2px solid currentColor;outline-offset:3px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  html body :is(.reading a,.record-head a,footer a):hover{text-underline-offset:.32em}
 }
@@ -211,7 +211,7 @@ html body :is(main,footer) a:focus-visible{outline:2px solid var(--shell-focus);
 @media(hover:hover){
  html body :is(main,footer) a:has(>span[aria-hidden=true]:last-child):not(.primary):hover,
  html body :is(.living-row h2,.living-home-link,.library-entry) a:hover{
-  box-shadow:none;color:var(--shell-focus);text-underline-offset:.32em
+  box-shadow:none;color:var(--shell-accent);text-underline-offset:.32em
  }
  html[data-site-shell] body main a.primary:hover,html body :is(.qr-action.primary,.primary):enabled:hover{
   background:var(--shell-accent);color:var(--action-ink);text-shadow:none;opacity:1;box-shadow:none

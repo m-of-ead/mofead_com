@@ -47,16 +47,16 @@
   animation:letterFlip 7s calc(.62s + var(--delay)) cubic-bezier(.3,.6,.26,1) infinite backwards
  }
  .flap-strip i::after{content:attr(data-letter)}
- .flap-strip i::before{content:attr(data-number);animation-name:numberFlip;display:grid;place-content:center;scale:var(--fit) 1;font-size:.82em;text-align:center;line-height:1.82;color:var(--shell-accent)}
+ .flap-strip i::before{content:attr(data-alternate);animation-name:alternateFlip;display:grid;place-content:center;scale:var(--fit) 1;font-size:1em;text-align:center;line-height:inherit;color:var(--shell-accent)}
  @keyframes letterFlip{
-  0%,3%{transform:rotateX(-90deg)}
-  7%,82%{transform:rotateX(0deg)}
-  86%,100%{transform:rotateX(90deg)}
+  0%,4%{transform:rotateX(-90deg)}
+  8%,81%{transform:rotateX(0deg)}
+  85%,100%{transform:rotateX(90deg)}
  }
- @keyframes numberFlip{
-  0%,86%{transform:rotateX(-90deg)}
-  1.4%,87.5%{transform:rotateX(0deg)}
-  3%,85.99%,89%,100%{transform:rotateX(90deg)}
+ @keyframes alternateFlip{
+  0%,85%{transform:rotateX(-90deg)}
+  1.3%,2.7%,86.3%,87.7%{transform:rotateX(0deg)}
+  4%,84.99%,89%,100%{transform:rotateX(90deg)}
  }
  [data-intro=home] .home-end{animation:rise044 .5s .65s var(--settle) backwards}
  [data-intro]:not([data-intro=home]) main :is(.living-kicker,.collection-intro>.eyebrow,.locale-empty>.locale-kicker){animation:clear044 .38s .07s backwards}

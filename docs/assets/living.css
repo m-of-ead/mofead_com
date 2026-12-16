@@ -46,7 +46,7 @@ html[data-theme=dark] .living-page{--living-line:#404040;--living-muted:#a3a3a3;
 .living-row h2 a .living-row-arrow{width:20px;height:20px;flex:none;margin-top:.24em;color:var(--library-secondary)}
 .living-row h2 a:hover{text-decoration:none}
 .living-row h2 a:hover .living-title-text{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.living-row h2 a:hover .living-row-arrow{color:var(--shell-focus)}
+.living-row h2 a:hover .living-row-arrow{color:var(--shell-accent)}
 .living-row p.living-summary{max-width:76ch;color:var(--library-body);font-size:15px;line-height:1.75;margin:10px 0 0;overflow-wrap:anywhere}
 .living-row p.living-status{max-width:76ch;color:var(--library-meta);font-size:12px;line-height:1.65;margin:10px 0 0}
 .living-main .living-list+p,.living-home-link{margin:24px 0 0;color:var(--library-secondary);font-size:14px}

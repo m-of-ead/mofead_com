@@ -129,14 +129,19 @@
    slot.remove();line.classList.remove('flipping');
    if(reduce.matches||!line.offsetWidth||line.firstChild?.nodeType!==3)return;
    const node=line.firstChild,chars=Array.from(node.data),rect=line.getBoundingClientRect();
-   const range=document.createRange(),digitWidth=parseFloat(getComputedStyle(line).fontSize)*.56;let i=0;
+   const range=document.createRange(),em=parseFloat(getComputedStyle(line).fontSize);let i=0;
    slot.replaceChildren();
    for(const [j,c] of chars.entries()){
     range.setStart(node,i);i+=c.length;range.setEnd(node,i);
     if(!c.trim())continue;
     const box=range.getBoundingClientRect(),tile=document.createElement('i');
-    tile.style.setProperty('--fit',Math.min(1,box.width/digitWidth));
-    tile.dataset.letter=c;tile.dataset.number=String((j*7+3)%10);
+    // Keep each intermediate face in the source script and letter case.
+    const han=/\p{Script=Han}/u.test(c),upper=/[A-Z]/.test(c);
+    const pool=han?'始终好奇探索不止':upper?'AEFHKNPRST':'abcdefghknopqrstuvxyz';
+    const faces=pool.replace(c,'');
+    tile.dataset.letter=c;
+    tile.dataset.alternate=/\p{L}/u.test(c)?faces[(j*7+3)%faces.length]:'';
+    tile.style.setProperty('--fit',Math.min(1,box.width/(em*(han?1:upper ? .79 : .67))));
     tile.style.left=(box.left-rect.left)+'px';tile.style.width=box.width+'px';
     tile.style.setProperty('--delay',Math.round(600*j/Math.max(1,chars.length-1))+'ms');
     slot.append(tile);
