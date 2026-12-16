@@ -1,4 +1,4 @@
-/* 043E — Möbius. One persistent set of round points in 3D. */
+/* 043F — Navigation forms. One persistent set of round points in 3D. */
 (function(global){
  'use strict';
  const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x,0,1);return x*x*x*(10+x*(-15+6*x))};
@@ -26,23 +26,34 @@
   }
  }
  return out}
+ // A figure-eight centerline in projection. The crossing branches are 1.36 units apart in 3D.
+ // Rotate the local transverse frame by half a turn per lap to connect the two edges.
  function bandPoint(u,v){
-  const x=Math.cos(u),y=Math.sin(u),a=Math.cos(u/2),b=Math.sin(u/2);
-  const r=1.13+.565*v*a;
-  return [r*x,r*y,.565*v*b+.28*Math.sin(2*u+.5)];
+  const x=Math.cos(u),y=Math.sin(u),c2=x*x-y*y;
+  const dx=-1.42*y,dy=1.52*c2,dz=.68*x;
+  const flat=Math.hypot(dx,dy),speed=Math.hypot(flat,dz);
+  const nx=-dy/flat,ny=dx/flat;
+  const twist=.5*u+.12,side=.293*v*Math.cos(twist),lift=.293*v*Math.sin(twist);
+  return [1.42*x+nx*side-ny*dz/speed*lift,
+          1.52*x*y+ny*side+nx*dz/speed*lift,
+          .68*y+flat/speed*lift];
+ }
+ function pose(shape){
+  if(shape==='mobius')return turn(turn([0,0,0,1],.09,.065,0),0,0,-.21);
+  return turn(turn([0,0,0,1],0,.68,0),-.43,0,0);
  }
  function ribbonFrame(model,rotate,unit,cam,t){
   // Track the moving bounding box so the twist never pulls the silhouette off center.
   let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
   for(const p of model){
-   const u=p.phase+t*.32;
+   const u=p.phase+t*.52;
    const [a,b,c]=rotate(...bandPoint(u,p.cross));
    const f=unit*cam/(cam-c);
    p.rx=a*f;p.ry=b*f;p.rz=c;
    left=Math.min(left,p.rx);right=Math.max(right,p.rx);
    low=Math.min(low,p.ry);high=Math.max(high,p.ry);
    // A short traveling crest follows the same surface continuously over the half twist.
-   p.signal=Math.pow(.5+.5*Math.cos(.5*u-.84*t),32);
+   p.signal=Math.pow(.5+.5*Math.cos(u-1.32*t),14);
   }
   return [(left+right)/2,(low+high)/2];
  }
@@ -83,6 +94,17 @@
   }
   let ribbonTime=0,aligned=false;
   let seq=sequence('cube','mobius'),age=0,prev=0,dragging=false,vx=0,vy=0,rotation=0;
+  let pinned=null,blend=0;
+  // Retarget from the pixels currently on screen, including when hovering during dispersion.
+  function preview(name){
+   pinned=name;
+   if(!name||dragging)return;
+   if(seq.shape===name&&age<seq.hold){age=0;return}
+   for(const p of model)p.from=p.screen;
+   queue.length=0;
+   seq=sequence(name,following(name));age=0;aligned=false;blend=1;
+   q=pose(name);ribbonTime=0;vx=vy=0;active.clear();dust(model,seq.seed);
+  }
   function grab(){dragging=true;vx=vy=0}
   function move(dx,dy,seconds){
    const scale=3.4/Math.max(130,Math.min(w*.79,(bottom-top)*.92));
@@ -98,7 +120,8 @@
    const ah=bottom-top;ctx.clearRect(0,top,w,ah);if(ah<16||!model.length)return;
    const dt=Math.max(0,t-prev);prev=t;
    if(!dragging&&!reduced){
-    age+=dt;
+    if(!pinned)age+=dt;
+    blend=Math.max(0,blend-dt/.92);
     if(age>=seq.hold+seq.release+seq.drift+seq.gather){
      age=0;seq=sequence(seq.next,following(seq.next));dust(model,seq.seed);aligned=false;
     }
@@ -109,7 +132,7 @@
     if(scattered&&!aligned){
      aligned=true;
      if(seq.next==='mobius'){
-      q=turn(turn([0,0,0,1],range(.65,.88),0,0),0,0,range(-.5,-.2));
+      q=pose('mobius');
       ribbonTime=0;
      }else if(seq.shape==='mobius'){
       q=turn(turn([0,0,0,1],0,range(.35,.85),0),-.43,0,0);
@@ -118,7 +141,7 @@
     if((scattered?seq.next:seq.shape)==='mobius'){
      ribbonTime+=dt;
      // A small change in inclination reveals the twist without ever flattening the default view.
-     q=turn(q,(-vy+.092*Math.cos(ribbonTime*.58))*dt,(vx+.14*Math.sin(ribbonTime*.42))*dt,spin*.31);
+     q=turn(q,(-vy+.088*Math.cos(ribbonTime*.82))*dt,(vx+.092*Math.cos(ribbonTime*.74))*dt,.05*Math.sin(ribbonTime*.83)*dt);
     }else q=turn(q,-vy*dt,spin+vx*dt,0);
     vx*=Math.exp(-4.4*dt);vy*=Math.exp(-4.4*dt);
    }
@@ -145,10 +168,10 @@
     let px,py,c,facing,alpha,radius;
     if(ribbon){
      px=centerX+p.rx-ox;py=centerY+p.ry-oy;c=p.rz;
-     const depth=clamp((c+1.6)/3.2,0,1);
+     const depth=clamp((c+1.1)/2.2,0,1);
      facing=depth;
-     alpha=clamp(.19+.72*depth+.28*p.signal+.07*p.cross,.15,1);
-     radius=clamp(unit*(mobile?.014:.0105),.95,1.8)*(.75+.45*depth+.23*p.signal);
+     alpha=clamp(.20+.69*depth+.32*p.signal+.06*p.cross,.12,1);
+     radius=clamp(unit*(mobile?.0125:.009),.87,1.65)*(.75+.45*depth+.23*p.signal);
     }else{
      const [a,b,z]=m?rotate(p.sx*sphereRadius,p.sy*sphereRadius,p.sz*sphereRadius):rotate(p.x,p.y,p.z);
      c=z;
@@ -175,18 +198,28 @@
      alpha+=(lightness-alpha)*f;
      radius+=(.65+.85*p.depth**3-radius)*f;
     }
+    if(blend&&p.from&&!reduced){
+     const k=ease((1-blend-p.release*.46)/(1-p.release*.46));
+     const [startX,startY,startAlpha,startRadius]=p.from;
+     const bend=k*(1-k)*p.bend*.27;
+     const dx=px-startX,dy=py-startY;
+     px=clamp(startX+dx*k-dy*bend,4,w-4);
+     py=clamp(startY+dy*k+dx*bend*Math.min(1,ah/w),top+4,bottom-4);
+     alpha=startAlpha+(alpha-startAlpha)*k;
+     radius=startRadius+(radius-startRadius)*k;
+    }
     targets.push({id:p.id,x:px,y:py,z:c,facing});let dx=0,dy=0;const hit=active.get(p.id);
     if(hit){const age=Math.max(0,t-hit.time),amp=ease(age/.62)*(1-ease((age-.74)/2.88)),d=hit.force*amp,curl=Math.sin(age*2.7+hit.seed*TAU)*9*amp;
      dx=Math.cos(hit.angle)*d-Math.sin(hit.angle)*curl;dy=Math.sin(hit.angle)*d+Math.cos(hit.angle)*curl;
      let f=1;if(dx>0)f=Math.min(f,(w-4-px)/dx);else if(dx<0)f=Math.min(f,(px-4)/-dx);if(dy>0)f=Math.min(f,(bottom-4-py)/dy);else if(dy<0)f=Math.min(f,(py-top-4)/-dy);f=clamp(f,0,1);dx*=f;dy*=f;
      const dis=Math.hypot(dx,dy);maxDisplacement=Math.max(maxDisplacement,dis);sum+=dis;scattered++;groups.add(hit.group)
     }else ordered++;
-    const xx=px+dx,yy=py+dy;minx=Math.min(minx,xx-radius);maxx=Math.max(maxx,xx+radius);miny=Math.min(miny,yy-radius);maxy=Math.max(maxy,yy+radius);
+    const xx=px+dx,yy=py+dy;p.screen=[xx,yy,alpha,radius];minx=Math.min(minx,xx-radius);maxx=Math.max(maxx,xx+radius);miny=Math.min(miny,yy-radius);maxy=Math.max(maxy,yy+radius);
     const index=clamp(Math.round(alpha*15),1,15);buckets[index].push(xx,yy,radius);
    }
    ctx.fillStyle=light?'#d44822':(color||'#ff633a');for(let i=1;i<16;i++){const b=buckets[i];if(!b.length)continue;ctx.globalAlpha=i/15;ctx.beginPath();for(let k=0;k<b.length;k+=3){ctx.moveTo(b[k]+b[k+2],b[k+1]);ctx.arc(b[k],b[k+1],b[k+2],0,TAU)}ctx.fill()}ctx.globalAlpha=1;
    const trackSample=targets.reduce((best,p)=>p.facing>.4&&(!best||Math.hypot(p.x-centerX,p.y-centerY)<Math.hypot(best.x-centerX,best.y-centerY))?p:best,null)||targets[Math.floor(targets.length/2)];
-   stats={nextShape:seq.next,shape:stage==='form'?shape:stage,stage,centerX,centerY,dragging,orientation:q.slice(),
+   stats={pinned,blend,nextShape:seq.next,shape:stage==='form'?shape:stage,stage,centerX,centerY,dragging,orientation:q.slice(),
     holdSeconds:seq.hold,transitionSeconds:seq.release+seq.drift+seq.gather,rotation,markShape:'circle',pointCount:model.length,dashCount:ordered,particleCount:scattered,activeCount:active.size,impulseCount:groups.size,maxDisplacement,meanDisplacement:scattered?sum/scattered:0,trackSample,fitBounds:{minx,miny,maxx,maxy,top,bottom,w,h}};
   }
   function burst(x,y,t){
@@ -197,7 +230,7 @@
     active.set(p.id,{time:t,angle,force:(mobile?55:105)*(.3+.7*falloff)*(.65+.55*hash(seed*731)),seed,group});count++}
    return count;
   }
-  return {resize,draw,burst,grab,move,end,clear(){active.clear();end(true)},get stats(){return stats}};
+  return {resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return stats}};
  }
  global.MofeadLivingFlow=Object.freeze({create});
 })(globalThis);

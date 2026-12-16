@@ -113,3 +113,18 @@ html[data-site-shell] .library-group{padding-block:32px;border-color:var(--shell
 html[data-site-shell] .editorial-question{border-color:var(--shell-line);border-radius:16px}
 html[data-site-shell] .editorial-question p:last-child{font-size:clamp(18px,2vw,28px);line-height:1.5;color:var(--shell-text-body)}
 html[lang=zh-CN][data-theme=dark] :is(.locale-empty,.collection-intro,.record-head,.reading) :is(h1,h2,h3,p){font-weight:400}
+
+/* Match the navigation silhouettes to the homepage particle surfaces. */
+.site-header .living-nav-link{gap:7px}
+.site-header .living-nav-link .nav-form{width:20px;height:20px;display:block;flex:none}
+#mobile-panel .living-mobile-nav a{gap:10px}
+#mobile-panel .living-mobile-nav .nav-form{width:22px;height:22px}
+.site-header .living-nav-link:is(:hover,:focus-visible,[aria-current=page]) .nav-form,
+#mobile-panel .living-mobile-nav a:is(:hover,:focus-visible,[aria-current=page]) .nav-form{color:var(--shell-focus)}
+@media(min-width:761px) and (max-width:880px){
+ header.site-header{padding-inline:24px;gap:12px}
+ .site-header .desktop-nav{gap:16px}
+ .site-header .living-nav-link{gap:6px}
+ .site-header .header-right{gap:8px}
+}
+:root[lang=zh-CN][data-theme=dark] .site-header .living-nav-link{font-weight:400}

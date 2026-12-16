@@ -119,6 +119,29 @@ try:
     # Repeated taps do not restart the field or let the particle budget grow unbounded.
     tap();page.wait_for_timeout(180);tap();page.wait_for_timeout(350)
     repeated=stats(page);assert 0<repeated['activeCount']<=700 and repeated['particleCount']<=700,repeated;check_bounds(repeated)
+    def nav_check():
+     target='.living-mobile-nav a' if mobile else '.desktop-nav .living-nav-link'
+     assert page.locator(target).evaluate_all("""links=>links.length===3 && links.every((a,i)=>{
+      const icon=a.querySelector('svg.nav-form'),label=a.querySelector('span'),box=a.getBoundingClientRect();
+      const x=icon.getBoundingClientRect(),y=label.getBoundingClientRect();
+      return icon.dataset.form===['sphere','mobius','cube'][i] && icon.getAttribute('aria-hidden')==='true' &&
+       a.pathname===['/explore/','/ai/','/design/'][i] && box.height>=44 && x.width>=18 && y.left-x.right>=6 &&
+       Math.abs(x.top+x.height/2-y.top-y.height/2)<1.5 && box.right<=innerWidth && box.left>0;
+     })""")
+    if mobile:
+     page.locator('#menu-toggle').tap()
+     nav_check();images['menu']=snap(page,name+'-menu')
+     page.locator('#menu-toggle').tap()
+    else:
+     nav_check()
+     for shape in ('sphere','mobius','cube'):
+      page.locator('.desktop-nav [data-form="'+shape+'"]').hover()
+      wait(page,"__mofead.flowStats.pinned==='"+shape+"'&&__mofead.flowStats.blend===0")
+      assert stats(page)['shape']==shape
+      check_bounds(stats(page))
+      if shape=='mobius':images['hover']=snap(page,name+'-hover')
+     page.mouse.move(10,150)
+     wait(page,"!__mofead.flowStats.pinned")
     page.goto(origin+'/#about');assert page.locator('#about-view').is_visible()
     f=page.evaluate('window.__mofead.frames');page.wait_for_timeout(200);assert page.evaluate('window.__mofead.frames')==f
     page.goto(origin+'/#home');wait(page,'window.__mofead.flowStats.dashCount>500')
@@ -130,6 +153,30 @@ try:
     assert not errors,errors
     results.append({'case':name,'width':width,'height':height,'theme':theme,'input':'touch' if mobile else 'mouse','baselineDashes':baseline['dashCount'],'scatteredParticles':dispersed['particleCount'],'maxDisplacement':dispersed['maxDisplacement'],'settledParticles':settled['particleCount'],'repeatedActive':repeated['activeCount'],'screenshotDigests':images})
     context.close()
+  # Narrow desktop, including longer translated labels and keyboard-only selection.
+  c=browser.new_context(viewport={'width':761,'height':820},service_workers='block')
+  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+  c.add_init_script("localStorage.setItem('mofead-language','zh');localStorage.setItem('mofead-theme-mode','dark')")
+  page=c.new_page();page.goto(origin+'/');page.evaluate('document.fonts.ready')
+  assert page.locator('html').get_attribute('lang')=='zh-CN'
+  assert page.locator('html').get_attribute('data-theme')=='dark'
+  assert page.locator('.desktop-nav a').first.evaluate("e=>getComputedStyle(e).fontWeight")=='400'
+  assert page.evaluate("""()=>{const brand=document.querySelector('.site-header .brand').getBoundingClientRect(),nav=document.querySelector('.desktop-nav').getBoundingClientRect();return nav.width>0&&nav.left-brand.right>=10&&document.querySelector('.desktop-tools').getBoundingClientRect().right<=innerWidth}""")
+  page.locator('.desktop-nav a').first.focus();page.keyboard.press('Tab')
+  wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
+  snap(page,'nav-761-zh')
+  page.keyboard.press('Tab');wait(page,"__mofead.flowStats.pinned==='cube'")
+  page.emulate_media(reduced_motion='reduce');page.wait_for_timeout(180)
+  page.locator('.desktop-nav a').first.hover();page.wait_for_timeout(240)
+  assert stats(page)['pinned'] is None
+  c.close()
+  # A real mobile tap must navigate on the first activation, not become a hover-only gate.
+  c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
+  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+  page=c.new_page();page.goto(origin+'/');page.locator('#menu-toggle').tap()
+  page.locator('.living-mobile-nav [data-form="mobius"]').tap()
+  page.wait_for_url(origin+'/ai/');assert page.locator('h1').is_visible()
+  c.close()
   # Static fallback must be visible without JS; dot geometry is preserved.
   c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
   page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()

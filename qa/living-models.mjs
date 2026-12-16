@@ -17,6 +17,8 @@ for(const p of ['index.html','networking/index.html',...lib.records.map(r=>'expl
  // Search fields in page content keep their visible labels. The navigation uses an icon.
  const header=page.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
  assert(header?.includes('class="icon-button site-search"')&&!header.includes('>Search</span>'),p);
+ const formIcons=[...page.matchAll(/<svg class="nav-form" data-form="(sphere|mobius|cube)"/g)];
+ assert.equal(formIcons.map(m=>m[1]).join(','),'sphere,mobius,cube,sphere,mobius,cube',p);
  const entries=[...page.matchAll(/<a [^>]*href="[^"]*#about"[^>]*>(?:<span class="entry">)?(<svg.*?<\/svg>)/g)];
  assert(entries.length>=2 && entries.every(m=>m[1]===glyph),'Inconsistent About entry in '+p);
 }

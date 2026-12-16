@@ -17,3 +17,8 @@ Regression rules: allocate device pixels for the usable band only (up to 3x, 12 
 The first three forms are cube, Möbius strip and sphere. Shuffle the next groups of three without immediate repeats. Keep the 043D dust intervals, point budget, tap, drag and reduced motion. Each lane travels twice around the strip to return to its starting side. A traveling bright region traces that path. Reframe during full dispersal only. Browser checks capture the strip at two times and verify that every point survives assembly.
 
 About uses a portrait event badge with a centered clip, head, shoulders and a single line. Verify all navigation, mobile, profile and entry variants against the shared glyph, including generated pages.
+
+## 043F — Linked navigation and double loop
+Exploration uses a sphere, AI a tilted infinity ribbon and Design an isometric cube. The shared navigation keeps the localized text as the accessible name. Use a 44 px interaction height and at least 6 px between glyph and text. Check both menus and narrow desktop at 761 px, including actual dark Chinese font weight and first-tap mobile navigation. On the homepage, mouse dwell or visible keyboard focus previews the target in place. Leaving resumes automatic play. Touch links remain single tap; reduced motion skips retargeting.
+
+The ribbon has a figure-eight projection with a half twist and separated crossing in 3D. Slow pitch and yaw keep both openings visible at rest. Test navigation retargeting, drag, random flow and motion reduction together.
