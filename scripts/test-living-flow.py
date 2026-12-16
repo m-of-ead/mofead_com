@@ -30,14 +30,16 @@ try:
     # Keep real input and rendering. Drive the animation clock only between screenshots.
     context.add_init_script("""{
       const raf=window.requestAnimationFrame.bind(window);
-      let tick=1, callback, paused=false;
+      let tick=1, callback, paused=false, generation=0;
       window.requestAnimationFrame=fn=>{
        if(fn.name!=='loop')return raf(fn);
        callback=fn;
-       return raf(()=>{if(!paused) fn(tick+=1000/60)});
+       if(paused)return -1;
+       const id=generation;
+       return raf(()=>{if(!paused&&id===generation) fn(tick+=1000/60)});
       };
       window.stepTo=(shape,extra=0)=>{
-       paused=true;
+       paused=true;generation++;
        for(let i=0;i<650&&__mofead.flowStats.shape!==shape;i++)callback(tick+=50);
        for(let i=0;i<extra;i++)callback(tick+=50);
        if(__mofead.flowStats.shape!==shape) throw Error('Missing stage '+shape);

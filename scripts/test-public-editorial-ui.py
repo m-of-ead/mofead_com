@@ -58,7 +58,7 @@ try:
        select.focus();select.press('ArrowDown');assert select.input_value()!='';select.select_option('')
       form.locator('input[name=q]').fill('mofead-no-matching-record-zz');assert page.locator('.living-row:visible').count()==0
       assert page.locator('[data-living-count]').inner_text().startswith('0 of ')
-      form.get_by_role('button',name='Reset').click();assert page.locator('.living-row:visible').count()==count
+      form.get_by_role('button',name='Reset').click();page.wait_for_function("n=>[...document.querySelectorAll('.living-row')].filter(r=>r.getClientRects().length).length===n",arg=count,timeout=2000);assert page.locator('.living-row:visible').count()==count
       assert form.locator('.living-reset').evaluate("e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.height>=44&&parseFloat(s.borderTopLeftRadius)>=r.height/2&&parseFloat(s.paddingTop)>=8}")
       fit(page);snap(page,name)
       if dx:
