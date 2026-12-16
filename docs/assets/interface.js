@@ -103,7 +103,7 @@
     let [X,Y,A,D]=end?.[i]||to[i];
     if(end){X+=r.left;Y+=r.top}
     const stagger=(i*73%101)/100;
-    // Thin the rear and overlapping dots before the footprint gets small.
+    // Keep matching point IDs throughout the viewport transfer.
     const fade=A===0?easeFlight(clamp01((t-.035-stagger*.29)/.39)):
      a===0?easeFlight(clamp01((t-.14-stagger*.31)/.5)):f;
     return [x+(X-x)*f,y+(Y-y)*f-s*Math.min(90,h*.11),a+(A-a)*fade,d+(D-d)*f];
@@ -174,7 +174,7 @@
   if(!mini||canvas.hidden)return;
   const age=(now-scatter)/1000;
   const burst=reduce.matches||age>=1.4?0:age<.36?1-(1-age/.36)**3:1-easeFlight((age-.36)/1.04);
-  model=mini.project(width,height,innerWidth<500,burst);
+  model=mini.project(width,height,burst);
   ctx.clearRect(0,0,width,height);
   if(enter&&!reduce.matches){
    const k=1-easeFlight(clamp01((now-first)/620));
@@ -244,8 +244,8 @@
   canvas.width=2*width;canvas.height=2*height;ctx.scale(2,2);
   Object.assign(canvas.style,{width:width+'px',height:height+'px',right:style.paddingRight,
    top:(h.offsetTop+(h.offsetHeight-height)/2)+'px'});
-  if(!mini||small!==(height<78)){
-   small=height<78;mini=window.MofeadLivingFlow.miniature(shape,small);
+  if(!mini||small!==(innerWidth<500)){
+   small=innerWidth<500;mini=window.MofeadLivingFlow.miniature(shape,small);
   }
   canvas.setAttribute('aria-label',root.lang==='zh-CN'?'拖动或按方向键旋转，点击散开粒子':shape+' particles. Drag or use arrow keys to rotate. Press to scatter.');
   canvas.dataset.shape=shape;canvas.dataset.points=mini.count;

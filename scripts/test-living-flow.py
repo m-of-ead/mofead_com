@@ -56,7 +56,7 @@ try:
    page.screenshot(path=str(out/f'{width}-shrink.png'))
    wait(page,"!document.querySelector('.particle-flight')")
    assert page.evaluate("['.site-header','.section-trace'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
-   assert page.locator('.section-trace').evaluate("e=>+e.dataset.points>30 && +e.dataset.points<500")
+   assert page.locator('.section-trace').evaluate("e=>+e.dataset.points===(innerWidth<500?866:1946)")
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
    c.close()
@@ -139,7 +139,7 @@ try:
     assert page.evaluate("Math.abs(field.width-field.clientWidth*devicePixelRatio)<=2 && Math.abs(field.height-field.clientHeight*devicePixelRatio)<=2")
     assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && !i.querySelector('path[d="M12 1.5v4"]') && i.innerHTML===icons[0].innerHTML)}""")
     assert page.evaluate("""()=>{const c=document.createElement('canvas').getContext('2d'),root=getComputedStyle(document.documentElement);const norm=v=>(c.fillStyle=v,c.fillStyle);const accent=norm(root.getPropertyValue('--shell-accent').trim());return accent===norm(root.getPropertyValue('--accent').trim()) && accent===__mofead.flowStats.fillColor && accent===norm(getComputedStyle(document.querySelector('.accent-rule')).backgroundColor) && accent===norm(getComputedStyle(document.querySelector('.home-copy .dot')).backgroundColor)}""")
-    assert page.locator('link[href*="site-shell.css?v=045a1"]').count()==1 and page.locator('script[src*="living-flow.js?v=045a1"]').count()==1
+    assert page.locator('link[href*="site-shell.css?v=046a1"]').count()==1 and page.locator('script[src*="living-flow.js?v=046a1"]').count()==1
     b=baseline['fitBounds']
     assert abs((b['miny']+b['maxy'])/2-baseline['centerY'])<2 and baseline['centerY']<(b['top']+b['bottom'])/2
     box=page.locator('#orbit').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2

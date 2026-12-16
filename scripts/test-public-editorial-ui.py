@@ -30,21 +30,22 @@ try:
       page.wait_for_function("""()=>{const c=document.querySelector('.section-trace');return c && (!c.offsetWidth || c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))}""")
       assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('role')==='button' && c.tabIndex===0 && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
       page.wait_for_function("()=>!document.documentElement.dataset.intro")
-      # Small surfaces keep their contour with fewer isolated round samples.
+      # The small view must use every hero point. Check coverage with fractional alpha.
       assert page.locator('.section-trace').evaluate("""c=>{
        if(!c.offsetWidth)return true;
        const count=Number(c.dataset.points),w=c.width,h=c.height;
        const data=c.getContext('2d').getImageData(0,0,w,h).data;
        let min=h,max=0,n=0;for(let i=3;i<data.length;i+=4)if(data[i]>0){
-        const y=Math.floor(i/(4*w));min=Math.min(min,y);max=Math.max(max,y);n++;
+        const y=Math.floor(i/(4*w));min=Math.min(min,y);max=Math.max(max,y);n+=data[i]/255;
        }
-       return count>25&&count<600&&max-min>h*.54&&n<w*h*.45
+       return count===(innerWidth<500?866:1946)&&max-min>h*.54&&n<w*h*.40&&n>w*h*.012
       }"""),name
       trace=page.locator('.section-trace')
       if width in (390,1440) and trace.is_visible():
        expected={'explore':'sphere','ai':'mobius','design':'cube'}[route]
        box=trace.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
        pixels=lambda:trace.evaluate('c=>c.toDataURL()')
+       trace.screenshot(path=str(out/(name+'-rest.png')))
        still=pixels();page.wait_for_timeout(180);assert pixels()!=still,name
        page.mouse.move(x,y);page.mouse.down();before=pixels()
        page.mouse.move(x+box['width']*.26,y-6,steps=4)
@@ -159,6 +160,14 @@ try:
        return [n.tagName,(Math.max(x,y)+.05)/(Math.min(x,y)+.05)]})}""")
      assert any(n=='H1' and v>=7 for n,v in contrast) and all(v>=4.5 for _,v in contrast),(slug,theme,contrast)
      head.screenshot(path=str(out/f'{slug}-{width}-{theme}-header.png'))
+     if slug=='software-for-one':
+      levels=page.evaluate(r'''()=>['.record-head h1','.record-head .intro-copy','.reading #section-1 h2+p','.record-head .status'].map(sel=>{
+       const s=getComputedStyle(document.querySelector(sel));return [Number(s.color.match(/\d+/)[0]),parseFloat(s.fontSize)]
+      })''')
+      assert all((a[0]>b[0] if theme=='dark' else a[0]<b[0]) and a[1]>b[1] for a,b in zip(levels,levels[1:])),levels
+      page.locator('.reading #section-1').first.scroll_into_view_if_needed()
+      page.evaluate("scrollTo(0,document.querySelector('.reading').getBoundingClientRect().top+scrollY-72)")
+      page.screenshot(path=str(out/f'body-{width}-{theme}.png'))
     page.evaluate('document.fonts.ready')
     link=page.locator('.reading #connected a').first
     page.mouse.move(1,1)

@@ -72,9 +72,9 @@ html[data-site-shell] .site-header .brand{color:var(--shell-fg)}
 .site-search-dialog a:focus-visible{outline-offset:-2px}
 
 /* Semantic text roles: use opaque theme tokens, never group opacity for readable content. */
-:root{--shell-text-primary:#111111;--shell-text-body:#343434;--shell-text-secondary:#525252;--shell-text-meta:#686868}
-:root[data-theme=dark]{--shell-text-primary:#f5f5f5;--shell-text-body:#c9c9c9;--shell-text-secondary:#ababab;--shell-text-meta:#969696}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-text-primary:#f5f5f5;--shell-text-body:#c9c9c9;--shell-text-secondary:#ababab;--shell-text-meta:#969696}}
+:root{--shell-text-primary:#111111;--shell-text-lead:#272727;--shell-text-body:#484848;--shell-text-secondary:#595959;--shell-text-meta:#686868}
+:root[data-theme=dark]{--shell-text-primary:#f5f5f5;--shell-text-lead:#dedede;--shell-text-body:#bcbcbc;--shell-text-secondary:#a7a7a7;--shell-text-meta:#969696}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-text-primary:#f5f5f5;--shell-text-lead:#dedede;--shell-text-body:#bcbcbc;--shell-text-secondary:#a7a7a7;--shell-text-meta:#969696}}
 
 /* Actual computed scheme is required by browser/assistive technology and DX capture. */
 html[data-site-shell]{color-scheme:light}
@@ -225,3 +225,39 @@ html body :is(main,footer) a:focus-visible{outline:2px solid var(--shell-focus);
 }
 html body :is(.library-entry,.living-home-link) a:has(>span[aria-hidden=true]:last-child){text-decoration:none}
 html body :is(.library-entry,.living-home-link) a>span:first-child{text-decoration:underline 1px;text-underline-offset:.26em}
+
+/* 046A. Order of emphasis: title, lead, body, supporting material, sources. */
+html[data-site-shell] main :is(.record-head,.reading,.collection-feature,.experiment-row,.library-row,.related,article[data-object-id]) :is(h1,h2,h3){
+ color:var(--shell-text-primary);text-wrap:balance
+}
+html[data-site-shell] .record-head h1{font-size:clamp(42px,5.8vw,96px);line-height:1.06;font-weight:620}
+html[data-site-shell] main .reading h2{font-size:clamp(26px,2.5vw,38px);line-height:1.19;font-weight:600;letter-spacing:-.025em}
+html[data-site-shell] main .reading h3{line-height:1.32}
+html[data-site-shell] main :is(.reading,.record-head,article[data-object-id]) p:not(.eyebrow,.status,.kind,.question,.intro-copy,.summary){
+ color:var(--shell-text-body);font-size:clamp(17px,1.28vw,20px);line-height:1.72;max-width:63ch
+}
+html[data-site-shell] main :is(.record-head,.collection-intro,.collection-feature,article[data-object-id]) p:is(.intro-copy,.lede,.summary):not(.status):not(.eyebrow){
+ color:var(--shell-text-lead);font-weight:480;font-size:clamp(20px,1.65vw,26px);line-height:1.43;max-width:50ch;text-wrap:pretty
+}
+html[data-site-shell] main .collection-feature h2{font-weight:610;line-height:1.09}
+html[data-site-shell] main :is(.archive,.evolution,.roles) p:not(.eyebrow,.status){color:var(--shell-text-body);line-height:1.65}
+html[data-site-shell] main .reading section{border-color:var(--shell-line);padding-block:clamp(26px,3vw,46px)}
+html[data-site-shell] main .reading :is(p.question,blockquote):not(.eyebrow):not(.status){
+ margin:0 0 6px;max-width:38ch;color:var(--shell-text-lead);
+ font-size:clamp(26px,2.45vw,39px);line-height:1.32;text-wrap:pretty
+}
+html[data-site-shell] main .reading :is(.question,blockquote)::before{
+ content:"";display:block;width:32px;height:2px;background:var(--shell-accent);margin-bottom:18px
+}
+html[data-site-shell] main .reading blockquote p:not(.status){font:inherit;color:inherit}
+html[data-site-shell] main .reading :is(#sources,#connected) h2{font-size:clamp(22px,1.8vw,28px)}
+html[data-site-shell] main .reading #sources h2+div{margin-top:20px}
+html[data-site-shell] main .reading :is(#sources,#connected) p:not(.status,.eyebrow){
+ color:var(--shell-text-secondary);font-size:clamp(15px,1.1vw,17px);line-height:1.65
+}
+html[data-site-shell] main .reading :is(#sources,#connected) a:not(:hover,:focus-visible){color:var(--shell-text-lead)}
+html[data-site-shell] main article[data-object-id] :is(.kind,.limit,.digest){color:var(--shell-text-meta);line-height:1.65}
+html[data-site-shell] main :is(.reading,.record-head) :is(.eyebrow,.status){font-size:13px;line-height:1.65}
+html[data-site-shell] main .reading .eyebrow{margin-bottom:12px}
+html[data-site-shell][lang=zh-CN] main :is(.reading,.record-head) :is(h1,h2,h3){line-height:1.35;letter-spacing:0}
+html[data-site-shell][lang=zh-CN][data-theme=dark] main :is(.reading,.record-head,.collection-feature,.collection-intro) :is(h1,h2,h3,p.intro-copy,p.lede){font-weight:400}

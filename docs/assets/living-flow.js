@@ -79,6 +79,28 @@
    p.gather=hash(i+4)*.34;p.angle=hash(i+5)*TAU;p.bend=hash(i+6)-.5;
   }
  }
+ // The hero and compact controls project the very same surface and light field.
+ function surface(p,m,ribbon,rotate,unit,mobile,centerX,centerY,ox,oy,cam,sphereRadius){
+    let px,py,c,facing,alpha,radius;
+    if(ribbon){
+     px=centerX+p.rx-ox;py=centerY+p.ry-oy;c=p.rz;
+     const depth=clamp((c+1.1)/2.2,0,1);
+     facing=depth;
+     alpha=clamp(.20+.69*depth+.32*p.signal+.06*p.cross,.12,1);
+     radius=clamp(unit*(mobile?.0125:.009),.87,1.65)*(.75+.45*depth+.23*p.signal);
+    }else{
+     const [a,b,z]=m?rotate(p.sx*sphereRadius,p.sy*sphereRadius,p.sz*sphereRadius):rotate(p.x,p.y,p.z);
+     c=z;
+     const persp=cam/(cam-c);
+     px=centerX+a*unit*persp-ox;py=centerY+b*unit*persp-oy;
+     const normal=m?rotate(p.sx,p.sy,p.sz):rotate(...p.normal);
+     facing=clamp(normal[2],0,1);
+     const illum=clamp(.45-normal[0]*.28-normal[1]*.22+facing*.27,.25,1),depth=clamp((c+1.9)/3.8,0,1),edge=m?0:p.edge;
+     alpha=clamp(.15+.89*Math.pow(facing,.63)*(.39+.61*illum)+.10*depth+.16*edge,.15,1);
+     radius=clamp(unit*(mobile?.016:.013),1.05,1.95)*(.86+.25*depth)*(1+.10*edge);
+    }
+    return [px,py,c,facing,alpha,radius];
+ }
  function create(ctx,initial){
   let w=1,h=1,top=0,bottom=1,model=[],n=0,active=new Map(),targets=[],serial=0,stats={dashCount:0,pointCount:0,particleCount:0,activeCount:0,impulseCount:0,markShape:'circle',fitBounds:null};
   let q=turn(turn(turn([0,0,0,1],0,.66,0),-.44,0,0),0,0,-.045);
@@ -168,24 +190,7 @@
    const buckets=Array.from({length:16},()=>[]),groups=new Set();targets=[];let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity,scattered=0,ordered=0,maxDisplacement=0,sum=0;
    for(const [id,a] of active)if(t-a.time>=3.65)active.delete(id);
    for(const p of model){
-    let px,py,c,facing,alpha,radius;
-    if(ribbon){
-     px=centerX+p.rx-ox;py=centerY+p.ry-oy;c=p.rz;
-     const depth=clamp((c+1.1)/2.2,0,1);
-     facing=depth;
-     alpha=clamp(.20+.69*depth+.32*p.signal+.06*p.cross,.12,1);
-     radius=clamp(unit*(mobile?.0125:.009),.87,1.65)*(.75+.45*depth+.23*p.signal);
-    }else{
-     const [a,b,z]=m?rotate(p.sx*sphereRadius,p.sy*sphereRadius,p.sz*sphereRadius):rotate(p.x,p.y,p.z);
-     c=z;
-     const persp=cam/(cam-c);
-     px=centerX+a*unit*persp-ox;py=centerY+b*unit*persp-oy;
-     const normal=m?rotate(p.sx,p.sy,p.sz):rotate(...p.normal);
-     facing=clamp(normal[2],0,1);
-     const illum=clamp(.45-normal[0]*.28-normal[1]*.22+facing*.27,.25,1),depth=clamp((c+1.9)/3.8,0,1),edge=m?0:p.edge;
-     alpha=clamp(.15+.89*Math.pow(facing,.63)*(.39+.61*illum)+.10*depth+.16*edge,.15,1);
-     radius=clamp(unit*(mobile?.016:.013),1.05,1.95)*(.86+.25*depth)*(1+.10*edge);
-    }
+    let [px,py,c,facing,alpha,radius]=surface(p,m,ribbon,rotate,unit,mobile,centerX,centerY,ox,oy,cam,sphereRadius);
     if(stage!=='form'){
      // A persistent particle flies along a bent path to its own slowly advecting star.
      const f=tail<=0?ease((u/seq.release-p.release)/(1-p.release)):
@@ -241,36 +246,10 @@
   }
   return {sample:()=>model.map(p=>p.screen?.slice()),resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return {...stats,pinned,blend,dragging}}};
  }
- // Decimate in object space once. No per-frame screen-space culling or point swaps.
- function miniature(shape,small){
+ // Match the hero breakpoint, point order, camera and model. Never discard samples.
+ function miniature(shape,mobile){
   let q=pose(shape),spin=0;
-  const mesh=[];
-  if(shape==='mobius'){
-   // Uniform arc length along the centerline. Two laps close the twisted edge.
-   const length=[0],steps=1024;
-   for(let i=1;i<=steps;i++){
-    const u=(i-.5)*TAU*2/steps;
-    length.push(length[i-1]+Math.hypot(1.42*Math.sin(u),1.52*Math.cos(2*u),.68*Math.cos(u)));
-   }
-   const lanes=small?2:3,n=small?68:104;
-   for(let i=0,j=1;i<n;i++){
-    const d=i*length[steps]/n;
-    while(length[j]<d)j++;
-    const u=(j-1+(d-length[j-1])/(length[j]-length[j-1]))*2*TAU/steps;
-    for(let l=0;l<lanes;l++)mesh.push({p:bandPoint(u,(l+.5)/lanes),phase:u});
-   }
-  }else if(shape==='cube'){
-   for(const v of points(small?6:8))mesh.push({p:[v.x,v.y,v.z],normal:v.normal,edge:v.edge});
-  }else{
-   const rings=small?10:15;
-   for(let j=0;j<=rings;j++){
-    const a=PI*j/rings,r=Math.sin(a),n=Math.max(1,Math.round(2*r*rings));
-    for(let i=0;i<n;i++){
-     const b=TAU*i/n,p=[r*Math.cos(b),Math.cos(a),r*Math.sin(b)];
-     mesh.push({p,normal:p});
-    }
-   }
-  }
+  const mesh=points(mobile?13:19);
   function drag(x,y){q=turn(q,-y,x,0)}
   const rest=pose(shape);
   function advance(dt){
@@ -282,28 +261,27 @@
    const v=q.map((n,i)=>n+(sign*rest[i]-n)*t),length=Math.hypot(...v);
    q=v.map(n=>n/length);
   }
-  function project(w,h,mobile,burst){
+  function project(w,h,burst){
    const ribbon=shape==='mobius',sphere=shape==='sphere';
    const rot=matrix(ribbon?turn(q,.075*Math.sin(spin*.64),.13*Math.sin(spin*.52),.135*Math.sin(spin*.41)):
     turn(q,0,spin*.24,0));
-   const raw=mesh.map(({p,normal,edge,phase})=>{
-    const [x,y,z]=rot(...p),f=7.8/(7.8-z);
-    const a=ribbon?.47+.29*z+.22*Math.pow(.5+.5*Math.cos(phase-spin*2),6):
-     .14+.09*z+.69*Math.sqrt(Math.max(0,rot(...normal)[2]))+(edge?.16:0);
-    return [x*f,y*f,clamp(a,.09,1)];
+   const unit=(mobile?390:1000)*.79/3.72;
+   if(ribbon)ribbonFrame(mesh,rot,unit,7.8,spin);
+   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+   const dots=mesh.map(p=>{
+    const [x,y,, ,alpha,radius]=surface(p,sphere,ribbon,rot,unit,mobile,0,0,0,0,7.8,1.31);
+    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+    return [x,y,alpha,radius];
    });
-   const xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]);
-   const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
-   const fit=Math.min((w-5)/(r-l),(h-5)/(b-t));
-   const scale=Math.min(fit,(h-5)/(sphere?2.04:ribbon?1.88:3.49));
-   const radius=clamp(h*.012,.79,1.38)*(ribbon?.88:1);
-   const count=mobile?866:1946;
-   const dots=Array(count).fill([w/2,h/2,0,0]);
-   for(let i=0;i<raw.length;i++){
-    const [x,y,a]=raw[i],k=burst*(.6+.4*hash(i+17));
-    const X=w/2+(x-(l+r)/2)*scale,Y=h/2+(y-(t+b)/2)*scale;
-    const tx=2+(w-4)*hash(7*i+2),ty=2+(h-4)*hash(7*i+3);
-    dots[Math.floor(i*count/raw.length)]=[X+(tx-X)*k,Y+(ty-Y)*k,a*(1-.32*k),radius*(.78+.32*a)];
+   const scale=Math.min((w-4)/(r-l),(h-4)/(b-t),(h-4)/(unit*(sphere?2.66:ribbon?1.88:3.49)));
+   // One uniform scale. Preserve a subpixel footprint on small and low-DPI screens.
+   const gain=Math.max(scale,(mobile?.355:.46)/(ribbon?(mobile?1.035:1.65):(mobile?1.325:1.95)));
+   for(let i=0;i<dots.length;i++){
+    const d=dots[i],k=burst*(.6+.4*hash(i+17));
+    const X=w/2+(d[0]-(l+r)/2)*scale,Y=h/2+(d[1]-(t+b)/2)*scale;
+    d[0]=X+(2+(w-4)*hash(7*i+2)-X)*k;
+    d[1]=Y+(2+(h-4)*hash(7*i+3)-Y)*k;
+    d[2]*=1-.32*k;d[3]*=gain;
    }
    return dots;
   }

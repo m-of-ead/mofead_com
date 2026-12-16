@@ -44,3 +44,8 @@ Use one accent for rollover labels and icons. Action motion must preserve the hi
 - [ ] Primary hover uses the theme accent with pure white text on deep orange or pure black on bright orange. No text shadow, opacity reduction or inherited grey arrow.
 - [ ] Keep at least 16 px between card rules and supporting text. Check both ends of multiline notes and data rows on phones. Retain 44 px action targets during interaction.
 - [ ] Inspect idle, drag, tap scatter and return in all three sections. Preserve point identity and shape, do not switch subjects. Keep touch gestures local, stop idle motion offscreen and with reduced motion.
+
+## 046A — article hierarchy and full-size geometry
+- [ ] Compare the same article on phone and desktop, both themes. Read H1, lead, body, sources in descending contrast and size. Check the question or pull quote as its own typographic role with room before the following heading. Keep small copy above 4.5:1. Chinese dark text stays regular.
+- [ ] Match the homepage mesh at every width (866 below 500 CSS px, 1,946 otherwise). Share perspective, surface lighting and the two-lap Möbius path. Scale the projection uniformly and preserve a minimum subpixel radius. Inspect idle, drag, scatter and return. Both loops should stay open while idle.
+- [ ] Measure alpha-weighted coverage for subpixel dots and verify real screenshots. Never use a point-count cap as a proxy for visual density.
