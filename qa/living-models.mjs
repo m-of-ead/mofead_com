@@ -9,8 +9,14 @@ const pilotRecord=JSON.parse(fs.readFileSync(new URL('../docs/explore/library/ho
 const english=pilotPage.split('<div data-locale-content="en" lang="en">')[1].split('<div data-locale-content="zh" lang="zh-CN">')[0];
 assert(!/[\u3400-\u9fff]/.test(english),'English report has mixed-language text');
 assert.deepEqual([...pilotPage.matchAll(/data-original-value="([^"]+)"/g)].map(m=>Number(m[1])),pilotRecord.charts.flatMap(c=>c.rows.map(r=>r.value)));
-for(const p of ['index.html','ai/index.html','design/index.html','explore/index.html','search/index.html','explore/library/index.html','knowledge/index.html']){
+const glyph=siteShell.shellFor('./',true).match(/class="icon-button about-nav"[^>]*>(<svg.*?<\/svg>)/)[1];
+assert(glyph.includes('<rect') && glyph.includes('<circle'),'About must use the profile card');
+for(const p of ['index.html','networking/index.html',...lib.records.map(r=>'explore/library/'+r.slug+'/index.html'),'ai/index.html','design/index.html','explore/index.html','search/index.html','explore/library/index.html','knowledge/index.html']){
  const page=fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
- assert(page.includes('class="site-header"')&&page.includes('class="icon-button site-search"')&&!page.includes('>Search</span>'),p);
+ // Search fields in page content keep their visible labels. The navigation uses an icon.
+ const header=page.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+ assert(header?.includes('class="icon-button site-search"')&&!header.includes('>Search</span>'),p);
+ const entries=[...page.matchAll(/<a [^>]*href="[^"]*#about"[^>]*>(?:<span class="entry">)?(<svg.*?<\/svg>)/g)];
+ assert(entries.length>=2 && entries.every(m=>m[1]===glyph),'Inconsistent About entry in '+p);
 }
 console.log('PASS shared navigation and exact locale chart value parity');
