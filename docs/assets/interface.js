@@ -83,6 +83,7 @@
   layer.className='particle-flight';layer.setAttribute('aria-hidden','true');
   ctx.scale(dpr,dpr);
   document.body.append(layer);root.dataset.flight='true';
+  if(!home && intro) root.style.setProperty('--lane-delay',w<760?'490ms':'600ms');
   const duration=w<760?680:830;
   let start;
   function finish(){
@@ -94,8 +95,8 @@
    if(start==null)start=now;
    const t=clamp01((now-start)/duration);
    if(t>=1){finish();return}
-   const end=home?window.__mofead?.sampleField():null;
-   const r=home?$('#art').getBoundingClientRect():null;
+   const end=home?window.__mofead?.sampleField():model;
+   const r=(home?$('#art'):figure).getBoundingClientRect();
    const f=easeFlight(t),s=f*(1-f);
    ctx.clearRect(0,0,w,h);
    flying=source.map(([x,y,a,d],i)=>{
@@ -187,7 +188,7 @@
    top:(h.offsetTop+(h.offsetHeight-height)/2)+'px'});
   model=window.MofeadLivingFlow.miniature(shape,width,height,innerWidth<500);
   canvas.dataset.shape=shape;canvas.dataset.points=model.filter(p=>p[2]).length;
-  paintDots(ctx,model);
+  if(!arrival)paintDots(ctx,model);
  }
  layout();
  if(!travel()&&intro&&!canvas.hidden){
@@ -197,12 +198,12 @@
    ctx.clearRect(0,0,canvas.width,canvas.height);
    const k=1-easeFlight(t);
    paintDots(ctx,model.map(([x,y,a,d],i)=>[x+k*10*Math.sin(i*43),y+k*10*Math.cos(i*17),a*(1-k),d]));
-   if(t<1)arrival=requestAnimationFrame(settle);
+   arrival=t<1?requestAnimationFrame(settle):0;
   }
   settle(start);
  }
  document.fonts.ready.then(layout);
  addEventListener('resize',layout);
- reduce.addEventListener('change',()=>{cancelAnimationFrame(arrival);layout()});
+ reduce.addEventListener('change',()=>{cancelAnimationFrame(arrival);arrival=0;layout()});
  new MutationObserver(layout).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
 })();

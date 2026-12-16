@@ -116,6 +116,14 @@ try:
      else:
       assert page.locator('.collection-intro h1').count()==1
       snap(page,name);results.append({'page':route,'width':width,'theme':theme,'locale':'en'})
+    page.goto(origin+'/explore/library/software-for-one/?lang=en')
+    page.evaluate('document.fonts.ready')
+    link=page.locator('.reading #connected a').first
+    page.mouse.move(1,1)
+    before=link.evaluate('a=>getComputedStyle(a).color')
+    link.hover();page.wait_for_timeout(260)
+    assert link.evaluate('a=>getComputedStyle(a).color')!=before
+    page.locator('.reading #connected').screenshot(path=str(out/f'connected-{width}-{theme}.png'))
     for lang in ('en','zh'):
      page.goto(origin+'/explore/library/how-we-really-use-ai-2026-12/?lang='+lang)
      page.evaluate('document.fonts.ready')

@@ -175,3 +175,11 @@ html body :is(button,a[role=button],.primary,.links a,.icon-button,.qr-action,.r
  html body :is(button,select,a),html body :is(button,a)>:is(span,svg){transition:none!important;translate:none!important;scale:none!important}
  html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-header :is(.icon-button,button)>svg{transform:none!important}
 }
+html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a){
+ transition:color .18s ease,text-underline-offset .2s var(--action-ease)
+}
+html body :is(.reading a,.record-head a,footer a){text-underline-offset:.18em}
+html body :is(.reading a,.record-head a,footer a):focus-visible{color:var(--shell-focus);outline:2px solid currentColor;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html body :is(.reading a,.record-head a,footer a):hover{text-underline-offset:.32em}
+}
