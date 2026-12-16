@@ -135,3 +135,43 @@ html[lang=zh-CN][data-theme=dark] :is(.locale-empty,.collection-intro,.record-he
  .site-header .header-right{gap:8px}
 }
 :root[lang=zh-CN][data-theme=dark] .site-header .living-nav-link{font-weight:400}
+
+/* Link and glyph respond together. Keep the neutral hierarchy at rest. */
+.site-header .desktop-nav .living-nav-link:is(:hover,:focus-visible)>span,
+#mobile-panel .living-mobile-nav a:is(:hover,:focus-visible)>span{color:var(--shell-accent)}
+@media(prefers-reduced-motion:no-preference){
+ .desktop-nav .living-nav-link>span,.living-mobile-nav a>span{transition:color .15s ease-out}
+}
+/* Shared action motion. Preserve intrinsic dimensions, native states and focus rings. */
+:root{--action-ease:cubic-bezier(.18,.78,.24,1);--action-tint:color-mix(in srgb,var(--shell-accent) 11%,var(--shell-surface))}
+html[data-site-shell] .trip-preview{border-radius:18px;border-color:var(--shell-line)}
+html[data-site-shell] .trip-preview>div{border-color:var(--shell-line)}
+html[data-site-shell] .data-bars dd{gap:12px}
+html[data-site-shell] .data-track,html[data-site-shell] .data-track>i{border-radius:999px}
+html[data-site-shell] .data-track{height:12px;background:color-mix(in srgb,var(--shell-fg) 9%,transparent);overflow:hidden}
+html[data-site-shell] .data-track>i{background:var(--shell-accent)}
+html[data-site-shell] .data-bars b{font-weight:500;font-variant-numeric:tabular-nums}
+html[lang=zh-CN][data-theme=dark] .data-bars :is(dt,b){font-weight:400}
+html body :is(.presets button,.trip-controls button,.trip-items button,.site-search-dialog button,.locale-empty button,.qr-action,.primary){border-radius:999px}
+html body :is(button,a[role=button],.primary,.links a,.icon-button,.social,.qr-action,.return-link,.project-link,.library-entry a,.home-end,.living-home-link a,.living-mobile-nav a,.menu-item,.search-results a,select):not(:disabled,[aria-disabled=true]){
+ transition:background-color .2s ease,color .16s ease,box-shadow .2s ease,translate .21s var(--action-ease),scale .16s var(--action-ease),border-color .2s ease
+}
+html body :is(button,.links a,.primary,.icon-button,.qr-action,.return-link,.project-link,.library-entry a,select):focus-visible{outline:2px solid var(--shell-focus);outline-offset:3px}
+html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-header :is(.icon-button,button)>svg{transition:transform .22s var(--action-ease),color .18s ease}
+@media(hover:hover){
+ html body :is(button,a[role=button],.primary,.links a,.qr-action,.return-link,.project-link,.library-entry a,.living-home-link a,select):not(:disabled,[aria-disabled=true],.menu-item,.icon-button,.language):hover{
+  translate:0 -2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shell-accent) 58%,transparent),0 4px 10px #0000000f
+ }
+ html body :is(.site-header .icon-button,.site-header button,.menu-item,.living-mobile-nav a,.search-results a):not(:disabled,[aria-disabled=true]):hover{color:var(--shell-focus);background-color:var(--action-tint)}
+ html body .site-header :is(.icon-button,button):not(:disabled):hover>svg{color:var(--shell-accent);transform:scale(1.09)}
+ html body :is(.links a,.primary,.library-entry a):hover>span[aria-hidden=true]{transform:translate(2px,-2px)}
+ html[data-site-shell] body main .links a.primary:hover,html body :is(.qr-action.primary,.primary):not(:disabled,[aria-disabled=true]):hover{background-color:var(--shell-focus);color:var(--shell-bg)}
+ html[data-site-shell] body main :is(.feature,.library-row,.experiment-row,.related) .links a:not(.primary):hover,
+ html body :is(.locale-empty button,.site-search-dialog button,.living-reset,.social):not(:disabled,[aria-pressed=true]):hover{color:var(--shell-focus);background-color:var(--action-tint)}
+ html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a):hover{color:var(--shell-focus)}
+}
+html body :is(button,a[role=button],.primary,.links a,.icon-button,.qr-action,.return-link,.project-link,.library-entry a,.living-mobile-nav a):not(:disabled,[aria-disabled=true]):active{scale:.97;translate:0 0}
+@media(prefers-reduced-motion:reduce){
+ html body :is(button,select,a),html body :is(button,a)>:is(span,svg){transition:none!important;translate:none!important;scale:none!important}
+ html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-header :is(.icon-button,button)>svg{transform:none!important}
+}

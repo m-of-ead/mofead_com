@@ -15,7 +15,9 @@ def snap(page,name):
  data=page.screenshot(path=str(out/(name+'.png')),animations='disabled')
  return hashlib.sha256(data).hexdigest()
 def check_bounds(s):
- b=s['fitBounds'];assert b and b['minx']>=0 and b['maxx']<=b['w'] and b['miny']>=b['top']-1 and b['maxy']<=b['bottom']+1,b
+ b=s['fitBounds'];assert b and b['minx']>=0 and b['maxx']<=b['w'] and b['miny']>=0 and b['maxy']<=b['h'],b
+ if s['stage']=='form' and not s['blend'] and not s['activeCount']:
+  assert b['miny']>=b['top']-1 and b['maxy']<=b['bottom']+1,b
 def capture_motion(page):
  return page.evaluate("""()=>{const c=document.querySelector('#field'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let hash=2166136261,n=0;for(let i=3;i<d.length;i+=4){if(d[i]>0)n++;hash=Math.imul(hash^d[i],16777619)}return {hash,n}}""")
 try:
@@ -46,9 +48,15 @@ try:
    page.locator(('.desktop-nav' if width>760 else '.living-mobile-nav')+' a[href$="ai/"]').click()
    page.wait_for_url(origin+'/ai/')
    page.wait_for_selector('.section-trace')
-   assert page.evaluate("['.site-header','.section-trace'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
+   assert page.locator('.particle-flight').count()==1
+   assert page.evaluate("['.site-header','.particle-flight'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
    page.wait_for_timeout(180)
    page.screenshot(path=str(out/f'{width}-transfer.png'))
+   page.wait_for_timeout(220)
+   page.screenshot(path=str(out/f'{width}-shrink.png'))
+   wait(page,"!document.querySelector('.particle-flight')")
+   assert page.evaluate("['.site-header','.section-trace'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
+   assert page.locator('.section-trace').evaluate("e=>+e.dataset.points>30 && +e.dataset.points<500")
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
    c.close()
@@ -131,7 +139,7 @@ try:
     assert page.evaluate("Math.abs(field.width-field.clientWidth*devicePixelRatio)<=2 && Math.abs(field.height-field.clientHeight*devicePixelRatio)<=2")
     assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && !i.querySelector('path[d="M12 1.5v4"]') && i.innerHTML===icons[0].innerHTML)}""")
     assert page.evaluate("""()=>{const c=document.createElement('canvas').getContext('2d'),root=getComputedStyle(document.documentElement);const norm=v=>(c.fillStyle=v,c.fillStyle);const accent=norm(root.getPropertyValue('--shell-accent').trim());return accent===norm(root.getPropertyValue('--accent').trim()) && accent===__mofead.flowStats.fillColor && accent===norm(getComputedStyle(document.querySelector('.accent-rule')).backgroundColor) && accent===norm(getComputedStyle(document.querySelector('.home-copy .dot')).backgroundColor)}""")
-    assert page.locator('link[href*="site-shell.css?v=043g"]').count()==1 and page.locator('script[src*="living-flow.js?v=043g"]').count()==1
+    assert page.locator('link[href*="site-shell.css?v=044p1"]').count()==1 and page.locator('script[src*="living-flow.js?v=044p1"]').count()==1
     b=baseline['fitBounds']
     assert abs((b['miny']+b['maxy'])/2-baseline['centerY'])<2 and baseline['centerY']<(b['top']+b['bottom'])/2
     box=page.locator('#orbit').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
@@ -160,7 +168,7 @@ try:
      return st
     advance('release',21)
     dust=advance('drift',5);db=dust['fitBounds']
-    assert db['maxx']-db['minx']>width*.85 and db['maxy']-db['miny']>(db['bottom']-db['top'])*.8
+    assert db['maxx']-db['minx']>width*.85 and db['maxy']-db['miny']>db['h']*.82 and db['miny']<db['top']*.6 and db['maxy']>db['bottom'],db
     advance('gather',38)
     band=advance('mobius',1)
     assert band['nextShape']=='sphere' and not band['activeCount']
@@ -216,7 +224,7 @@ try:
       wait(page,"__mofead.flowStats.pinned==='"+shape+"'&&__mofead.flowStats.blend===0")
       assert stats(page)['shape']==shape
       check_bounds(stats(page))
-      assert page.evaluate("""()=>{const el=document.querySelector('.desktop-nav .living-nav-link:hover .nav-form'),c=document.createElement('canvas').getContext('2d');if(!el)return false;c.fillStyle=getComputedStyle(el).color;return c.fillStyle===__mofead.flowStats.fillColor}""")
+      assert page.evaluate("""()=>{const el=document.querySelector('.desktop-nav .living-nav-link:hover .nav-form'),c=document.createElement('canvas').getContext('2d');if(!el)return false;c.fillStyle=getComputedStyle(el).color;return c.fillStyle===__mofead.flowStats.fillColor && getComputedStyle(el).color===getComputedStyle(el.nextElementSibling).color}""")
       if shape=='mobius':images['hover']=snap(page,name+'-hover')
      page.mouse.move(10,150)
      wait(page,"!__mofead.flowStats.pinned")

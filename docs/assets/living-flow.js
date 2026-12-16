@@ -79,9 +79,10 @@
    p.gather=hash(i+4)*.34;p.angle=hash(i+5)*TAU;p.bend=hash(i+6)-.5;
   }
  }
- function create(ctx){
+ function create(ctx,initial){
   let w=1,h=1,top=0,bottom=1,model=[],n=0,active=new Map(),targets=[],serial=0,stats={dashCount:0,pointCount:0,particleCount:0,activeCount:0,impulseCount:0,markShape:'circle',fitBounds:null};
   let q=turn(turn(turn([0,0,0,1],0,.66,0),-.44,0,0),0,0,-.045);
+  if(initial)q=pose(initial);
   // Show each form once before shuffling, without immediate repeats at the seam.
   const queue=['sphere'];
   function following(current){
@@ -93,7 +94,7 @@
    return queue.shift();
   }
   let ribbonTime=0,aligned=false;
-  let seq=sequence('cube','mobius'),age=0,prev=0,dragging=false,vx=0,vy=0,rotation=0;
+  let seq=sequence(initial||'cube','mobius'),age=0,prev=0,dragging=false,vx=0,vy=0,rotation=0;
   let pinned=null,blend=0;
   // Retarget from the pixels currently on screen, including when hovering during dispersion.
   function preview(name){
@@ -119,7 +120,7 @@
   }
   function draw(t,theme,color,reduced=false){
    if(reduced){pinned=null;blend=0;active.clear()}
-   const ah=bottom-top;ctx.clearRect(0,top,w,ah);if(ah<16||!model.length)return;
+   const ah=bottom-top;ctx.clearRect(0,0,w,h);if(ah<16||!model.length)return;
    const dt=Math.max(0,t-prev);prev=t;
    if(!dragging&&!reduced){
     if(!pinned)age+=dt;
@@ -190,12 +191,12 @@
      const f=tail<=0?ease((u/seq.release-p.release)/(1-p.release)):
        1-ease((tail/seq.gather-p.gather)/(1-p.gather));
      const wave=p.angle+u*(.36+p.depth*.46);
-     const starX=4+(w-8)*(.05+.90*p.u+.045*Math.sin(wave+4*p.v));
-     const starY=top+4+(ah-8)*(.065+.87*p.v+.06*Math.cos(wave*.83+4*p.u));
+     const starX=w*(-.055+1.11*p.u+.062*Math.sin(wave+4*p.v));
+     const starY=h*(-.055+1.11*p.v+.073*Math.cos(wave*.83+4*p.u));
      const bend=(seq.spin*.55+p.bend)*f*(1-f);
      const dx=starX-px,dy=starY-py;
-     px=clamp(px+dx*f-dy*bend,4,w-4);
-     py=clamp(py+dy*f+dx*bend*Math.min(1,ah/w),top+4,bottom-4);
+     px+=dx*f-dy*bend;
+     py+=dy*f+dx*bend*Math.min(1,h/w);
      const lightness=.24+.65*p.depth+.09*Math.sin(2*wave);
      alpha+=(lightness-alpha)*f;
      radius+=(.65+.85*p.depth**3-radius)*f;
@@ -205,18 +206,24 @@
      const [startX,startY,startAlpha,startRadius]=p.from;
      const bend=k*(1-k)*p.bend*.27;
      const dx=px-startX,dy=py-startY;
-     px=clamp(startX+dx*k-dy*bend,4,w-4);
-     py=clamp(startY+dy*k+dx*bend*Math.min(1,ah/w),top+4,bottom-4);
+     px=startX+dx*k-dy*bend;
+     py=startY+dy*k+dx*bend*Math.min(1,h/w);
      alpha=startAlpha+(alpha-startAlpha)*k;
      radius=startRadius+(radius-startRadius)*k;
     }
     targets.push({id:p.id,x:px,y:py,z:c,facing});let dx=0,dy=0;const hit=active.get(p.id);
     if(hit){const age=Math.max(0,t-hit.time),amp=ease(age/.62)*(1-ease((age-.74)/2.88)),d=hit.force*amp,curl=Math.sin(age*2.7+hit.seed*TAU)*9*amp;
      dx=Math.cos(hit.angle)*d-Math.sin(hit.angle)*curl;dy=Math.sin(hit.angle)*d+Math.cos(hit.angle)*curl;
-     let f=1;if(dx>0)f=Math.min(f,(w-4-px)/dx);else if(dx<0)f=Math.min(f,(px-4)/-dx);if(dy>0)f=Math.min(f,(bottom-4-py)/dy);else if(dy<0)f=Math.min(f,(py-top-4)/-dy);f=clamp(f,0,1);dx*=f;dy*=f;
      const dis=Math.hypot(dx,dy);maxDisplacement=Math.max(maxDisplacement,dis);sum+=dis;scattered++;groups.add(hit.group)
     }else ordered++;
-    const xx=px+dx,yy=py+dy;p.screen=[xx,yy,alpha,radius];minx=Math.min(minx,xx-radius);maxx=Math.max(maxx,xx+radius);miny=Math.min(miny,yy-radius);maxy=Math.max(maxy,yy+radius);
+    const xx=px+dx,yy=py+dy;
+    // Smooth attenuation near the copy and page edges, no hard band or piled-up dots.
+    if(stage!=='form'||blend||hit){
+     const air=ease(Math.min(xx,w-xx,yy,h-yy)/Math.max(28,Math.min(w,h)*.09));
+     const focus=ease((yy-top*.45)/Math.max(1,top*.75));
+     alpha*=air*(.26+.74*focus)*(.24+.76*ease((h-yy)/Math.max(1,h-bottom+45)));
+    }
+    p.screen=[xx,yy,alpha,radius];if(alpha<.015)continue;minx=Math.min(minx,xx-radius);maxx=Math.max(maxx,xx+radius);miny=Math.min(miny,yy-radius);maxy=Math.max(maxy,yy+radius);
     const index=clamp(Math.round(alpha*15),1,15);buckets[index].push(xx,yy,radius);
    }
    ctx.fillStyle=color||(light?'#d44822':'#ff633a');for(let i=1;i<16;i++){const b=buckets[i];if(!b.length)continue;ctx.globalAlpha=i/15;ctx.beginPath();for(let k=0;k<b.length;k+=3){ctx.moveTo(b[k]+b[k+2],b[k+1]);ctx.arc(b[k],b[k+1],b[k+2],0,TAU)}ctx.fill()}ctx.globalAlpha=1;
@@ -232,7 +239,28 @@
     active.set(p.id,{time:t,angle,force:(mobile?55:105)*(.3+.7*falloff)*(.65+.55*hash(seed*731)),seed,group});count++}
    return count;
   }
-  return {resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return {...stats,pinned,blend,dragging}}};
+  return {sample:()=>model.map(p=>p.screen?.slice()),resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return {...stats,pinned,blend,dragging}}};
  }
- global.MofeadLivingFlow=Object.freeze({create});
+ // Sample the actual homepage projection. Preserve particle indices and front-face light.
+ function miniature(shape,w,h,mobile){
+  const buffer=document.createElement('canvas'),flow=create(buffer.getContext('2d'),shape);
+  const side=mobile?390:1000;
+  flow.resize(side,side,0,side);flow.draw(0,'light','#d44822',true);
+  const raw=flow.sample(),xs=raw.map(v=>v[0]),ys=raw.map(v=>v[1]);
+  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+  const scale=Math.min((w-5)/(r-l),(h-5)/(b-t));
+  const dots=raw.map(([x,y,a,radius])=>[(x-(l+r)*.5)*scale+w/2,(y-(t+b)*.5)*scale+h/2,a,radius]);
+  // Thin in screen space so near-coincident back and front samples never become a solid patch.
+  const gap=clamp(h*.046,2.95,4.5),kept=[];
+  const order=dots.map((_,i)=>i).sort((i,j)=>dots[j][2]-dots[i][2]);
+  for(const i of order){
+   const d=dots[i],x=d[0],y=d[1];
+   const overlap=kept.some(p=>(x-p[0])**2+(y-p[1])**2<gap*gap);
+   d[3]=clamp(gap*.255,.76,1.22)*(.75+.34*d[2]);
+   if(overlap)d[2]=0;
+   else{d[2]=Math.min(1,d[2]*1.14+.075);kept.push(d)}
+  }
+  return dots;
+ }
+ global.MofeadLivingFlow=Object.freeze({create,miniature});
 })(globalThis);

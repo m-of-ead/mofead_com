@@ -30,9 +30,24 @@ try:
       page.wait_for_function("""()=>{const c=document.querySelector('.section-trace');return c && (!c.offsetWidth || c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))}""")
       assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('aria-hidden')==='true' && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
       page.wait_for_function("()=>!document.documentElement.dataset.intro")
-      if route=='design':
-       # The visible front corner must reach the bottom center of the cube.
-       assert page.locator('.section-trace').evaluate('c=>c.getContext("2d").getImageData(c.width/2-3,c.height*.915,6,Math.ceil(c.height*.055)).data.some((v,i)=>i%4===3 && v>0)')
+      # Small surfaces keep their contour with fewer isolated round samples.
+      assert page.locator('.section-trace').evaluate("""c=>{
+       if(!c.offsetWidth)return true;
+       const count=Number(c.dataset.points),w=c.width,h=c.height;
+       const data=c.getContext('2d').getImageData(0,0,w,h).data;
+       let min=h,max=0,n=0;for(let i=3;i<data.length;i+=4)if(data[i]>0){
+        const y=Math.floor(i/(4*w));min=Math.min(min,y);max=Math.max(max,y);n++;
+       }
+       return count>25&&count<600&&max-min>h*.54&&n<w*h*.45
+      }"""),name
+      if route=='explore' and width in (390,1440):
+       cta=page.locator('.collection-feature a.primary').first
+       normal=cta.evaluate('e=>[getComputedStyle(e).backgroundColor,e.offsetWidth,e.offsetHeight]')
+       cta.hover();page.wait_for_timeout(260)
+       assert cta.evaluate('e=>[getComputedStyle(e).backgroundColor,e.offsetWidth,e.offsetHeight]')==[cta.evaluate('e=>getComputedStyle(e).backgroundColor'),*normal[1:]]
+       assert cta.evaluate('e=>getComputedStyle(e).backgroundColor')!=normal[0]
+       page.screenshot(path=str(out/(name+'-pill.png')))
+       page.mouse.move(1,1);page.evaluate('window.scrollTo(0,0)')
       page.screenshot(path=str(out/(name+'-arrival.png')))
      # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
      if route=='ai':
@@ -101,6 +116,18 @@ try:
      else:
       assert page.locator('.collection-intro h1').count()==1
       snap(page,name);results.append({'page':route,'width':width,'theme':theme,'locale':'en'})
+    for lang in ('en','zh'):
+     page.goto(origin+'/explore/library/how-we-really-use-ai-2026-12/?lang='+lang)
+     page.evaluate('document.fonts.ready')
+     bars=page.locator('.data-track:visible')
+     assert bars.count()==75 and bars.evaluate_all("""ts=>ts.every(t=>{
+      const bar=t.firstElementChild,r=t.getBoundingClientRect(),b=bar.getBoundingClientRect();
+      return parseFloat(getComputedStyle(t).borderRadius)>=r.height/2 &&
+       parseFloat(getComputedStyle(bar).borderRadius)>=r.height/2 &&
+       Math.abs(b.width-r.width*parseFloat(bar.style.width)/100)<.1 &&
+       t.nextElementSibling.getBoundingClientRect().left-r.right>=10
+     })""")
+     page.locator('.data-bars:visible').first.screenshot(path=str(out/f'chart-{width}-{theme}-{lang}.png'))
     assert not errors,errors;ctx.close()
   browser.close()
 finally:

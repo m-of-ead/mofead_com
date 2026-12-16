@@ -16,7 +16,7 @@ for(const p of ['index.html','networking/index.html',...lib.records.map(r=>'expl
  const page=fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
  // Search fields in page content keep their visible labels. The navigation uses an icon.
  const header=page.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
- assert(page.includes('assets/site-shell.css?v=043g'),'Versioned shell is required to bypass stale installed CSS: '+p);
+ assert(page.includes('assets/site-shell.css?v=044p1'),'Versioned shell is required to bypass stale installed CSS: '+p);
  assert(header?.includes('class="icon-button site-search"')&&!header.includes('>Search</span>'),p);
  const formIcons=[...page.matchAll(/<svg class="nav-form" data-form="(sphere|mobius|cube)"/g)];
  assert.equal(formIcons.map(m=>m[1]).join(','),'sphere,mobius,cube,sphere,mobius,cube',p);

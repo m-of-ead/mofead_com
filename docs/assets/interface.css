@@ -64,3 +64,10 @@
 @media(prefers-reduced-motion:reduce){
  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
+/* Keep a single live layer during handoff instead of scaling two bitmap snapshots. */
+.particle-flight{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none;view-transition-name:mofead-form}
+html[data-flight] #home-view .art,html[data-flight] .section-trace{opacity:0;view-transition-name:none}
+html[data-flight]::view-transition-group(mofead-form){animation:none;transform:none;inset:0;width:100%;height:100%}
+html[data-flight]::view-transition-old(mofead-form){animation:none;opacity:0}
+html[data-flight]::view-transition-new(mofead-form){animation:none;opacity:1}
+#home-view .home-end{background:transparent}

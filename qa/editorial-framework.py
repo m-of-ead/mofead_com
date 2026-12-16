@@ -17,13 +17,13 @@ class Page(HTMLParser):
   a=dict(a)
   if 'id' in a:assert a['id'] not in self.ids,a;self.ids.add(a['id'])
   if t=='script' and not a.get('src','').endswith('/site-shell.js'):
-   if a.get('data-section')=='explore':self.interface_scripts.append(a)
+   if 'data-particles' in a or a.get('data-section')=='explore':self.interface_scripts.append(a)
    else:self.scripts+=1
   if t=='a':self.links.append(a.get('href',''))
 def page(path):
  p=Page();p.feed(path.read_text());text=' '.join(p.text)
- # The shared contour renderer is permitted only on the collection landing page.
- expected=[{'defer':None,'data-section':'explore','src':'../assets/interface.js?v=044b1'}] if path==d/'index.html' else []
+ # The shared particle renderer is permitted only on the collection landing page.
+ expected=[{'defer':None,'data-particles':None,'src':'../assets/living-flow.js?v=044p1'},{'defer':None,'data-section':'explore','src':'../assets/interface.js?v=044p1'}] if path==d/'index.html' else []
  assert p.interface_scripts==expected,(path,p.interface_scripts)
  if expected:assert (site/'assets/interface.js').is_file()
  for u in p.links:
