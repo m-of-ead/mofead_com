@@ -21,6 +21,32 @@ def capture_motion(page):
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
+  # Narrow desktop, including longer translated labels and keyboard-only selection.
+  c=browser.new_context(viewport={'width':761,'height':820},service_workers='block',reduced_motion='no-preference')
+  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+  c.add_init_script("localStorage.setItem('mofead-language','zh');localStorage.setItem('mofead-theme-mode','dark')")
+  page=c.new_page();narrow_errors=[];page.on('pageerror',lambda e:narrow_errors.append(str(e)));page.goto(origin+'/');page.evaluate('document.fonts.ready')
+  assert page.locator('html').get_attribute('lang')=='zh-CN'
+  assert page.locator('html').get_attribute('data-theme')=='dark'
+  assert page.locator('.desktop-nav a').first.evaluate("e=>getComputedStyle(e).fontWeight")=='400'
+  assert page.evaluate("""()=>{const brand=document.querySelector('.site-header .brand').getBoundingClientRect(),nav=document.querySelector('.desktop-nav').getBoundingClientRect();return nav.width>0&&nav.left-brand.right>=10&&document.querySelector('.desktop-tools').getBoundingClientRect().right<=innerWidth}""")
+  page.locator('.desktop-nav a').first.focus();page.keyboard.press('Tab')
+  wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
+  snap(page,'nav-761-zh')
+  page.keyboard.press('Tab');wait(page,"__mofead.flowStats.pinned==='cube'")
+  page.emulate_media(reduced_motion='reduce')
+  try:
+   wait(page, "matchMedia('(prefers-reduced-motion: reduce)').matches && __mofead.flowStats.pinned===null && __mofead.flowStats.blend===0")
+  except Exception:
+   print("Reduced motion diagnostics:",page.evaluate("""()=>({reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,pinned:__mofead.flowStats.pinned,blend:__mofead.flowStats.blend,frames:__mofead.frames,visibility:document.visibilityState})"""),narrow_errors,flush=True);raise
+  page.wait_for_timeout(200)
+  frozen_frames=page.evaluate('__mofead.frames');frozen_pixels=capture_motion(page)
+  page.locator('.desktop-nav a').first.hover();page.wait_for_timeout(300)
+  assert stats(page)['pinned'] is None and stats(page)['blend']==0
+  assert page.evaluate('__mofead.frames')==frozen_frames and capture_motion(page)==frozen_pixels
+  assert not narrow_errors,narrow_errors
+  c.close()
+  print("PASS narrow Chinese navigation and live reduced motion",flush=True)
   for width,height in [(1440,900),(1024,768),(390,844),(320,740)]:
    for theme in ('light','dark'):
     mobile=width<=500;name=f'{width}-{theme}'
@@ -153,27 +179,7 @@ try:
     assert not errors,errors
     results.append({'case':name,'width':width,'height':height,'theme':theme,'input':'touch' if mobile else 'mouse','baselineDashes':baseline['dashCount'],'scatteredParticles':dispersed['particleCount'],'maxDisplacement':dispersed['maxDisplacement'],'settledParticles':settled['particleCount'],'repeatedActive':repeated['activeCount'],'screenshotDigests':images})
     context.close()
-  # Narrow desktop, including longer translated labels and keyboard-only selection.
-  c=browser.new_context(viewport={'width':761,'height':820},service_workers='block')
-  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
-  c.add_init_script("localStorage.setItem('mofead-language','zh');localStorage.setItem('mofead-theme-mode','dark')")
-  page=c.new_page();page.goto(origin+'/');page.evaluate('document.fonts.ready')
-  assert page.locator('html').get_attribute('lang')=='zh-CN'
-  assert page.locator('html').get_attribute('data-theme')=='dark'
-  assert page.locator('.desktop-nav a').first.evaluate("e=>getComputedStyle(e).fontWeight")=='400'
-  assert page.evaluate("""()=>{const brand=document.querySelector('.site-header .brand').getBoundingClientRect(),nav=document.querySelector('.desktop-nav').getBoundingClientRect();return nav.width>0&&nav.left-brand.right>=10&&document.querySelector('.desktop-tools').getBoundingClientRect().right<=innerWidth}""")
-  page.locator('.desktop-nav a').first.focus();page.keyboard.press('Tab')
-  wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
-  snap(page,'nav-761-zh')
-  page.keyboard.press('Tab');wait(page,"__mofead.flowStats.pinned==='cube'")
-  page.emulate_media(reduced_motion='reduce')
-  wait(page, "matchMedia('(prefers-reduced-motion: reduce)').matches && __mofead.flowStats.pinned===null && __mofead.flowStats.blend===0")
-  page.wait_for_timeout(200)
-  frozen_frames=page.evaluate('__mofead.frames');frozen_pixels=capture_motion(page)
-  page.locator('.desktop-nav a').first.hover();page.wait_for_timeout(300)
-  assert stats(page)['pinned'] is None and stats(page)['blend']==0
-  assert page.evaluate('__mofead.frames')==frozen_frames and capture_motion(page)==frozen_pixels
-  c.close()
+    print("PASS",name,flush=True)
   # A real mobile tap must navigate on the first activation, not become a hover-only gate.
   c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
   c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())

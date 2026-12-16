@@ -209,7 +209,7 @@ function draw(){
   }
  }
 }
-function loop(now){raf=0;if(reduce.matches||document.hidden||!visible||home.hidden||!flow){last=0;return}if(last)elapsed+=Math.min((now-last)/1000,.05);last=now;draw();raf=requestAnimationFrame(loop)}
+function loop(now){raf=0;if(reduce.matches){stop();draw();return}if(document.hidden||!visible||home.hidden||!flow){last=0;return}if(last)elapsed+=Math.min((now-last)/1000,.05);last=now;draw();raf=requestAnimationFrame(loop)}
 function start(){if(!raf&&!reduce.matches&&!document.hidden&&visible&&!home.hidden&&flow){last=0;raf=requestAnimationFrame(loop)}}
 function stop(){clearPreview();if(raf)cancelAnimationFrame(raf);raf=0;last=0;down=null;flow?.clear()}
 // Preview a section on deliberate hover or keyboard focus. Keep native links, including touch.
