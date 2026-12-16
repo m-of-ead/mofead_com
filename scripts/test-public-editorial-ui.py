@@ -47,7 +47,9 @@ try:
        assert cta.evaluate('e=>[getComputedStyle(e).backgroundColor,e.offsetWidth,e.offsetHeight]')==[cta.evaluate('e=>getComputedStyle(e).backgroundColor'),*normal[1:]]
        assert cta.evaluate('e=>getComputedStyle(e).backgroundColor')!=normal[0]
        page.screenshot(path=str(out/(name+'-pill.png')))
-       page.mouse.move(1,1);page.evaluate('window.scrollTo(0,0)')
+       page.mouse.down();page.wait_for_timeout(225)
+       assert cta.evaluate('e=>e.getBoundingClientRect().height>=44 && getComputedStyle(e).scale==="none"')
+       page.mouse.move(1,1);page.mouse.up();page.evaluate('window.scrollTo(0,0)')
       page.screenshot(path=str(out/(name+'-arrival.png')))
      # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
      if route=='ai':
