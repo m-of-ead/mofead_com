@@ -7,7 +7,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
-revision=hashlib.sha256((root/'index.html').read_bytes()+b'\0'+(root/'assets/living-flow.js').read_bytes()).hexdigest()
+revision=hashlib.sha256((root/'index.html').read_bytes()+b'\0'+(root/'assets/living-flow.js').read_bytes()+b'\0'+(root/'assets/site-shell.css').read_bytes()).hexdigest()
 results=[]
 def wait(page,expr,timeout=8000):page.wait_for_function(expr,timeout=timeout)
 def stats(page):return page.evaluate('window.__mofead.flowStats')
@@ -30,6 +30,7 @@ try:
   assert page.locator('html').get_attribute('data-theme')=='dark'
   assert page.locator('.desktop-nav a').first.evaluate("e=>getComputedStyle(e).fontWeight")=='400'
   assert page.evaluate("""()=>{const brand=document.querySelector('.site-header .brand').getBoundingClientRect(),nav=document.querySelector('.desktop-nav').getBoundingClientRect();return nav.width>0&&nav.left-brand.right>=10&&document.querySelector('.desktop-tools').getBoundingClientRect().right<=innerWidth}""")
+  assert page.evaluate("""()=>[...document.querySelectorAll('.desktop-nav .living-nav-link')].every(a=>{const i=a.querySelector('.nav-form').getBoundingClientRect(),t=a.querySelector('span').getBoundingClientRect();return i.width===18&&t.left-i.right>=9&&a.getBoundingClientRect().height>=44})""")
   page.locator('.desktop-nav a').first.focus();page.keyboard.press('Tab')
   wait(page,"__mofead.flowStats.pinned==='mobius'&&__mofead.flowStats.blend===0")
   snap(page,'nav-761-zh')
@@ -96,7 +97,9 @@ try:
     assert image0['n']>500 and image1['n']>500 and image0['hash']!=image1['hash'],'animated pixels must change'
     images={'cube':snap(page,name+'-cube')}
     assert page.evaluate("Math.abs(field.width-field.clientWidth*devicePixelRatio)<=2 && Math.abs(field.height-field.clientHeight*devicePixelRatio)<=2")
-    assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && i.innerHTML===icons[0].innerHTML)}""")
+    assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && !i.querySelector('path[d="M12 1.5v4"]') && i.innerHTML===icons[0].innerHTML)}""")
+    assert page.evaluate("""()=>{const c=document.createElement('canvas').getContext('2d'),root=getComputedStyle(document.documentElement);const norm=v=>(c.fillStyle=v,c.fillStyle);const accent=norm(root.getPropertyValue('--shell-accent').trim());return accent===norm(root.getPropertyValue('--accent').trim()) && accent===__mofead.flowStats.fillColor && accent===norm(getComputedStyle(document.querySelector('.accent-rule')).backgroundColor) && accent===norm(getComputedStyle(document.querySelector('.home-copy .dot')).backgroundColor)}""")
+    assert page.locator('link[href*="site-shell.css?v=043g"]').count()==1 and page.locator('script[src*="living-flow.js?v=043g"]').count()==1
     b=baseline['fitBounds']
     assert abs((b['miny']+b['maxy'])/2-baseline['centerY'])<2 and baseline['centerY']<(b['top']+b['bottom'])/2
     box=page.locator('#orbit').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
@@ -164,12 +167,15 @@ try:
       const icon=a.querySelector('svg.nav-form'),label=a.querySelector('span'),box=a.getBoundingClientRect();
       const x=icon.getBoundingClientRect(),y=label.getBoundingClientRect();
       return icon.dataset.form===['sphere','mobius','cube'][i] && icon.getAttribute('aria-hidden')==='true' &&
-       a.pathname===['/explore/','/ai/','/design/'][i] && box.height>=44 && x.width>=18 && y.left-x.right>=6 &&
+       a.pathname===['/explore/','/ai/','/design/'][i] && box.height>=44 && x.width===18 && x.height===18 && y.left-x.right>=9 && y.left-x.right<=14 &&
+       getComputedStyle(icon).color!==getComputedStyle(label).color && parseFloat(getComputedStyle(icon).strokeWidth)===1.45 &&
        Math.abs(x.top+x.height/2-y.top-y.height/2)<1.5 && box.right<=innerWidth && box.left>0;
      })""")
     if mobile:
      page.locator('#menu-toggle').tap()
-     nav_check();images['menu']=snap(page,name+'-menu')
+     nav_check()
+     assert page.evaluate("""()=>{const a=[...document.querySelectorAll('#mobile-panel .living-mobile-nav a span,#mobile-panel .menu-item>span')].filter(e=>e.getClientRects().length);return a.length>=5 && a.every(x=>Math.abs(x.getBoundingClientRect().left-a[0].getBoundingClientRect().left)<.5)}""")
+     images['menu']=snap(page,name+'-menu')
      page.locator('#menu-toggle').tap()
     else:
      nav_check()
@@ -178,6 +184,7 @@ try:
       wait(page,"__mofead.flowStats.pinned==='"+shape+"'&&__mofead.flowStats.blend===0")
       assert stats(page)['shape']==shape
       check_bounds(stats(page))
+      assert page.evaluate("""()=>{const el=document.querySelector('.desktop-nav .living-nav-link:hover .nav-form'),c=document.createElement('canvas').getContext('2d');if(!el)return false;c.fillStyle=getComputedStyle(el).color;return c.fillStyle===__mofead.flowStats.fillColor}""")
       if shape=='mobius':images['hover']=snap(page,name+'-hover')
      page.mouse.move(10,150)
      wait(page,"!__mofead.flowStats.pinned")

@@ -26,6 +26,14 @@ try:
      assert page.locator('html').get_attribute('data-theme')==theme
      assert page.locator('html').get_attribute('lang')=='en';fit(page)
      name=route.replace('/','-')+f'-{width}-{theme}'
+     # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
+     if route=='ai':
+      if width<=760:page.locator('#menu-toggle').click()
+      nav=page.locator('#mobile-panel .living-mobile-nav a' if width<=760 else '.desktop-nav .living-nav-link')
+      assert nav.evaluate_all("""links=>links.length===3 && links.every(a=>{const i=a.querySelector('svg.nav-form'),t=a.querySelector('span'),r=i.getBoundingClientRect(),z=t.getBoundingClientRect(),c=document.createElement('canvas').getContext('2d'),root=getComputedStyle(document.documentElement);const norm=v=>(c.fillStyle=v,c.fillStyle);const expected=a.getAttribute('aria-current')==='page'?'--shell-accent':'--shell-icon';return r.width===18 && z.left-r.right>=9 && z.left-r.right<=14 && a.getBoundingClientRect().height>=44 && norm(getComputedStyle(i).color)===norm(root.getPropertyValue(expected).trim()) && norm(getComputedStyle(t).color)!==norm(getComputedStyle(i).color)})""")
+      if width<=760:
+       snap(page,f'ai-nav-{width}-{theme}');page.locator('#menu-toggle').click()
+
      if route in ('ai','design','search'):
       form=page.locator('.living-filters');assert form.is_visible()
       rows=page.locator('.living-list .living-row');count=rows.count();assert count

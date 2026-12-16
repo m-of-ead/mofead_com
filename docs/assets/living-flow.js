@@ -219,9 +219,9 @@
     const xx=px+dx,yy=py+dy;p.screen=[xx,yy,alpha,radius];minx=Math.min(minx,xx-radius);maxx=Math.max(maxx,xx+radius);miny=Math.min(miny,yy-radius);maxy=Math.max(maxy,yy+radius);
     const index=clamp(Math.round(alpha*15),1,15);buckets[index].push(xx,yy,radius);
    }
-   ctx.fillStyle=light?'#d44822':(color||'#ff633a');for(let i=1;i<16;i++){const b=buckets[i];if(!b.length)continue;ctx.globalAlpha=i/15;ctx.beginPath();for(let k=0;k<b.length;k+=3){ctx.moveTo(b[k]+b[k+2],b[k+1]);ctx.arc(b[k],b[k+1],b[k+2],0,TAU)}ctx.fill()}ctx.globalAlpha=1;
+   ctx.fillStyle=color||(light?'#d44822':'#ff633a');for(let i=1;i<16;i++){const b=buckets[i];if(!b.length)continue;ctx.globalAlpha=i/15;ctx.beginPath();for(let k=0;k<b.length;k+=3){ctx.moveTo(b[k]+b[k+2],b[k+1]);ctx.arc(b[k],b[k+1],b[k+2],0,TAU)}ctx.fill()}ctx.globalAlpha=1;
    const trackSample=targets.reduce((best,p)=>p.facing>.4&&(!best||Math.hypot(p.x-centerX,p.y-centerY)<Math.hypot(best.x-centerX,best.y-centerY))?p:best,null)||targets[Math.floor(targets.length/2)];
-   stats={pinned,blend,nextShape:seq.next,shape:stage==='form'?shape:stage,stage,centerX,centerY,dragging,orientation:q.slice(),
+   stats={pinned,blend,fillColor:ctx.fillStyle,nextShape:seq.next,shape:stage==='form'?shape:stage,stage,centerX,centerY,dragging,orientation:q.slice(),
     holdSeconds:seq.hold,transitionSeconds:seq.release+seq.drift+seq.gather,rotation,markShape:'circle',pointCount:model.length,dashCount:ordered,particleCount:scattered,activeCount:active.size,impulseCount:groups.size,maxDisplacement,meanDisplacement:scattered?sum/scattered:0,trackSample,fitBounds:{minx,miny,maxx,maxy,top,bottom,w,h}};
   }
   function burst(x,y,t){
