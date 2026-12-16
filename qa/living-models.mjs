@@ -12,7 +12,7 @@ assert.deepEqual([...pilotPage.matchAll(/data-original-value="([^"]+)"/g)].map(m
 const glyph=siteShell.shellFor('./',true).match(/class="icon-button about-nav"[^>]*>(<svg.*?<\/svg>)/)[1];
 const badge=glyph.match(/<rect [^>]*width="([.\d]+)" height="([.\d]+)"/);
 assert(badge && Number(badge[2])>Number(badge[1]) && glyph.includes('<circle cx="12"') && !glyph.includes('M12 1.5v4'),'About must use the portrait badge');
-assert.equal(siteShell.SHELL_STYLE_REV,'047c1');
+assert.equal(siteShell.SHELL_STYLE_REV,'047d1');
 const worker=fs.readFileSync(new URL('../docs/sw.js',import.meta.url),'utf8');
 for(const p of ['index.html','networking/index.html',...lib.records.map(r=>'explore/library/'+r.slug+'/index.html'),'ai/index.html','design/index.html','explore/index.html','search/index.html','explore/library/index.html','knowledge/index.html']){
  const page=fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');

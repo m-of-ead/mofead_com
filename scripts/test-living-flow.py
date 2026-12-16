@@ -41,7 +41,7 @@ try:
    page.wait_for_timeout(300)
    assert title.locator('[data-face]').count()>0
    assert title.locator('[data-digit]').count()==0
-   assert page.evaluate("['interface.js','interface.css','living.css','site-shell.css'].every(f=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')].some(e=>(e.src||e.href).endsWith('/'+f+'?v=047c1')))")
+   assert page.evaluate("['interface.js','interface.css','living.css','site-shell.css'].every(f=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')].some(e=>(e.src||e.href).endsWith('/'+f+'?v=047d1')))")
    assert title.evaluate("e=>[...e.querySelectorAll('[data-face]')].every(i=>i.getAttribute('aria-hidden')==='true' && /^[A-Za-z]$/.test(i.dataset.face)) && e.textContent===e.dataset.en")
    page.screenshot(path=str(out/f'{width}-reveal.png'))
    wait(page,"!document.querySelector('.reveal-line')")
@@ -85,6 +85,22 @@ try:
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('#home-view .description .signature').evaluate("s=>s.getAnimations().length===0 && getComputedStyle(s).opacity==='1'")
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
+   # Four large social targets use the same QR panel and return to the hero.
+   buttons=page.locator('#home-view .home-end button')
+   assert buttons.evaluate_all("""bs=>bs.map(b=>b.dataset.channel).join(',')==='linkedin,x,github,redbook' && bs.every((b,i)=>{
+    const r=b.getBoundingClientRect(),v=b.querySelector('svg').getBoundingClientRect();
+    return b.getAttribute('aria-label') && r.width>=44 && r.height>=44 && v.left-r.left>=9 && v.top-r.top>=9 && (!i||r.left-bs[i-1].getBoundingClientRect().right>=10)
+   })""")
+   for mode in ('light','dark'):
+    page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
+    page.locator('.home-end').screenshot(path=str(out/f'connect-{width}-{mode}.png'))
+   for b in buttons.all():
+    b.click(timeout=4000)
+    page.wait_for_url('**/#connect/'+b.get_attribute('data-channel'),timeout=3000)
+    page.locator('#qr-overlay').wait_for(state='visible',timeout=3000)
+    page.locator('#qr-close').click(timeout=3000)
+    page.wait_for_url('**/#home',timeout=3000)
+    assert page.locator('#home-view').is_visible()
    # Verify title and arrow use the same accent as the tested pill.
    row=page.locator('#living-home .living-latest .living-row:visible').first
    assert 'How We Really Use AI' in row.locator('h2').inner_text()
@@ -181,9 +197,9 @@ try:
     assert image0['n']>500 and image1['n']>500 and image0['hash']!=image1['hash'],'animated pixels must change'
     images={'cube':snap(page,name+'-cube')}
     assert page.evaluate("Math.abs(field.width-field.clientWidth*devicePixelRatio)<=2 && Math.abs(field.height-field.clientHeight*devicePixelRatio)<=2")
-    assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && !i.querySelector('path[d="M12 1.5v4"]') && i.innerHTML===icons[0].innerHTML)}""")
+    assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.identity>.eyebrow>svg')];return icons.length===3 && icons.every(i=>i.querySelector('rect') && !i.querySelector('path[d="M12 1.5v4"]') && i.innerHTML===icons[0].innerHTML)}""")
     assert page.evaluate("""()=>{const c=document.createElement('canvas').getContext('2d'),root=getComputedStyle(document.documentElement);const norm=v=>(c.fillStyle=v,c.fillStyle);const accent=norm(root.getPropertyValue('--shell-accent').trim());return accent===norm(root.getPropertyValue('--accent').trim()) && accent===__mofead.flowStats.fillColor && accent===norm(getComputedStyle(document.querySelector('.accent-rule')).backgroundColor) && accent===norm(getComputedStyle(document.querySelector('.home-copy .dot')).backgroundColor)}""")
-    assert page.locator('link[href*="site-shell.css?v=047c1"]').count()==1 and page.locator('script[src*="living-flow.js?v=046a1"]').count()==1
+    assert page.locator('link[href*="site-shell.css?v=047d1"]').count()==1 and page.locator('script[src*="living-flow.js?v=046a1"]').count()==1
     tones=page.evaluate(r'''()=>['#headline','#home-view .description p','#home-view .description .signature'].map(s=>Number(getComputedStyle(document.querySelector(s)).color.match(/\d+/)[0]))''')
     assert abs(tones[0]-tones[1])>=84 and abs(tones[1]-tones[2])>=22,tones
     b=baseline['fitBounds']

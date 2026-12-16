@@ -12,6 +12,15 @@ revision=hashlib.sha256(b'\0'.join((root/f).read_bytes() for f in ('assets/livin
 results=[];controls=[];plans={};captures={}
 def snap(page,name):return page.screenshot(path=str(out/(name+'.png')),full_page=True,animations='disabled')
 def fit(page):assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),page.url
+def check_padding(page):
+ # Text controls reserve an inset on both sides, even on narrow screens.
+ bad=page.evaluate("""()=>[...document.querySelectorAll('main .links a.primary,main button[data-switch-en],.trip-controls :is(button,select),.trip-items button,.presets button,.living-filters :is(button,select)')].filter(b=>{
+  if(!b.offsetWidth)return false;
+  const s=getComputedStyle(b),r=b.getBoundingClientRect();
+  return r.height<43.98 || parseFloat(s.paddingLeft)<12 || parseFloat(s.paddingRight)<12 || b.scrollWidth>b.clientWidth+2 ||
+   (b.matches('[data-switch-en]') && b.previousElementSibling && r.top-b.previousElementSibling.getBoundingClientRect().bottom<16);
+ }).map(b=>[b.outerHTML.slice(0,85),b.offsetWidth,b.scrollWidth,getComputedStyle(b).padding])""")
+ assert not bad,(page.url,bad)
 def check_section_ink(page):
  labels=page.locator('.reading p.eyebrow:visible,article[data-object-id] .claim[data-kind]>p.kind:visible')
  assert labels.count()>0,page.url
@@ -41,6 +50,11 @@ try:
       page.wait_for_function("""()=>{const c=document.querySelector('.section-trace');return c && (!c.offsetWidth || c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))}""")
       assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('role')==='button' && c.tabIndex===0 && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
       page.wait_for_function("()=>!document.documentElement.dataset.intro")
+      check_padding(page)
+      x=page.locator('main [lang=en] h1').first.bounding_box()['x']
+      assert abs(x-(max(18,width*.05) if width<=760 else max(20,width*.055)))<1,(name,x)
+      if route in ('ai','design'):
+       assert page.locator('.living-list').evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.documentElement.clientWidth)<1"),name
       # The small view must use every hero point. Check coverage with fractional alpha.
       assert page.locator('.section-trace').evaluate("""c=>{
        if(!c.offsetWidth)return true;
@@ -154,6 +168,7 @@ try:
       page.goto(origin+'/'+route+'/?lang=zh',wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
       assert page.locator('html').get_attribute('lang')=='zh-CN' and page.locator('.locale-empty').is_visible();fit(page)
       if theme=='dark':assert page.locator('.locale-empty h1').evaluate('e=>getComputedStyle(e).fontWeight')=='400'
+      check_padding(page)
       snap(page,name+'-zh');results.append({'page':route,'width':width,'theme':theme,'locale':'zh-CN'})
      else:
       assert page.locator('.collection-intro h1').count()==1
@@ -161,6 +176,15 @@ try:
     for slug in ('form-grammar','repeat-trip','how-we-really-use-ai-2026-12','software-for-one'):
      page.goto(origin+'/explore/library/'+slug+'/?lang=en')
      page.evaluate('document.fonts.ready')
+     check_padding(page)
+     if slug=='repeat-trip':
+      group=page.locator('.trip-controls')
+      assert group.locator('select').evaluate_all("""ns=>ns.length===3 && ns.every(e=>{
+       const s=getComputedStyle(e);
+       return s.appearance==='none' && s.backgroundPosition.includes('16px') && parseFloat(s.paddingRight)>=44 && parseFloat(s.borderRadius)>=22
+      })""")
+      group.screenshot(path=str(out/f'controls-{width}-{theme}.png'))
+      fit(page)
      head=page.locator('.record-head:visible').first
      contrast=head.evaluate(r"""e=>{
       const L=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);

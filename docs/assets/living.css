@@ -73,3 +73,32 @@ html[lang=zh-CN][data-theme=dark] .living-main :is(h1,h2,p),html[lang=zh-CN][dat
 }
 @media(max-width:360px){.living-main,.living-home{padding-inline:16px}.living-filters{gap:10px}.living-filters .living-reset{margin-inline-start:0}.living-row h2{font-size:24px}}
 @media(forced-colors:active){.living-select-caret,.living-search-icon{color:ButtonText}}
+
+/* Section mastheads and bands follow the Exploration grid at every width. */
+html:has(script:is([data-section=ai],[data-section=design])) .living-page{
+ --section-pad:clamp(20px,5.5vw,200px);
+ --section-space:clamp(34px,4.7vw,68px);
+}
+@media(max-width:760px){
+ html:has(script:is([data-section=ai],[data-section=design])) .living-page{--section-pad:clamp(18px,5vw,32px)}
+}
+html:has(script:is([data-section=ai],[data-section=design])) .living-page{
+ .living-main{max-width:none;width:100%;padding:0;margin:0}
+ .living-main>div{padding:var(--section-space) var(--section-pad)}
+ .living-main .locale-empty{max-width:none;margin:0;padding:0}
+ .living-main>div[lang=en]>h1{font-size:clamp(42px,5.1vw,74px);margin:12px 0 16px}
+ .living-filters{margin:var(--section-space) calc(-1 * var(--section-pad)) 0;max-width:none;padding:28px var(--section-pad) 18px;background:var(--shell-surface)}
+ .living-main [data-living-count]{background:var(--shell-surface);margin:0 calc(-1 * var(--section-pad));padding:0 var(--section-pad) 22px}
+ .living-list{margin-inline:calc(-1 * var(--section-pad));width:auto}
+ .living-row{padding:clamp(30px,4vw,72px) var(--section-pad);border:0}
+ .living-row:nth-child(odd){background:var(--shell-surface)}
+ .living-row:first-child{border-top:1px solid var(--shell-line)}
+ .living-footer{padding-inline:var(--section-pad)}
+ @media(min-width:960px){
+  .living-row:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:5vw;align-content:start}
+  .living-row .living-meta{grid-area:1/1}
+  .living-row h2{grid-area:2/1;align-self:start;text-wrap:balance}
+  .living-row p.living-summary{grid-area:1/2/3/3;align-self:start;margin:0;font-size:clamp(16px,1.24vw,20px);line-height:1.62;max-width:65ch}
+  .living-row p.living-status{grid-area:3/2}
+ }
+}
