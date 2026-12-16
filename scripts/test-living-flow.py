@@ -24,26 +24,73 @@ try:
   for width,height in [(1440,900),(1024,768),(390,844),(320,740)]:
    for theme in ('light','dark'):
     mobile=width<=500;name=f'{width}-{theme}'
-    context=browser.new_context(viewport={'width':width,'height':height},color_scheme=theme,has_touch=mobile,device_scale_factor=1,service_workers='block')
+    context=browser.new_context(viewport={'width':width,'height':height},color_scheme=theme,has_touch=mobile,device_scale_factor=(3 if width==390 else 2 if width==1440 else 1),service_workers='block')
     context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
     context.add_init_script("localStorage.setItem('mofead-theme-mode',"+json.dumps(theme)+");localStorage.setItem('mofead-language','en')")
+    # Keep real input and rendering. Drive the animation clock only between screenshots.
+    context.add_init_script("""{
+      const raf=window.requestAnimationFrame.bind(window);
+      let tick=1, callback, paused=false;
+      window.requestAnimationFrame=fn=>{
+       if(fn.name!=='loop')return raf(fn);
+       callback=fn;
+       return raf(()=>{if(!paused) fn(tick+=1000/60)});
+      };
+      window.stepTo=(shape,extra=0)=>{
+       paused=true;
+       for(let i=0;i<650&&__mofead.flowStats.shape!==shape;i++)callback(tick+=50);
+       for(let i=0;i<extra;i++)callback(tick+=50);
+       if(__mofead.flowStats.shape!==shape) throw Error('Missing stage '+shape);
+      };
+      window.resumeMotion=()=>{paused=false;callback(tick+=16)};
+    }""")
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(origin+'/',wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
     wait(page,'window.__mofead?.flowStats?.dashCount>500&&window.__mofead.frames>3')
     assert page.locator('html').get_attribute('data-theme')==theme
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     assert not page.locator('.fallback').is_visible()
-    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0 and baseline['markShape']=='circle' and baseline['pointCount']==baseline['dashCount'] and baseline['shape']=='cube' and baseline['holdSeconds']==4.5 and baseline['transitionSeconds']==.95
+    baseline=stats(page);check_bounds(baseline);assert baseline['particleCount']==0 and baseline['markShape']=='circle' and baseline['pointCount']==baseline['dashCount'] and baseline['shape']=='cube' and 7<=baseline['holdSeconds']<=11 and 6.39<=baseline['transitionSeconds']<=10.71
     image0=capture_motion(page);page.wait_for_timeout(350);image1=capture_motion(page)
     assert image0['n']>500 and image1['n']>500 and image0['hash']!=image1['hash'],'animated pixels must change'
     images={'cube':snap(page,name+'-cube')}
-    wait(page,"window.__mofead.flowStats.shape==='cube-to-sphere'&&window.__mofead.flowStats.morph>.3&&window.__mofead.flowStats.morph<.8",16000)
-    mid=stats(page);check_bounds(mid);assert mid['pointCount']==baseline['pointCount']
-    images['morph']=snap(page,name+'-morph')
-    wait(page,"window.__mofead.flowStats.shape==='sphere'",12000)
+    assert page.evaluate("Math.abs(field.width-field.clientWidth*devicePixelRatio)<=2 && Math.abs(field.height-field.clientHeight*devicePixelRatio)<=2")
+    assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && i.innerHTML===icons[0].innerHTML)}""")
+    b=baseline['fitBounds']
+    assert abs((b['miny']+b['maxy'])/2-baseline['centerY'])<2 and baseline['centerY']<(b['top']+b['bottom'])/2
+    box=page.locator('#orbit').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+    if mobile:
+     session=context.new_cdp_session(page)
+     def touch(kind,dx=0,dy=0):
+      session.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if kind=='touchEnd' else [{'x':x+dx,'y':y+dy}]})
+     touch('touchStart');touch('touchMove',45,0)
+    else:
+     page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+45,y,steps=4)
+    wait(page,"window.__mofead.flowStats.dragging")
+    horizontal=stats(page)['orientation']
+    if mobile:touch('touchMove',45,-52)
+    else:page.mouse.move(x+45,y-52,steps=4)
+    wait(page,"JSON.stringify(window.__mofead.flowStats.orientation)!=="+json.dumps(json.dumps(horizontal,separators=(',',':'))))
+    vertical=stats(page)['orientation']
+    assert max(abs(a-b) for a,b in zip(horizontal,vertical))>.02
+    if mobile:touch('touchEnd')
+    else:page.mouse.up()
+    wait(page,"!window.__mofead.flowStats.dragging")
+    assert stats(page)['activeCount']==0 and page.evaluate("scrollY===0")
+    def advance(stage,extra):
+     page.evaluate("([stage,extra])=>stepTo(stage,extra)",[stage,extra])
+     st=stats(page);check_bounds(st);assert st['pointCount']==baseline['pointCount']
+     images[stage]=snap(page,name+'-'+stage)
+     return st
+    advance('release',21)
+    dust=advance('drift',5);db=dust['fitBounds']
+    assert db['maxx']-db['minx']>width*.85 and db['maxy']-db['miny']>(db['bottom']-db['top'])*.8
+    advance('gather',38)
+    advance('sphere',1)
+    page.evaluate("resumeMotion()")
     sphere=stats(page);check_bounds(sphere);assert sphere['pointCount']==baseline['pointCount'] and sphere['rotation']!=baseline['rotation']
     images['sphere']=snap(page,name+'-sphere')
-    # Hit a real visible dash in the inner 50% of the artwork, not a guessed coordinate.
+    # Hit a real visible dot in the inner 50% of the artwork, not a guessed coordinate.
     def tap():
      sample=stats(page)['trackSample'];box=page.locator('#art').bounding_box();x=box['x']+sample['x'];y=box['y']+sample['y']
      assert 0<x<width and 0<y<height,(name,x,y)
@@ -52,12 +99,12 @@ try:
     tap();wait(page,'window.__mofead.flowStats.activeCount>10')
     wait(page,'window.__mofead.flowStats.particleCount>10&&window.__mofead.flowStats.maxDisplacement>15')
     dispersed=stats(page);check_bounds(dispersed)
-    assert dispersed['dashCount']>baseline['dashCount']*.45,'unaffected dashes continue'
+    assert dispersed['dashCount']>baseline['dashCount']*.45,'unaffected dots continue'
     assert dispersed['particleCount']<=700 and dispersed['markShape']=='circle'
     images['scatter']=snap(page,name+'-scatter')
     page.wait_for_timeout(700);images['regroup']=snap(page,name+'-regroup')
-    wait(page,'window.__mofead.flowStats.activeCount===0&&window.__mofead.flowStats.particleCount===0&&window.__mofead.flowStats.shape==="cube"',20000)
-    settled=stats(page);check_bounds(settled);assert settled['pointCount']==baseline['pointCount'] and settled['shape']=='cube'
+    page.evaluate("stepTo('drift');stepTo('cube');resumeMotion()")
+    settled=stats(page);check_bounds(settled);assert settled['holdSeconds']!=baseline['holdSeconds'] and settled['pointCount']==baseline['pointCount'] and settled['shape']=='cube'
     images['restored']=snap(page,name+'-restored')
     # Repeated taps do not restart the field or let the particle budget grow unbounded.
     tap();page.wait_for_timeout(180);tap();page.wait_for_timeout(350)
@@ -73,11 +120,11 @@ try:
     assert not errors,errors
     results.append({'case':name,'width':width,'height':height,'theme':theme,'input':'touch' if mobile else 'mouse','baselineDashes':baseline['dashCount'],'scatteredParticles':dispersed['particleCount'],'maxDisplacement':dispersed['maxDisplacement'],'settledParticles':settled['particleCount'],'repeatedActive':repeated['activeCount'],'screenshotDigests':images})
     context.close()
-  # Static fallback must be visible without JS; dashed geometry is preserved.
+  # Static fallback must be visible without JS; dot geometry is preserved.
   c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
   page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
   assert page.locator('#art .fallback svg circle').count()>500
   snap(page,'fallback');c.close();browser.close()
 finally:server.shutdown()
 (out/'result.json').write_text(json.dumps({'revision':revision,'cases':results},indent=2))
-print('Living Flow:',len(results),'real desktop/mobile theme states; persistent rotating cube/sphere full cycle, circle-only particles, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
+print('Living Flow:',len(results),'real desktop/mobile theme states; HiDPI sizing, About icons, multi-axis drag, randomized dust cycle, circle-only particles, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
