@@ -16,14 +16,14 @@ class Page(HTMLParser):
  def handle_starttag(self,t,a):
   a=dict(a)
   if 'id' in a:assert a['id'] not in self.ids,a;self.ids.add(a['id'])
-  if t=='script' and not a.get('src','').endswith('/site-shell.js'):
+  if t=='script' and not urlsplit(a.get('src','')).path.endswith('/site-shell.js'):
    if 'data-particles' in a or a.get('data-section')=='explore':self.interface_scripts.append(a)
    else:self.scripts+=1
   if t=='a':self.links.append(a.get('href',''))
 def page(path):
  p=Page();p.feed(path.read_text());text=' '.join(p.text)
  # The shared particle renderer is permitted only on the collection landing page.
- expected=[{'defer':None,'data-particles':None,'src':'../assets/living-flow.js?v=046a1'},{'defer':None,'data-section':'explore','src':'../assets/interface.js?v=046a1'}] if path==d/'index.html' else []
+ expected=[{'defer':None,'data-particles':None,'src':'../assets/living-flow.js?v=046a1'},{'defer':None,'data-section':'explore','src':'../assets/interface.js?v=047a1'}] if path==d/'index.html' else []
  assert p.interface_scripts==expected,(path,p.interface_scripts)
  if expected:assert (site/'assets/interface.js').is_file()
  for u in p.links:

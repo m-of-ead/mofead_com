@@ -55,3 +55,7 @@ Use one accent for rollover labels and icons. Action motion must preserve the hi
 
 ## 046C — section labels
 - [ ] Use the orange text token for editorial labels such as Evidence and Interpretation, including localized labels and direct-reading claims. Keep titles, summaries, dates and citations neutral. Check the small text against the actual painted background at 4.5:1 or higher in each theme.
+
+## 047A — digital title and scroll cadence
+- [ ] The measured hero shows temporary numeric glyphs without changing source text or sliding the title. The bilingual description has no byline. Only the hero signature flips at fixed glyph positions on a seven-second cycle, with no opacity animation.
+- [ ] Trigger labels, headings and copy on intersection, once per section or card. Check a late section before, during and after entry and on revisit. Preserve anchors, focus, history, reduced motion and print. No content should depend on JavaScript for its visibility.

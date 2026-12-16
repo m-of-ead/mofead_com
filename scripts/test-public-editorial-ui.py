@@ -171,6 +171,7 @@ try:
        return [n.tagName,(Math.max(x,y)+.05)/(Math.min(x,y)+.05)]})}""")
      assert any(n=='H1' and v>=7 for n,v in contrast) and all(v>=4.5 for _,v in contrast),(slug,theme,contrast)
      check_section_ink(page)
+     page.wait_for_function("()=> !document.querySelector('.record-head').getAnimations({subtree:true}).some(a=>a.id.startsWith('read-'))")
      head.screenshot(path=str(out/f'{slug}-{width}-{theme}-header.png'))
      if slug=='software-for-one':
       levels=page.evaluate(r'''()=>['.record-head h1','.record-head .intro-copy','.reading #section-1 h2+p','.record-head .status'].map(sel=>{
@@ -181,7 +182,21 @@ try:
       assert all(abs(a[0]-b[0])>=gap for a,b,gap in zip(levels,levels[1:],[40,36,22])),levels
       page.locator('.reading #section-1').first.scroll_into_view_if_needed()
       page.evaluate("scrollTo(0,document.querySelector('.reading').getBoundingClientRect().top+scrollY-72)")
+      page.wait_for_timeout(1100)
       page.screenshot(path=str(out/f'body-{width}-{theme}.png'))
+      if width in (390,1440):
+       target=page.locator('.reading #section-4')
+       assert target.evaluate("s=>s.getBoundingClientRect().top>innerHeight && s.getAnimations({subtree:true}).length===0")
+       target.evaluate("s=>s.scrollIntoView({block:'center',behavior:'instant'})")
+       page.wait_for_function("()=>document.querySelector('#section-4').getAnimations({subtree:true}).some(a=>a.id==='read-headline')",timeout=2500)
+       page.wait_for_timeout(225)
+       page.screenshot(path=str(out/f'scan-{width}-{theme}.png'))
+       page.wait_for_timeout(1000)
+       assert target.evaluate("s=>s.getAnimations({subtree:true}).length===0")
+       page.evaluate("scrollTo(0,0)");page.wait_for_timeout(100)
+       target.evaluate("s=>s.scrollIntoView({block:'center',behavior:'instant'})");page.wait_for_timeout(160)
+       assert target.evaluate("s=>s.getAnimations({subtree:true}).length===0")
+       page.screenshot(path=str(out/f'settled-{width}-{theme}.png'))
     page.evaluate('document.fonts.ready')
     link=page.locator('.reading #connected a').first
     page.mouse.move(1,1)

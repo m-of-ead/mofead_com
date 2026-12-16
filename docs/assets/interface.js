@@ -10,7 +10,7 @@
  const $=selector=>document.querySelector(selector);
  let restore=()=>{};
  const stop=()=>{delete root.dataset.intro;restore()};
- if(intro){root.dataset.intro=section;setTimeout(stop,1500)}else stop()
+ if(intro){root.dataset.intro=section;setTimeout(stop,1900)}else stop()
  addEventListener('pagehide',stop);
  addEventListener('hashchange',stop);
  addEventListener('pageswap',e=>{
@@ -116,14 +116,49 @@
   return true;
  }
  addEventListener('pageshow',e=>{if(e.persisted)dest=''});
+ // Each glyph keeps its real advance and its own hinge. The accessible source
+ // remains a single unmodified text node when the locale or motion mode changes.
+ function signature(){
+  const line=$('#home-view .description .signature');
+  if(!line)return;
+  const slot=document.createElement('span');
+  slot.className='flap-strip';slot.setAttribute('aria-hidden','true');
+  let queued=0;
+  function rebuild(){
+   queued=0;
+   slot.remove();line.classList.remove('flipping');
+   if(reduce.matches||!line.offsetWidth||line.firstChild?.nodeType!==3)return;
+   const node=line.firstChild,chars=Array.from(node.data),rect=line.getBoundingClientRect();
+   const range=document.createRange();let i=0;
+   slot.replaceChildren();
+   for(const [j,c] of chars.entries()){
+    range.setStart(node,i);i+=c.length;range.setEnd(node,i);
+    if(!c.trim())continue;
+    const box=range.getBoundingClientRect(),tile=document.createElement('i');
+    tile.dataset.letter=c;tile.dataset.number=String((j*7+3)%10);
+    tile.style.left=(box.left-rect.left)+'px';tile.style.width=box.width+'px';
+    tile.style.setProperty('--delay',Math.round(600*j/Math.max(1,chars.length-1))+'ms');
+    slot.append(tile);
+   }
+   line.append(slot);line.classList.add('flipping');
+  }
+  function queue(){if(!queued)queued=requestAnimationFrame(rebuild)}
+  document.fonts.ready.then(queue);
+  new MutationObserver(queue).observe(root,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(()=>{if(!slot.isConnected&&!reduce.matches)queue()}).observe(line,{childList:true});
+  addEventListener('resize',queue);
+  addEventListener('hashchange',queue);
+  reduce.addEventListener('change',queue);
+ }
  if(home){
+  signature();
   travel();
   if(!intro)return;
   // Read the final balanced wrapping, including CJK. Never hardcode a break.
   const h=$('#headline'),start=firstPaint?.startTime??performance.now();
   void h.offsetWidth;
   document.fonts.ready.then(()=>{
-   if(!root.dataset.intro||performance.now()-start>240||!h?.offsetWidth||!h.animate)return;
+   if(!root.dataset.intro||performance.now()-start>650||!h?.offsetWidth||!h.animate)return;
    const node=h.firstChild, text=h.textContent;
    if(node?.nodeType!==3||node.length!==text.length)return;
    const range=document.createRange(), lines=[];
@@ -152,13 +187,55 @@
    };
    if(Math.abs(h.offsetHeight-height)>2){restore();return}
    addEventListener('resize',stop,{once:true});
-   const narrow=innerWidth<=760;
-   const animations=frames.map((f,i)=>f.firstChild.animate([
-    {transform:'translateY(104%)',opacity:0,filter:'blur(3px)'},
-    {transform:'translateY(0)',opacity:1,filter:'blur(0px)'}
-   ],{duration:narrow?470:610,delay:Math.max(0,175-(performance.now()-start))+i*(narrow?63:92),
-    easing:'cubic-bezier(.18,.78,.22,1)',fill:'backwards'}));
-   Promise.all(animations.map(a=>a.finished)).then(restore,restore);
+   // Measure each real glyph once. The temporary counters have no text nodes,
+   // never change line wrapping and are invisible to assistive technology.
+   const cells=[],alphabet='0101100123456789';
+   for(const [row,f] of frames.entries()){
+    const run=f.firstChild,n=run.firstChild,rect=f.getBoundingClientRect();
+    const letters=Array.from(n.data);
+    let offset=0;
+    for(const [index,ch] of letters.entries()){
+     range.setStart(n,offset);offset+=ch.length;range.setEnd(n,offset);
+     if(!ch.trim())continue;
+     const box=range.getBoundingClientRect();
+     cells.push({row,index,f,run,left:box.left-rect.left,width:box.width,
+      start:row*124+index*22,span:295});
+    }
+   }
+   const size=parseFloat(getComputedStyle(h).fontSize);
+   for(const cell of cells){
+    const slot=document.createElement('i');
+    slot.setAttribute('aria-hidden','true');
+    slot.style.left=cell.left+'px';slot.style.width=cell.width+'px';
+    slot.style.setProperty('--fit',Math.min(1,cell.width/(size*.65)));
+    cell.f.append(slot);cell.slot=slot;
+   }
+   const started=performance.now();
+   let id=0;
+   const reset=restore;
+   restore=()=>{cancelAnimationFrame(id);reset()};
+   function decode(now){
+    const elapsed=now-started;
+    let pending=false;
+    for(const c of cells){
+     if(c.done)continue;
+     const age=elapsed-c.start;
+     if(age<0){pending=true;continue}
+     if(age>=c.span){c.done=true;c.slot.remove();continue}
+     pending=true;
+     const tick=Math.floor(age/74);
+     if(c.tick!==tick){
+      c.tick=tick;c.slot.dataset.digit=alphabet[(c.index*7+c.row*5+tick*3)%alphabet.length];
+      c.slot.style.opacity=tick===0?'.32':'.72';
+     }
+    }
+    for(const [row,f] of frames.entries()){
+     const next=cells.find(c=>c.row===row&&!c.done);
+     f.firstChild.style.clipPath=next?'inset(-.1em calc(100% - '+Math.max(0,next.left)+'px) -.1em 0)':'none';
+    }
+    if(pending)id=requestAnimationFrame(decode);else restore();
+   }
+   decode(started);
   });
   return;
  }

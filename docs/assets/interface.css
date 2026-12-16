@@ -2,8 +2,11 @@
 @view-transition{navigation:auto}
 :root{--settle:cubic-bezier(.19,.8,.22,1)}
 #headline{animation:none!important}
-#headline .reveal-line{display:block;overflow:clip;overflow-clip-margin:.09em;white-space:nowrap}
+#headline .reveal-line{display:block;position:relative;white-space:nowrap}
 #headline .reveal-line>span{display:block}
+#headline .reveal-line i{position:absolute;top:0;text-align:center;pointer-events:none;font:inherit;font-variant-numeric:tabular-nums;letter-spacing:0;transform:scaleX(var(--fit));color:var(--shell-text-secondary)}
+#headline .reveal-line i[data-digit]::before{content:attr(data-digit)}
+#headline .reveal-line i[data-digit]:first-of-type{color:var(--shell-accent);opacity:1!important}
 .living-deck,.collection-intro .intro-copy{text-wrap:pretty}
 .section-trace{position:absolute;display:block;cursor:grab;touch-action:none;user-select:none}
 .site-header .nav-form{transform-origin:50% 50%}
@@ -32,20 +35,35 @@
  html[data-intro=home] .desktop-nav a span{animation:sweep044 410ms calc(120ms + var(--lag,0ms)) var(--settle) backwards}
  [data-intro=home] .home-copy .eyebrow{animation:rise044 .46s .09s var(--settle) backwards}
  [data-intro=home] .home-copy .dot{animation:dot044 .46s .16s backwards}
- [data-intro=home] #home-view #headline:not(.measured){animation:clear044 .45s .2s var(--settle) backwards!important}
+ [data-intro=home] #home-view #headline:not(.measured){animation:arrive044 .16s .56s backwards!important}
  [data-intro=home] .accent-rule{transform-origin:left;animation:rule044 .52s .36s var(--settle) backwards}
  [data-intro=home] .description p{animation:rise044 .56s .44s var(--settle) backwards}
- [data-intro=home] .signature{animation:rise044 .54s .53s var(--settle) backwards}
+ #home-view .description .signature{position:relative;width:fit-content;max-width:100%;white-space:nowrap}
+ #home-view .signature.flipping{-webkit-text-fill-color:transparent}
+ .flap-strip,.flap-strip i,.flap-strip i::before,.flap-strip i::after{position:absolute;inset:0;pointer-events:none}
+ .flap-strip i{font:inherit;right:auto;perspective:74px}
+ .flap-strip i::before,.flap-strip i::after{
+  transform-origin:center;backface-visibility:hidden;-webkit-text-fill-color:currentColor;
+  animation:letterFlip 7s calc(.62s + var(--delay)) cubic-bezier(.3,.6,.26,1) infinite backwards
+ }
+ .flap-strip i::after{content:attr(data-letter)}
+ .flap-strip i::before{content:attr(data-number);animation-name:numberFlip;font-size:.82em;text-align:center;line-height:1.82;color:var(--shell-accent)}
+ @keyframes letterFlip{
+  0%,3%{transform:rotateX(-90deg)}
+  7%,82%{transform:rotateX(0deg)}
+  86%,100%{transform:rotateX(90deg)}
+ }
+ @keyframes numberFlip{
+  0%,86%{transform:rotateX(-90deg)}
+  1.4%,87.5%{transform:rotateX(0deg)}
+  3%,85.99%,89%,100%{transform:rotateX(90deg)}
+ }
  [data-intro=home] .home-end{animation:rise044 .5s .65s var(--settle) backwards}
  [data-intro]:not([data-intro=home]) main :is(.living-kicker,.collection-intro>.eyebrow,.locale-empty>.locale-kicker){animation:clear044 .38s .07s backwards}
  [data-intro]:not([data-intro=home]) main h1{animation:rise044 .54s .12s var(--settle) backwards}
  [data-intro=ai] main h1{animation:sweep044 .62s .12s var(--settle) backwards}
  [data-intro=design] main h1{animation:rise044 .44s .15s var(--settle) backwards}
  [data-intro] :is(.living-deck,.intro-copy,.edition,.locale-preview-row){animation:rise044 .54s var(--lane-delay,.22s) var(--settle) backwards}
- [data-intro] .collection-feature>div:first-child,[data-intro] .living-list>.living-row:nth-child(-n+4){animation:rise044 .5s calc(var(--lane-delay,.23s) + var(--row,0ms)) var(--settle) backwards}
- [data-intro] .living-row:nth-child(2){--row:55ms}
- [data-intro] .living-row:nth-child(3){--row:110ms}
- [data-intro] .living-row:nth-child(4){--row:165ms}
  [data-intro=explore] .research-motif{animation:clear044 .62s .27s backwards}
  .site-header .nav-form,.living-row-arrow,.home-end .go svg{transition:transform .36s var(--settle),color .18s ease}
  .desktop-nav a:is(:hover,:focus-visible) [data-form=sphere]{transform:rotate(32deg)}
@@ -82,3 +100,5 @@ html[data-flight]::view-transition-new(mofead-form){animation:none;opacity:1}
 .section-trace:focus-visible{outline:2px solid var(--shell-focus);outline-offset:3px;border-radius:14px}
 html[data-flight] .section-trace{pointer-events:none}
 @media(max-width:390px){html[data-site-shell] .collection-intro h1{font-size:min(11.25vw,44px)}}
+
+@media(prefers-reduced-motion:reduce),print{.flap-strip{display:none}#home-view .signature.flipping{-webkit-text-fill-color:currentColor}}

@@ -39,9 +39,21 @@ try:
    assert title.locator('.reveal-line').count()>=2
    assert title.evaluate('e=>e.textContent===e.dataset.en && e.scrollWidth<=e.clientWidth+16')
    page.wait_for_timeout(300)
+   assert title.locator('[data-digit]').count()>0
+   assert title.evaluate("e=>[...e.querySelectorAll('[data-digit]')].every(i=>i.getAttribute('aria-hidden')==='true') && e.textContent===e.dataset.en")
    page.screenshot(path=str(out/f'{width}-reveal.png'))
    wait(page,"!document.querySelector('.reveal-line')")
    assert title.text_content()==original
+   assert page.locator('#home-view .description p').evaluate("p=>p.dataset.en==='A personal exploration of design, AI and creative technology.' && p.dataset.zh==='对设计、人工智能与创意技术的个人探索。'")
+   sig=page.locator('#home-view .description .signature')
+   assert sig.evaluate("""s=>{
+    const all=s.getAnimations({subtree:true}),a=all.find(v=>v.animationName==='letterFlip');
+    if(!a||a.effect.getTiming().iterations!==Infinity||!all.some(v=>v.animationName==='numberFlip'))return false;
+    const glyph=s.querySelector('i');
+    const measure=t=>{for(const v of all)v.currentTime=t;return [s.offsetHeight,getComputedStyle(glyph,'::after').transform,getComputedStyle(s).opacity]};
+    const x=measure(2500),y=measure(7100),z=measure(9500);
+    return x[0]===y[0]&&y[0]===z[0]&&x[1]!==y[1]&&x[1]===z[1]&&y[2]==='1'&&s.textContent===s.dataset.en
+   }""")
    pair=page.evaluate("['.site-header','#art'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")
    assert pair==['mofead-header','mofead-form'],pair
    if width<761:page.locator('#menu-toggle').click()
@@ -58,6 +70,7 @@ try:
    assert page.evaluate("['.site-header','.section-trace'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
    assert page.locator('.section-trace').evaluate("e=>+e.dataset.points===(innerWidth<500?866:1946)")
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
+   assert page.locator('#home-view .description .signature').evaluate("s=>s.getAnimations().length===0 && getComputedStyle(s).opacity==='1'")
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
    c.close()
   print("PASS responsive line masks, title restoration, native transfer and motion preference",flush=True)
@@ -139,7 +152,7 @@ try:
     assert page.evaluate("Math.abs(field.width-field.clientWidth*devicePixelRatio)<=2 && Math.abs(field.height-field.clientHeight*devicePixelRatio)<=2")
     assert page.evaluate("""()=>{const icons=[...document.querySelectorAll('.about-nav>svg,#mobile-panel a[href="#about"]>svg:first-child,.home-end .entry>svg,.identity>.eyebrow>svg')];return icons.length===4 && icons.every(i=>i.querySelector('rect') && !i.querySelector('path[d="M12 1.5v4"]') && i.innerHTML===icons[0].innerHTML)}""")
     assert page.evaluate("""()=>{const c=document.createElement('canvas').getContext('2d'),root=getComputedStyle(document.documentElement);const norm=v=>(c.fillStyle=v,c.fillStyle);const accent=norm(root.getPropertyValue('--shell-accent').trim());return accent===norm(root.getPropertyValue('--accent').trim()) && accent===__mofead.flowStats.fillColor && accent===norm(getComputedStyle(document.querySelector('.accent-rule')).backgroundColor) && accent===norm(getComputedStyle(document.querySelector('.home-copy .dot')).backgroundColor)}""")
-    assert page.locator('link[href*="site-shell.css?v=046c1"]').count()==1 and page.locator('script[src*="living-flow.js?v=046a1"]').count()==1
+    assert page.locator('link[href*="site-shell.css?v=047a1"]').count()==1 and page.locator('script[src*="living-flow.js?v=046a1"]').count()==1
     tones=page.evaluate(r'''()=>['#headline','#home-view .description p','#home-view .description .signature'].map(s=>Number(getComputedStyle(document.querySelector(s)).color.match(/\d+/)[0]))''')
     assert abs(tones[0]-tones[1])>=84 and abs(tones[1]-tones[2])>=22,tones
     b=baseline['fitBounds']
