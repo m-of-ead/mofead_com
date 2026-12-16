@@ -136,7 +136,16 @@ try:
        t.nextElementSibling.getBoundingClientRect().left-r.right>=10
      })""")
      page.locator('.data-bars:visible').first.screenshot(path=str(out/f'chart-{width}-{theme}-{lang}.png'))
-    assert not errors,errors;ctx.close()
+    assert not errors,errors
+    if width in (390,1440):
+     for story in ('narrative-002','beyond-the-prompt'):
+      page.goto(origin+'/'+story+'/')
+      page.evaluate('document.fonts.ready')
+      action=page.locator('button:enabled:visible:not([aria-disabled=true])').first
+      action.hover(timeout=6000);page.wait_for_timeout(280)
+      assert action.evaluate("b=>getComputedStyle(b).translate.includes('-2px')"),story
+      page.screenshot(path=str(out/f'{story}-{width}-{theme}-action.png'))
+    ctx.close()
   browser.close()
 finally:
  server.shutdown()
