@@ -5,7 +5,7 @@
 #headline .reveal-line{display:block;overflow:clip;overflow-clip-margin:.09em;white-space:nowrap}
 #headline .reveal-line>span{display:block}
 .living-deck,.collection-intro .intro-copy{text-wrap:pretty}
-.section-trace{position:absolute;display:block;pointer-events:none;user-select:none}
+.section-trace{position:absolute;display:block;cursor:grab;touch-action:none;user-select:none}
 .site-header .nav-form{transform-origin:50% 50%}
 @keyframes rise044{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
 @keyframes clear044{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
@@ -78,3 +78,7 @@ html[data-flight]::view-transition-new(mofead-form){animation:none;opacity:1}
   animation:laneReveal .17s var(--lane-delay,0s) ease-out backwards
  }
 }
+.section-trace[data-grab]{cursor:grabbing}
+.section-trace:focus-visible{outline:2px solid var(--shell-focus);outline-offset:3px;border-radius:14px}
+html[data-flight] .section-trace{pointer-events:none}
+@media(max-width:390px){html[data-site-shell] .collection-intro h1{font-size:min(11.25vw,44px)}}

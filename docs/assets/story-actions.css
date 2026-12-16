@@ -14,3 +14,9 @@ html body button:not(:disabled,[aria-disabled=true]):active{translate:0 0;box-sh
 @media(prefers-reduced-motion:reduce){
  html body button:not(:disabled,[aria-disabled=true]){transition:none!important;translate:none!important;scale:none!important}
 }
+a>span[aria-hidden=true]:last-child{display:inline-block;margin-inline-start:.2em}
+a:has(>span[aria-hidden=true]:last-child){text-underline-offset:.25em}
+@media(prefers-reduced-motion:no-preference){
+ a>span[aria-hidden=true]:last-child{transition:transform .21s cubic-bezier(.18,.78,.24,1)}
+ a:is(:hover,:focus-visible)>span[aria-hidden=true]:last-child{transform:translate(3px,-3px)}
+}

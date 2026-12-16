@@ -23,7 +23,7 @@ class Page(HTMLParser):
 def page(path):
  p=Page();p.feed(path.read_text());text=' '.join(p.text)
  # The shared particle renderer is permitted only on the collection landing page.
- expected=[{'defer':None,'data-particles':None,'src':'../assets/living-flow.js?v=044p1'},{'defer':None,'data-section':'explore','src':'../assets/interface.js?v=044p1'}] if path==d/'index.html' else []
+ expected=[{'defer':None,'data-particles':None,'src':'../assets/living-flow.js?v=045a1'},{'defer':None,'data-section':'explore','src':'../assets/interface.js?v=045a1'}] if path==d/'index.html' else []
  assert p.interface_scripts==expected,(path,p.interface_scripts)
  if expected:assert (site/'assets/interface.js').is_file()
  for u in p.links:

@@ -7,7 +7,7 @@
 html[data-site-shell]{scroll-padding-top:calc(var(--shell-height) + 12px);font-family:var(--shell-font);background:var(--shell-bg);color:var(--shell-fg);--ink:var(--shell-fg);--paper:var(--shell-bg);--blue:var(--shell-fg);--lime:var(--shell-hover);--lilac:var(--shell-surface);--coral:var(--shell-accent)}
 html[data-site-shell] body{margin:0;padding-top:var(--shell-height);font-family:var(--shell-font);background:var(--shell-bg);color:var(--shell-fg)}
 html[data-site-shell] body.research-report{--ink:var(--shell-fg);--paper:var(--shell-bg);--blue:var(--shell-fg);--lime:var(--shell-hover);background:var(--shell-bg);color:var(--shell-fg);font-family:var(--shell-font)}
-html[data-site-shell] .research-report .record-head{color:var(--shell-fg)}
+html[data-site-shell] main.record .record-head,html[data-site-shell] .record-head{background:var(--shell-surface);color:var(--shell-fg)}
 html[data-site-shell] .feature,html[data-site-shell] .evidence,html[data-site-shell] .experiment,html[data-site-shell] .trip-lab,html[data-site-shell] .next{background:var(--shell-surface);color:var(--shell-fg)}
 html[data-site-shell] .feature .eyebrow{color:var(--shell-muted)}
 html[data-site-shell] .feature .primary{color:var(--shell-bg);background:var(--shell-fg)}
@@ -160,12 +160,12 @@ html body :is(button,.links a,.primary,.icon-button,.qr-action,.return-link,.pro
 html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-header :is(.icon-button,button)>svg{transition:transform .22s var(--action-ease),color .18s ease}
 @media(hover:hover){
  html body :is(button,a[role=button],.primary,.links a,.qr-action,.return-link,.project-link,.library-entry a,.living-home-link a,select):not(:disabled,[aria-disabled=true],.menu-item,.icon-button,.language):hover{
-  translate:0 -2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shell-accent) 58%,transparent),0 4px 10px #0000000f
+  translate:0 -2px;box-shadow:none
  }
  html body :is(.site-header .icon-button,.site-header button,.menu-item,.living-mobile-nav a,.search-results a):not(:disabled,[aria-disabled=true]):hover{color:var(--shell-focus);background-color:var(--action-tint)}
  html body .site-header :is(.icon-button,button):not(:disabled):hover>svg{color:var(--shell-accent);transform:scale(1.09)}
- html body :is(.links a,.primary,.library-entry a):hover>span[aria-hidden=true]{transform:translate(2px,-2px)}
- html[data-site-shell] body main .links a.primary:hover,html body :is(.qr-action.primary,.primary):not(:disabled,[aria-disabled=true]):hover{background-color:var(--shell-focus);color:var(--shell-bg)}
+ 
+ html[data-site-shell] body main .links a.primary:hover,html body :is(.qr-action.primary,.primary):not(:disabled,[aria-disabled=true]):hover{background-color:var(--shell-accent);color:var(--action-ink)}
  html[data-site-shell] body main :is(.feature,.library-row,.experiment-row,.related) .links a:not(.primary):hover,
  html body :is(.locale-empty button,.site-search-dialog button,.living-reset,.social):not(:disabled,[aria-pressed=true]):hover{color:var(--shell-focus);background-color:var(--action-tint)}
  html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a):hover{color:var(--shell-focus)}
@@ -188,4 +188,38 @@ html body .living-select-shell select:enabled:hover{translate:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .living-select-shell{transition:translate .21s var(--action-ease)}
  .living-select-shell:has(select:enabled:hover){translate:0 -2px}
+}
+
+/* 045A. Separate inline links from filled actions. Use the actual surface beneath text. */
+:root{--action-ink:#fff}
+:root[data-theme=dark]{--action-ink:#000}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--action-ink:#000}}
+html[data-site-shell] .trip-preview>div{padding-block:16px;align-items:baseline}
+html[data-site-shell] .trip-preview>p:last-child{margin:0;padding-top:16px;line-height:1.55;color:var(--shell-text-body)}
+html[data-site-shell] .trip-preview>.eyebrow{margin:0 0 8px}
+html body :is(.library-entry,.living-home-link) a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+html body :is(.library-entry,.living-home-link) a:is(:hover,:active){translate:none;box-shadow:none}
+html body :is(.links,.library-entry,.living-home-link) a{gap:8px}
+html body :is(main,footer) a:has(>span[aria-hidden=true]:last-child):not(.primary){
+ text-underline-offset:.24em;text-decoration-thickness:1px
+}
+html body :is(main,footer) a>span[aria-hidden=true]:last-child{
+ display:inline-block;text-decoration:none;color:inherit;opacity:1;line-height:1
+}
+html body :is(.reading,.claim) a>span[aria-hidden=true]:last-child{margin-inline-start:.16em}
+html body :is(main,footer) a:focus-visible{outline:2px solid var(--shell-focus);outline-offset:4px}
+@media(hover:hover){
+ html body :is(main,footer) a:has(>span[aria-hidden=true]:last-child):not(.primary):hover,
+ html body :is(.living-row h2,.living-home-link,.library-entry) a:hover{
+  box-shadow:none;color:var(--shell-focus);text-underline-offset:.32em
+ }
+ html[data-site-shell] body main a.primary:hover,html body :is(.qr-action.primary,.primary):enabled:hover{
+  background:var(--shell-accent);color:var(--action-ink);text-shadow:none;opacity:1;box-shadow:none
+ }
+ html body a.primary:hover>span[aria-hidden=true]{color:inherit;text-shadow:none;opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body :is(main,footer) a>span[aria-hidden=true]:last-child,.living-row-arrow{transition:transform .21s var(--action-ease),color .18s ease}
+ html body :is(main,footer) a:is(:hover,:focus-visible)>span[aria-hidden=true]:last-child,
+ html body .living-row h2 a:is(:hover,:focus-visible) .living-row-arrow{transform:translate(3px,-3px)}
 }

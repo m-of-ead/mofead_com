@@ -37,3 +37,10 @@ Measure the real balanced heading in the active font and locale. Remove the mask
 The title and contact row locate the resting form only. The drift field uses the full hero canvas with soft edge falloff. Test both the resting silhouette and the actual dust span. Navigation carries a short-lived same-tab numeric sample of the visible points; the destination samples the same projection and thins overlapping particles progressively. No line drawing, secondary palette, or blocking click timer. Verify the in-flight layer, final point budget and real screenshots. A missing sample must never block navigation.
 
 Use one accent for rollover labels and icons. Action motion must preserve the hit area and layout, omit disabled controls and respect reduced motion. Use capsule ends on the track and value fill. Check rendered width against the declared proportion, including very small values. Check label separation in both languages.
+
+## 045A — release checklist
+- [ ] Inspect every article header in light and dark at 320, 390, 1024 and 1440 CSS px. Measure text against its nearest painted surface. Require 7:1 for H1 and 4.5:1 for metadata, lead and description. Include actual screenshots.
+- [ ] Check inline, footer, row and CTA arrows. Use a 3 px up-right movement and 8 px gap for grouped actions. Text links must not acquire button borders or shadows. Preserve keyboard-only focus indicators.
+- [ ] Primary hover uses the theme accent with pure white text on deep orange or pure black on bright orange. No text shadow, opacity reduction or inherited grey arrow.
+- [ ] Keep at least 16 px between card rules and supporting text. Check both ends of multiline notes and data rows on phones. Retain 44 px action targets during interaction.
+- [ ] Inspect idle, drag, tap scatter and return in all three sections. Preserve point identity and shape, do not switch subjects. Keep touch gestures local, stop idle motion offscreen and with reduced motion.

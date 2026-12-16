@@ -28,7 +28,7 @@ try:
      name=route.replace('/','-')+f'-{width}-{theme}'
      if route in ('ai','design','explore'):
       page.wait_for_function("""()=>{const c=document.querySelector('.section-trace');return c && (!c.offsetWidth || c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))}""")
-      assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('aria-hidden')==='true' && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
+      assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('role')==='button' && c.tabIndex===0 && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
       page.wait_for_function("()=>!document.documentElement.dataset.intro")
       # Small surfaces keep their contour with fewer isolated round samples.
       assert page.locator('.section-trace').evaluate("""c=>{
@@ -40,16 +40,42 @@ try:
        }
        return count>25&&count<600&&max-min>h*.54&&n<w*h*.45
       }"""),name
+      trace=page.locator('.section-trace')
+      if width in (390,1440) and trace.is_visible():
+       expected={'explore':'sphere','ai':'mobius','design':'cube'}[route]
+       box=trace.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+       pixels=lambda:trace.evaluate('c=>c.toDataURL()')
+       still=pixels();page.wait_for_timeout(180);assert pixels()!=still,name
+       page.mouse.move(x,y);page.mouse.down();before=pixels()
+       page.mouse.move(x+box['width']*.26,y-6,steps=4)
+       assert pixels()!=before,name
+       page.mouse.up();page.mouse.click(x,y);page.wait_for_timeout(315)
+       trace.screenshot(path=str(out/(name+'-scatter.png')))
+       page.wait_for_timeout(1180)
+       assert trace.get_attribute('data-shape')==expected
+       trace.screenshot(path=str(out/(name+'-return.png')))
       if route=='explore' and width in (390,1440):
        cta=page.locator('.collection-feature a.primary').first
        normal=cta.evaluate('e=>[getComputedStyle(e).backgroundColor,e.offsetWidth,e.offsetHeight]')
        cta.hover();page.wait_for_timeout(260)
        assert cta.evaluate('e=>[getComputedStyle(e).backgroundColor,e.offsetWidth,e.offsetHeight]')==[cta.evaluate('e=>getComputedStyle(e).backgroundColor'),*normal[1:]]
        assert cta.evaluate('e=>getComputedStyle(e).backgroundColor')!=normal[0]
+       ink='rgb(0, 0, 0)' if theme=='dark' else 'rgb(255, 255, 255)'
+       assert cta.evaluate("""a=>{const s=getComputedStyle(a),c=document.createElement('canvas').getContext('2d');
+        c.fillStyle=s.backgroundColor;const bg=c.fillStyle;c.fillStyle=s.getPropertyValue('--shell-accent').trim();
+        return [bg===c.fillStyle,s.color,s.textShadow,getComputedStyle(a.querySelector('span')).color]}""")==[True,ink,'none',ink],name
        page.screenshot(path=str(out/(name+'-pill.png')))
        page.mouse.down();page.wait_for_timeout(225)
        assert cta.evaluate('e=>Math.round(e.getBoundingClientRect().height*1000)>=44000 && getComputedStyle(e).scale==="none"')
        page.mouse.move(1,1);page.mouse.up();page.evaluate('window.scrollTo(0,0)')
+       trip=page.locator('.trip-preview').first
+       assert trip.evaluate("e=>e.lastElementChild.getBoundingClientRect().top+parseFloat(getComputedStyle(e.lastElementChild).paddingTop)-e.lastElementChild.previousElementSibling.getBoundingClientRect().bottom>=15")
+       trip.screenshot(path=str(out/(name+'-trip.png')))
+       more=page.locator('.library-entry a').first
+       more.hover();page.wait_for_timeout(280)
+       assert more.evaluate("a=>getComputedStyle(a).boxShadow==='none' && getComputedStyle(a.lastElementChild).transform!=='none' && parseFloat(getComputedStyle(a).gap)>=8"),name
+       page.locator('.library-entry').first.screenshot(path=str(out/(name+'-more.png')))
+       page.mouse.move(1,1);page.evaluate('window.scrollTo(0,0)')
       page.screenshot(path=str(out/(name+'-arrival.png')))
      # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
      if route=='ai':
@@ -120,7 +146,19 @@ try:
      else:
       assert page.locator('.collection-intro h1').count()==1
       snap(page,name);results.append({'page':route,'width':width,'theme':theme,'locale':'en'})
-    page.goto(origin+'/explore/library/software-for-one/?lang=en')
+    for slug in ('form-grammar','repeat-trip','how-we-really-use-ai-2026-12','software-for-one'):
+     page.goto(origin+'/explore/library/'+slug+'/?lang=en')
+     page.evaluate('document.fonts.ready')
+     head=page.locator('.record-head:visible').first
+     contrast=head.evaluate(r"""e=>{
+      const L=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+       return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+      return [...e.querySelectorAll('h1,p')].filter(n=>n.offsetHeight).map(n=>{
+       let b=n;while(b&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)')b=b.parentElement;
+       const x=L(getComputedStyle(n).color),y=L(getComputedStyle(b).backgroundColor);
+       return [n.tagName,(Math.max(x,y)+.05)/(Math.min(x,y)+.05)]})}""")
+     assert any(n=='H1' and v>=7 for n,v in contrast) and all(v>=4.5 for _,v in contrast),(slug,theme,contrast)
+     head.screenshot(path=str(out/f'{slug}-{width}-{theme}-header.png'))
     page.evaluate('document.fonts.ready')
     link=page.locator('.reading #connected a').first
     page.mouse.move(1,1)

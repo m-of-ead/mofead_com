@@ -241,26 +241,64 @@
   }
   return {sample:()=>model.map(p=>p.screen?.slice()),resize,draw,burst,grab,move,end,preview,clear(){pinned=null;blend=0;active.clear();end(true)},get stats(){return {...stats,pinned,blend,dragging}}};
  }
- // Sample the actual homepage projection. Preserve particle indices and front-face light.
- function miniature(shape,w,h,mobile){
-  const buffer=document.createElement('canvas'),flow=create(buffer.getContext('2d'),shape);
-  const side=mobile?390:1000;
-  flow.resize(side,side,0,side);flow.draw(0,'light','#d44822',true);
-  const raw=flow.sample(),xs=raw.map(v=>v[0]),ys=raw.map(v=>v[1]);
-  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
-  const scale=Math.min((w-5)/(r-l),(h-5)/(b-t));
-  const dots=raw.map(([x,y,a,radius])=>[(x-(l+r)*.5)*scale+w/2,(y-(t+b)*.5)*scale+h/2,a,radius]);
-  // Thin in screen space so near-coincident back and front samples never become a solid patch.
-  const gap=clamp(h*.046,2.95,4.5),kept=[];
-  const order=dots.map((_,i)=>i).sort((i,j)=>dots[j][2]-dots[i][2]);
-  for(const i of order){
-   const d=dots[i],x=d[0],y=d[1];
-   const overlap=kept.some(p=>(x-p[0])**2+(y-p[1])**2<gap*gap);
-   d[3]=clamp(gap*.255,.76,1.22)*(.75+.34*d[2]);
-   if(overlap)d[2]=0;
-   else{d[2]=Math.min(1,d[2]*1.14+.075);kept.push(d)}
+ // Decimate in object space once. No per-frame screen-space culling or point swaps.
+ function miniature(shape,small){
+  let q=pose(shape),spin=0;
+  const mesh=[];
+  if(shape==='mobius'){
+   // Uniform arc length along the centerline. Two laps close the twisted edge.
+   const length=[0],steps=1024;
+   for(let i=1;i<=steps;i++){
+    const u=(i-.5)*TAU*2/steps;
+    length.push(length[i-1]+Math.hypot(1.42*Math.sin(u),1.52*Math.cos(2*u),.68*Math.cos(u)));
+   }
+   const lanes=small?2:3,n=small?68:104;
+   for(let i=0,j=1;i<n;i++){
+    const d=i*length[steps]/n;
+    while(length[j]<d)j++;
+    const u=(j-1+(d-length[j-1])/(length[j]-length[j-1]))*2*TAU/steps;
+    for(let l=0;l<lanes;l++)mesh.push({p:bandPoint(u,(l+.5)/lanes),phase:u});
+   }
+  }else if(shape==='cube'){
+   for(const v of points(small?6:8))mesh.push({p:[v.x,v.y,v.z],normal:v.normal,edge:v.edge});
+  }else{
+   const rings=small?10:15;
+   for(let j=0;j<=rings;j++){
+    const a=PI*j/rings,r=Math.sin(a),n=Math.max(1,Math.round(2*r*rings));
+    for(let i=0;i<n;i++){
+     const b=TAU*i/n,p=[r*Math.cos(b),Math.cos(a),r*Math.sin(b)];
+     mesh.push({p,normal:p});
+    }
+   }
   }
-  return dots;
+  function drag(x,y){q=turn(q,-y,x,0)}
+  function advance(dt){spin+=dt}
+  function project(w,h,mobile,burst){
+   const ribbon=shape==='mobius',sphere=shape==='sphere';
+   const rot=matrix(ribbon?turn(q,.19*Math.sin(spin*.64),.38*Math.sin(spin*.52),.07*Math.sin(spin*.41)):
+    turn(q,0,spin*.24,0));
+   const raw=mesh.map(({p,normal,edge,phase})=>{
+    const [x,y,z]=rot(...p),f=7.8/(7.8-z);
+    const a=ribbon?.47+.29*z+.22*Math.pow(.5+.5*Math.cos(phase-spin*2),6):
+     .14+.09*z+.69*Math.sqrt(Math.max(0,rot(...normal)[2]))+(edge?.16:0);
+    return [x*f,y*f,clamp(a,.09,1)];
+   });
+   const xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]);
+   const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+   const fit=Math.min((w-5)/(r-l),(h-5)/(b-t));
+   const scale=Math.min(fit,(h-5)/(sphere?2.04:ribbon?1.88:3.49));
+   const radius=clamp(h*.012,.79,1.38)*(ribbon?.88:1);
+   const count=mobile?866:1946;
+   const dots=Array(count).fill([w/2,h/2,0,0]);
+   for(let i=0;i<raw.length;i++){
+    const [x,y,a]=raw[i],k=burst*(.6+.4*hash(i+17));
+    const X=w/2+(x-(l+r)/2)*scale,Y=h/2+(y-(t+b)/2)*scale;
+    const tx=2+(w-4)*hash(7*i+2),ty=2+(h-4)*hash(7*i+3);
+    dots[Math.floor(i*count/raw.length)]=[X+(tx-X)*k,Y+(ty-Y)*k,a*(1-.32*k),radius*(.78+.32*a)];
+   }
+   return dots;
+  }
+  return {drag,advance,project,count:mesh.length};
  }
  global.MofeadLivingFlow=Object.freeze({create,miniature});
-})(globalThis);
+})(window);
