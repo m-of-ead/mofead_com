@@ -88,6 +88,12 @@ try:
     dust=advance('drift',5);db=dust['fitBounds']
     assert db['maxx']-db['minx']>width*.85 and db['maxy']-db['miny']>(db['bottom']-db['top'])*.8
     advance('gather',38)
+    band=advance('mobius',1)
+    assert band['nextShape']=='sphere' and not band['activeCount']
+    before=capture_motion(page)
+    page.evaluate("stepTo('mobius',45)")
+    assert capture_motion(page)['hash']!=before['hash']
+    check_bounds(stats(page));images['twist']=snap(page,name+'-twist')
     advance('sphere',1)
     page.evaluate("resumeMotion()")
     sphere=stats(page);check_bounds(sphere);assert sphere['pointCount']==baseline['pointCount'] and sphere['rotation']!=baseline['rotation']
@@ -105,8 +111,10 @@ try:
     assert dispersed['particleCount']<=700 and dispersed['markShape']=='circle'
     images['scatter']=snap(page,name+'-scatter')
     page.wait_for_timeout(700);images['regroup']=snap(page,name+'-regroup')
-    page.evaluate("stepTo('drift');stepTo('cube');resumeMotion()")
-    settled=stats(page);check_bounds(settled);assert settled['holdSeconds']!=baseline['holdSeconds'] and settled['pointCount']==baseline['pointCount'] and settled['shape']=='cube'
+    upcoming=sphere['nextShape']
+    assert upcoming in ('cube','mobius')
+    page.evaluate("s=>{stepTo('drift');stepTo(s);resumeMotion()}",upcoming)
+    settled=stats(page);check_bounds(settled);assert settled['holdSeconds']!=baseline['holdSeconds'] and settled['pointCount']==baseline['pointCount'] and settled['shape']==upcoming
     images['restored']=snap(page,name+'-restored')
     # Repeated taps do not restart the field or let the particle budget grow unbounded.
     tap();page.wait_for_timeout(180);tap();page.wait_for_timeout(350)
@@ -129,4 +137,4 @@ try:
   snap(page,'fallback');c.close();browser.close()
 finally:server.shutdown()
 (out/'result.json').write_text(json.dumps({'revision':revision,'cases':results},indent=2))
-print('Living Flow:',len(results),'real desktop/mobile theme states; HiDPI sizing, About icons, multi-axis drag, randomized dust cycle, circle-only particles, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
+print('Living Flow:',len(results),'real desktop/mobile theme states; HiDPI sizing, About icons, multi-axis drag, cube/Möbius/sphere, randomized dust cycle, circle-only particles, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')

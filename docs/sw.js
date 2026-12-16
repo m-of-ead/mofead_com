@@ -1,4 +1,4 @@
-const scope=new URL(self.registration.scope),PREFIX='mofead-'+scope.pathname+'-',CACHE=PREFIX+'043D-stardust-preview-1';
+const scope=new URL(self.registration.scope),PREFIX='mofead-'+scope.pathname+'-',CACHE=PREFIX+'043E-mobius-preview-1';
 const CORE=['./','./index.html','./networking/','./manifest.webmanifest','./manifest-networking.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./assets/site-shell.css','./assets/site-shell.js','./assets/living.css','./assets/living-flow.js','./assets/preview-search.json','./assets/analytics.js','./assets/namecard-viewer.js','./assets/namecards/horizontal.png','./assets/namecards/vertical.png','./assets/fonts/InterVariable-4.1.woff2','./assets/fonts/MofEAD-CJK-029.woff2'];
 const absolute=p=>new URL(p,scope).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(absolute)))));

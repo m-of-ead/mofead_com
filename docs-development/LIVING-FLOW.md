@@ -12,3 +12,8 @@ Founder revision: remove the wave field altogether. The artwork is one persisten
 Each visit uses independent form holds (7–11 s), releases (1.8–2.7 s), drift (1.4–3.2 s) and assemblies (3.2–4.8 s). Preserve particle identities and orientation through both transitions. Touch or mouse drag composes pitch and yaw in screen space; a tap still disperses nearby points. Only the object captures drags. Reduced motion renders a settled form.
 
 Regression rules: allocate device pixels for the usable band only (up to 3x, 12 MP soft limit), verify CSS vs. backing dimensions, center the projected silhouette rather than its 3D origin, and check that the star field fills the free space without crossing text. Compare the About glyph in desktop navigation, mobile menu, footer entry and biography. Check real input and animated pixels before stepping the test clock through both directions. Public preview only.
+
+## 043E — Möbius
+The first three forms are cube, Möbius strip and sphere. Shuffle the next groups of three without immediate repeats. Keep the 043D dust intervals, point budget, tap, drag and reduced motion. Each lane travels twice around the strip to return to its starting side. A traveling bright region traces that path. Reframe during full dispersal only. Browser checks capture the strip at two times and verify that every point survives assembly.
+
+About uses a portrait event badge with a centered clip, head, shoulders and a single line. Verify all navigation, mobile, profile and entry variants against the shared glyph, including generated pages.

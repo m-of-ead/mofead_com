@@ -1,11 +1,11 @@
-/* 043D — Stardust. One persistent set of round points in 3D. */
+/* 043E — Möbius. One persistent set of round points in 3D. */
 (function(global){
  'use strict';
  const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x,0,1);return x*x*x*(10+x*(-15+6*x))};
  const hash=x=>{const v=Math.sin(x*127.1+311.7)*43758.5453123;return v-Math.floor(v)};
  const range=(a,b)=>a+Math.random()*(b-a);
- function sequence(sphere){
-  return {sphere,hold:range(7,11),release:range(1.8,2.7),drift:range(1.4,3.2),
+ function sequence(shape,next){
+  return {shape,next,hold:range(7,11),release:range(1.8,2.7),drift:range(1.4,3.2),
    gather:range(3.2,4.8),seed:range(0,10000),spin:range(-1,1),speed:range(.16,.25)};
  }
  const norm=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return [x/l,y/l,z/l]};
@@ -14,8 +14,38 @@
   const x=2*i/(n-1)-1,y=2*j/(n-1)-1,z=2*k/(n-1)-1;
   const sx=x*Math.sqrt(1-y*y/2-z*z/2+y*y*z*z/3),sy=y*Math.sqrt(1-z*z/2-x*x/2+z*z*x*x/3),sz=z*Math.sqrt(1-x*x/2-y*y/2+x*x*y*y/3);
   const normal=norm(ex?x:0,ey?y:0,ez?z:0),id=out.length;
-  out.push({id,x,y,z,sx,sy,sz,normal,edge:Number(ex)+Number(ey)+Number(ez)>1,delay:hash(id+83)*.14,seed:hash(id+319)})
- }return out}
+  out.push({id,x,y,z,sx,sy,sz,normal,edge:Number(ex)+Number(ey)+Number(ez)>1})
+ }
+ // One lane follows both sides in 4π. Spread the remainder across lanes on small screens.
+ const lanes=n===13?5:7;
+ for(let j=0;j<lanes;j++){
+  const start=Math.round(j*out.length/lanes),end=Math.round((j+1)*out.length/lanes);
+  for(let i=start;i<end;i++){
+   out[i].phase=2*TAU*(i-start)/(end-start);
+   out[i].cross=(j+.5)/lanes;
+  }
+ }
+ return out}
+ function bandPoint(u,v){
+  const x=Math.cos(u),y=Math.sin(u),a=Math.cos(u/2),b=Math.sin(u/2);
+  const r=1.13+.565*v*a;
+  return [r*x,r*y,.565*v*b+.28*Math.sin(2*u+.5)];
+ }
+ function ribbonFrame(model,rotate,unit,cam,t){
+  // Track the moving bounding box so the twist never pulls the silhouette off center.
+  let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
+  for(const p of model){
+   const u=p.phase+t*.32;
+   const [a,b,c]=rotate(...bandPoint(u,p.cross));
+   const f=unit*cam/(cam-c);
+   p.rx=a*f;p.ry=b*f;p.rz=c;
+   left=Math.min(left,p.rx);right=Math.max(right,p.rx);
+   low=Math.min(low,p.ry);high=Math.max(high,p.ry);
+   // A short traveling crest follows the same surface continuously over the half twist.
+   p.signal=Math.pow(.5+.5*Math.cos(.5*u-.84*t),32);
+  }
+  return [(left+right)/2,(low+high)/2];
+ }
  // Compose rotations around screen-space axes, including after a vertical flip.
  function turn(q,x,y,z){
   const angle=Math.hypot(x,y,z);
@@ -41,7 +71,18 @@
  function create(ctx){
   let w=1,h=1,top=0,bottom=1,model=[],n=0,active=new Map(),targets=[],serial=0,stats={dashCount:0,pointCount:0,particleCount:0,activeCount:0,impulseCount:0,markShape:'circle',fitBounds:null};
   let q=turn(turn(turn([0,0,0,1],0,.66,0),-.44,0,0),0,0,-.045);
-  let seq=sequence(false),age=0,prev=0,dragging=false,vx=0,vy=0,rotation=0;
+  // Show each form once before shuffling, without immediate repeats at the seam.
+  const queue=['sphere'];
+  function following(current){
+   if(!queue.length){
+    const others=['cube','mobius','sphere'].filter(v=>v!==current);
+    if(Math.random()<.5)others.reverse();
+    queue.push(others[0],...(Math.random()<.5?[current,others[1]]:[others[1],current]));
+   }
+   return queue.shift();
+  }
+  let ribbonTime=0,aligned=false;
+  let seq=sequence('cube','mobius'),age=0,prev=0,dragging=false,vx=0,vy=0,rotation=0;
   function grab(){dragging=true;vx=vy=0}
   function move(dx,dy,seconds){
    const scale=3.4/Math.max(130,Math.min(w*.79,(bottom-top)*.92));
@@ -59,22 +100,38 @@
    if(!dragging&&!reduced){
     age+=dt;
     if(age>=seq.hold+seq.release+seq.drift+seq.gather){
-     age=0;seq=sequence(!seq.sphere);dust(model,seq.seed);
+     age=0;seq=sequence(seq.next,following(seq.next));dust(model,seq.seed);aligned=false;
     }
     const spin=seq.speed*dt;
     rotation+=spin;
-    q=turn(q,-vy*dt,spin+vx*dt,0);
+    const scattered=age>=seq.hold+seq.release;
+    // Reframe only while every particle is in the dust field. Keep the drag pose while visible.
+    if(scattered&&!aligned){
+     aligned=true;
+     if(seq.next==='mobius'){
+      q=turn(turn([0,0,0,1],range(.65,.88),0,0),0,0,range(-.5,-.2));
+      ribbonTime=0;
+     }else if(seq.shape==='mobius'){
+      q=turn(turn([0,0,0,1],0,range(.35,.85),0),-.43,0,0);
+     }
+    }
+    if((scattered?seq.next:seq.shape)==='mobius'){
+     ribbonTime+=dt;
+     // A small change in inclination reveals the twist without ever flattening the default view.
+     q=turn(q,(-vy+.092*Math.cos(ribbonTime*.58))*dt,(vx+.14*Math.sin(ribbonTime*.42))*dt,spin*.31);
+    }else q=turn(q,-vy*dt,spin+vx*dt,0);
     vx*=Math.exp(-4.4*dt);vy*=Math.exp(-4.4*dt);
    }
    const u=reduced?-1:age-seq.hold, tail=u-seq.release-seq.drift;
    const stage=u<=0?'form':u<seq.release?'release':tail<=0?'drift':'gather';
-   const m=Number(tail>0?!seq.sphere:seq.sphere),shape=m?'sphere':'cube';
+   const shape=tail>0?seq.next:seq.shape,m=shape==='sphere',ribbon=shape==='mobius';
    const mobile=w<500,light=theme!=='dark',rotate=matrix(q);
    const unit=Math.min(w*.79,ah*.92)/3.72,cam=7.8,sphereRadius=1.31;
    const centerX=w/2,centerY=top+ah*.466;
    // Center the projected silhouette. The centroid of the 3D model is lower on screen at some angles.
    let ox=0,oy=0;
-   if(!m){
+   if(ribbon)[ox,oy]=ribbonFrame(model,rotate,unit,cam,ribbonTime);
+   else if(!m){
     let l=Infinity,r=-Infinity,a=Infinity,b=-Infinity;
     for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){
      const [i,j,k]=rotate(x,y,z),f=unit*cam/(cam-k);
@@ -85,13 +142,24 @@
    const buckets=Array.from({length:16},()=>[]),groups=new Set();targets=[];let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity,scattered=0,ordered=0,maxDisplacement=0,sum=0;
    for(const [id,a] of active)if(t-a.time>=3.65)active.delete(id);
    for(const p of model){
-    const [a,b,c]=m?rotate(p.sx*sphereRadius,p.sy*sphereRadius,p.sz*sphereRadius):rotate(p.x,p.y,p.z);
-    const persp=cam/(cam-c);
-    let px=centerX+a*unit*persp-ox,py=centerY+b*unit*persp-oy;
-    const normal=m?rotate(p.sx,p.sy,p.sz):rotate(...p.normal);
-    const facing=clamp(normal[2],0,1),illum=clamp(.45-normal[0]*.28-normal[1]*.22+facing*.27,.25,1),depth=clamp((c+1.9)/3.8,0,1),edge=p.edge*(1-m);
-    let alpha=clamp(.15+.89*Math.pow(facing,.63)*(.39+.61*illum)+.10*depth+.16*edge,.15,1);
-    let radius=clamp(unit*(mobile?.016:.013),1.05,1.95)*(.86+.25*depth)*(1+.10*edge);
+    let px,py,c,facing,alpha,radius;
+    if(ribbon){
+     px=centerX+p.rx-ox;py=centerY+p.ry-oy;c=p.rz;
+     const depth=clamp((c+1.6)/3.2,0,1);
+     facing=depth;
+     alpha=clamp(.19+.72*depth+.28*p.signal+.07*p.cross,.15,1);
+     radius=clamp(unit*(mobile?.014:.0105),.95,1.8)*(.75+.45*depth+.23*p.signal);
+    }else{
+     const [a,b,z]=m?rotate(p.sx*sphereRadius,p.sy*sphereRadius,p.sz*sphereRadius):rotate(p.x,p.y,p.z);
+     c=z;
+     const persp=cam/(cam-c);
+     px=centerX+a*unit*persp-ox;py=centerY+b*unit*persp-oy;
+     const normal=m?rotate(p.sx,p.sy,p.sz):rotate(...p.normal);
+     facing=clamp(normal[2],0,1);
+     const illum=clamp(.45-normal[0]*.28-normal[1]*.22+facing*.27,.25,1),depth=clamp((c+1.9)/3.8,0,1),edge=m?0:p.edge;
+     alpha=clamp(.15+.89*Math.pow(facing,.63)*(.39+.61*illum)+.10*depth+.16*edge,.15,1);
+     radius=clamp(unit*(mobile?.016:.013),1.05,1.95)*(.86+.25*depth)*(1+.10*edge);
+    }
     if(stage!=='form'){
      // A persistent particle flies along a bent path to its own slowly advecting star.
      const f=tail<=0?ease((u/seq.release-p.release)/(1-p.release)):
@@ -118,7 +186,7 @@
    }
    ctx.fillStyle=light?'#d44822':(color||'#ff633a');for(let i=1;i<16;i++){const b=buckets[i];if(!b.length)continue;ctx.globalAlpha=i/15;ctx.beginPath();for(let k=0;k<b.length;k+=3){ctx.moveTo(b[k]+b[k+2],b[k+1]);ctx.arc(b[k],b[k+1],b[k+2],0,TAU)}ctx.fill()}ctx.globalAlpha=1;
    const trackSample=targets.reduce((best,p)=>p.facing>.4&&(!best||Math.hypot(p.x-centerX,p.y-centerY)<Math.hypot(best.x-centerX,best.y-centerY))?p:best,null)||targets[Math.floor(targets.length/2)];
-   stats={shape:stage==='form'?shape:stage,stage,centerX,centerY,dragging,orientation:q.slice(),
+   stats={nextShape:seq.next,shape:stage==='form'?shape:stage,stage,centerX,centerY,dragging,orientation:q.slice(),
     holdSeconds:seq.hold,transitionSeconds:seq.release+seq.drift+seq.gather,rotation,markShape:'circle',pointCount:model.length,dashCount:ordered,particleCount:scattered,activeCount:active.size,impulseCount:groups.size,maxDisplacement,meanDisplacement:scattered?sum/scattered:0,trackSample,fitBounds:{minx,miny,maxx,maxy,top,bottom,w,h}};
   }
   function burst(x,y,t){

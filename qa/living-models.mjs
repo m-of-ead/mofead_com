@@ -10,7 +10,8 @@ const english=pilotPage.split('<div data-locale-content="en" lang="en">')[1].spl
 assert(!/[\u3400-\u9fff]/.test(english),'English report has mixed-language text');
 assert.deepEqual([...pilotPage.matchAll(/data-original-value="([^"]+)"/g)].map(m=>Number(m[1])),pilotRecord.charts.flatMap(c=>c.rows.map(r=>r.value)));
 const glyph=siteShell.shellFor('./',true).match(/class="icon-button about-nav"[^>]*>(<svg.*?<\/svg>)/)[1];
-assert(glyph.includes('<rect') && glyph.includes('<circle'),'About must use the profile card');
+const badge=glyph.match(/<rect [^>]*width="([.\d]+)" height="([.\d]+)"/);
+assert(badge && Number(badge[2])>Number(badge[1]) && glyph.includes('<circle cx="12"'),'About must use the portrait badge');
 for(const p of ['index.html','networking/index.html',...lib.records.map(r=>'explore/library/'+r.slug+'/index.html'),'ai/index.html','design/index.html','explore/index.html','search/index.html','explore/library/index.html','knowledge/index.html']){
  const page=fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
  // Search fields in page content keep their visible labels. The navigation uses an icon.
