@@ -39,8 +39,10 @@ try:
    assert title.locator('.reveal-line').count()>=2
    assert title.evaluate('e=>e.textContent===e.dataset.en && e.scrollWidth<=e.clientWidth+16')
    page.wait_for_timeout(300)
-   assert title.locator('[data-digit]').count()>0
-   assert title.evaluate("e=>[...e.querySelectorAll('[data-digit]')].every(i=>i.getAttribute('aria-hidden')==='true') && e.textContent===e.dataset.en")
+   assert title.locator('[data-face]').count()>0
+   assert title.locator('[data-digit]').count()==0
+   assert page.evaluate("['interface.js','interface.css','living.css','site-shell.css'].every(f=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')].some(e=>(e.src||e.href).endsWith('/'+f+'?v=047c1')))")
+   assert title.evaluate("e=>[...e.querySelectorAll('[data-face]')].every(i=>i.getAttribute('aria-hidden')==='true' && /^[A-Za-z]$/.test(i.dataset.face)) && e.textContent===e.dataset.en")
    page.screenshot(path=str(out/f'{width}-reveal.png'))
    wait(page,"!document.querySelector('.reveal-line')")
    assert title.text_content()==original
@@ -84,7 +86,8 @@ try:
    assert page.locator('#home-view .description .signature').evaluate("s=>s.getAnimations().length===0 && getComputedStyle(s).opacity==='1'")
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
    # Verify title and arrow use the same accent as the tested pill.
-   row=page.locator('#living-home .living-row:visible').first
+   row=page.locator('#living-home .living-latest .living-row:visible').first
+   assert 'How We Really Use AI' in row.locator('h2').inner_text()
    for mode in ('light','dark'):
     page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
     row.locator('h2 a').hover(timeout=6000)

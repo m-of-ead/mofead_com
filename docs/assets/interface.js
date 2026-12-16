@@ -118,6 +118,11 @@
  addEventListener('pageshow',e=>{if(e.persisted)dest=''});
  // Each glyph keeps its real advance and its own hinge. The accessible source
  // remains a single unmodified text node when the locale or motion mode changes.
+ // The hero and signature share one alphabet. Never introduce digits.
+ function facePool(ch){
+  if(!/\p{L}/u.test(ch))return '';
+  return (/\p{Script=Han}/u.test(ch)?'始终好奇探索不止设计未来时代':/[A-Z]/.test(ch)?'AEFHKNPRST':'abcdefghknopqrstuvxyz').replace(ch,'');
+ }
  function signature(){
   const line=$('#home-view .description .signature');
   if(!line)return;
@@ -137,10 +142,9 @@
     const box=range.getBoundingClientRect(),tile=document.createElement('i');
     // Keep each intermediate face in the source script and letter case.
     const han=/\p{Script=Han}/u.test(c),upper=/[A-Z]/.test(c);
-    const pool=han?'始终好奇探索不止':upper?'AEFHKNPRST':'abcdefghknopqrstuvxyz';
-    const faces=pool.replace(c,'');
+    const faces=facePool(c);
     tile.dataset.letter=c;
-    tile.dataset.alternate=/\p{L}/u.test(c)?faces[(j*7+3)%faces.length]:'';
+    tile.dataset.alternate=faces?faces[(j*7+3)%faces.length]:'';
     tile.style.setProperty('--fit',Math.min(1,box.width/(em*(han?1:upper ? .79 : .67))));
     tile.style.left=(box.left-rect.left)+'px';tile.style.width=box.width+'px';
     tile.style.setProperty('--delay',Math.round(600*j/Math.max(1,chars.length-1))+'ms');
@@ -193,19 +197,19 @@
    };
    if(Math.abs(h.offsetHeight-height)>2){restore();return}
    addEventListener('resize',stop,{once:true});
-   // Measure each real glyph once. The temporary counters have no text nodes,
+   // Measure each real glyph once. The temporary faces have no text nodes,
    // never change line wrapping and are invisible to assistive technology.
-   const cells=[],alphabet='0101100123456789';
+   const cells=[];
    for(const [row,f] of frames.entries()){
     const run=f.firstChild,n=run.firstChild,rect=f.getBoundingClientRect();
     const letters=Array.from(n.data);
     let offset=0;
     for(const [index,ch] of letters.entries()){
      range.setStart(n,offset);offset+=ch.length;range.setEnd(n,offset);
-     if(!ch.trim())continue;
+     if(!facePool(ch))continue;
      const box=range.getBoundingClientRect();
-     cells.push({row,index,f,run,left:box.left-rect.left,width:box.width,
-      start:row*124+index*22,span:295});
+     cells.push({row,index,f,ch,pool:facePool(ch),left:box.left-rect.left,width:box.width,
+      start:row*124+index*22,span:440});
     }
    }
    const size=parseFloat(getComputedStyle(h).fontSize);
@@ -213,7 +217,7 @@
     const slot=document.createElement('i');
     slot.setAttribute('aria-hidden','true');
     slot.style.left=cell.left+'px';slot.style.width=cell.width+'px';
-    slot.style.setProperty('--fit',Math.min(1,cell.width/(size*.65)));
+    slot.style.setProperty('--fit',Math.min(1,cell.width/(size*(cell.ch.charCodeAt(0)>127?1:.77))));
     cell.f.append(slot);cell.slot=slot;
    }
    const started=performance.now();
@@ -229,11 +233,15 @@
      if(age<0){pending=true;continue}
      if(age>=c.span){c.done=true;c.slot.remove();continue}
      pending=true;
-     const tick=Math.floor(age/74);
+     // Change the face only when the tile is edge-on. Land on the original glyph.
+     const step=age/c.span*3,tick=Math.floor(step);
      if(c.tick!==tick){
-      c.tick=tick;c.slot.dataset.digit=alphabet[(c.index*7+c.row*5+tick*3)%alphabet.length];
-      c.slot.style.opacity=tick===0?'.32':'.72';
+      c.tick=tick;
+      c.slot.dataset.face=tick===2?c.ch:c.pool[(c.index*7+c.row*5+tick*3)%c.pool.length];
+      if(tick===2)c.slot.style.setProperty('--fit',1);
      }
+     const angle=tick===2?-90*Math.pow(3-step,3):90*Math.sin(Math.PI*(step-tick-.5));
+     c.slot.style.transform='perspective(5em) rotateX('+angle+'deg) scaleX(var(--fit))';
     }
     for(const [row,f] of frames.entries()){
      const next=cells.find(c=>c.row===row&&!c.done);

@@ -4,9 +4,9 @@
 #headline{animation:none!important}
 #headline .reveal-line{display:block;position:relative;white-space:nowrap}
 #headline .reveal-line>span{display:block}
-#headline .reveal-line i{position:absolute;top:0;text-align:center;pointer-events:none;font:inherit;font-variant-numeric:tabular-nums;letter-spacing:0;transform:scaleX(var(--fit));color:var(--shell-text-secondary)}
-#headline .reveal-line i[data-digit]::before{content:attr(data-digit)}
-#headline .reveal-line i[data-digit]:first-of-type{color:var(--shell-accent);opacity:1!important}
+#headline .reveal-line i{position:absolute;top:0;text-align:center;pointer-events:none;font:inherit;letter-spacing:inherit;transform:scaleX(var(--fit));color:var(--shell-text-secondary)}
+#headline .reveal-line i[data-face]::before{content:attr(data-face)}
+#headline .reveal-line i[data-face]:first-of-type{color:var(--shell-accent);opacity:1!important}
 .living-deck,.collection-intro .intro-copy{text-wrap:pretty}
 .section-trace{position:absolute;display:block;cursor:grab;touch-action:none;user-select:none}
 .site-header .nav-form{transform-origin:50% 50%}
