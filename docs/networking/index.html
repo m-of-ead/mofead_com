@@ -177,7 +177,7 @@ let lastQrTouch=null;document.addEventListener('touchend',e=>{if(!root.classList
 addEventListener('hashchange',route);document.querySelectorAll('[data-channel]').forEach(b=>b.addEventListener('click',()=>{goto('#about/'+b.dataset.channel)}));$('qr-close').addEventListener('click',()=>goto('#about'));document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(menuOpen){const which=menuOpen;closeMenus();(which==='theme'?themeToggle:menuToggle).focus()}else if(channel)goto('#about')}if(e.key==='Tab'&&channel&&!menuOpen){const nodes=[...overlay.querySelectorAll('button:not([disabled]),a[href]')].filter(el=>el.getClientRects().length>0);if(!nodes.length)return;const f=nodes[0],l=nodes.at(-1);if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}});
 function renderQR(id){if(!names[id]||!canShow(id))return;const name=names[id][lang==='zh'?1:0];$('qr-title').textContent=name;status.textContent='';document.querySelectorAll('.channel-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.channel===id)));const native=nativeChannel(id),image=native?nativeImages[id]:qr[id];$('link-actions').hidden=native;$('qr-url').hidden=native;$('native-message').hidden=!native;qrImg.hidden=!image;if(image){qrImg.src=image;qrImg.alt=tr(name+' QR code',name+' 二维码')}else qrImg.removeAttribute('src');if(!native){$('qr-url').textContent=urls[id].replace(/^https:\/\//,'');$('open-profile').href=urls[id]}else $('open-profile').removeAttribute('href')}
 qrImg.addEventListener('error',()=>{if(channel&&nativeChannel(channel)){qrImg.hidden=true;status.textContent=tr('QR code unavailable. Check your connection and reopen the channel.','二维码暂时不可用，请检查网络后重新打开。')}});$('copy-link').addEventListener('click',async()=>{if(!channel||!urls[channel])return;try{await navigator.clipboard.writeText(urls[channel]);status.textContent=tr('Link copied.','已复制链接。')}catch{status.textContent=tr('Select and copy the address above.','请手动复制上方链接。')}});
-// Loops 043F — a rotating 3D cube and sphere with persistent point identities.
+// Loops 043F — three linked 3D forms with persistent point identities.
 let w=1,h=1,raf=0,last=0,elapsed=0,frames=0,down=null,visible=true;
 const flow=ctx&&window.MofeadLivingFlow?window.MofeadLivingFlow.create(ctx):null;
 const orbit=$('orbit');
@@ -215,13 +215,15 @@ function stop(){clearPreview();if(raf)cancelAnimationFrame(raf);raf=0;last=0;dow
 // Preview a section on deliberate hover or keyboard focus. Keep native links, including touch.
 let hoverTimer=0;
 function clearPreview(){
- clearTimeout(hoverTimer);flow?.preview(null);
+ clearTimeout(hoverTimer);hoverTimer=0;flow?.preview(null);
 }
 for(const link of document.querySelectorAll('.desktop-nav .living-nav-link')){
  const form=link.querySelector('[data-form]')?.dataset.form;
  function suggest(){
   clearTimeout(hoverTimer);
+  if(reduce.matches){clearPreview();return}
   hoverTimer=setTimeout(()=>{
+   hoverTimer=0;
    if(form&&visible&&!home.hidden&&!document.hidden&&!reduce.matches&&!down)flow?.preview(form);
   },140);
  }
