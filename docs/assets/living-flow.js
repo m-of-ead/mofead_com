@@ -284,7 +284,7 @@
   }
   function project(w,h,mobile,burst){
    const ribbon=shape==='mobius',sphere=shape==='sphere';
-   const rot=matrix(ribbon?turn(q,.19*Math.sin(spin*.64),.38*Math.sin(spin*.52),.07*Math.sin(spin*.41)):
+   const rot=matrix(ribbon?turn(q,.075*Math.sin(spin*.64),.13*Math.sin(spin*.52),.135*Math.sin(spin*.41)):
     turn(q,0,spin*.24,0));
    const raw=mesh.map(({p,normal,edge,phase})=>{
     const [x,y,z]=rot(...p),f=7.8/(7.8-z);
