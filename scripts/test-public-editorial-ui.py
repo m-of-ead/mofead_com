@@ -26,6 +26,11 @@ try:
      assert page.locator('html').get_attribute('data-theme')==theme
      assert page.locator('html').get_attribute('lang')=='en';fit(page)
      name=route.replace('/','-')+f'-{width}-{theme}'
+     if route in ('ai','design','explore'):
+      page.wait_for_function("""()=>{const c=document.querySelector('.section-trace');return c && (!c.offsetWidth || c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))}""")
+      assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('aria-hidden')==='true' && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
+      page.wait_for_function("()=>!document.documentElement.dataset.intro")
+      page.screenshot(path=str(out/(name+'-arrival.png')))
      # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
      if route=='ai':
       if width<=760:page.locator('#menu-toggle').click()

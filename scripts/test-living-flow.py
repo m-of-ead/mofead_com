@@ -21,6 +21,28 @@ def capture_motion(page):
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
+  # Browser evidence for line masks, shared navigation, and static preference.
+  for width,theme in [(1440,'light'),(390,'dark')]:
+   c=browser.new_context(viewport={'width':width,'height':844},service_workers='block',reduced_motion='no-preference')
+   c.add_init_script("localStorage.setItem('mofead-language','en');localStorage.setItem('mofead-theme-mode',"+json.dumps(theme)+")")
+   page=c.new_page();page.goto(origin+'/',wait_until='domcontentloaded')
+   page.wait_for_selector('#headline .reveal-line',state='attached',timeout=4000)
+   title=page.locator('#headline');original=title.text_content()
+   assert title.locator('.reveal-line').count()>=2
+   assert title.evaluate('e=>e.textContent===e.dataset.en && e.scrollWidth<=e.clientWidth+16')
+   page.wait_for_timeout(300)
+   page.screenshot(path=str(out/f'{width}-reveal.png'))
+   wait(page,"!document.querySelector('.reveal-line')")
+   assert title.text_content()==original
+   if width<761:page.locator('#menu-toggle').click()
+   page.locator(('.desktop-nav' if width>760 else '.living-mobile-nav')+' a[href$="ai/"]').click()
+   page.wait_for_url(origin+'/ai/')
+   page.wait_for_selector('.section-trace')
+   page.screenshot(path=str(out/f'{width}-transfer.png'))
+   page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
+   assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
+   c.close()
+  print("PASS responsive line masks, title restoration, native transfer and motion preference",flush=True)
   # Narrow desktop, including longer translated labels and keyboard-only selection.
   c=browser.new_context(viewport={'width':761,'height':820},service_workers='block',reduced_motion='no-preference')
   c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())

@@ -1,0 +1,65 @@
+/* 044 — one continuous surface across the four entry points. */
+@view-transition{navigation:auto}
+:root{--settle:cubic-bezier(.19,.8,.22,1)}
+#headline{animation:none!important}
+#headline .reveal-line{display:block;overflow:clip;overflow-clip-margin:.09em;white-space:pre}
+#headline .reveal-line>span{display:block}
+.section-trace{position:absolute;display:block;pointer-events:none;user-select:none}
+.site-header .nav-form{transform-origin:50% 50%}
+@keyframes rise044{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+@keyframes clear044{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+@keyframes rule044{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dot044{0%{opacity:.3;transform:scale(.4)}65%{transform:scale(1.25)}100%{transform:none;opacity:1}}
+@keyframes sweep044{from{clip-path:inset(-10% 100% -10% -5%)}to{clip-path:inset(-10% -5% -10% -5%)}}
+@keyframes exit044{to{opacity:0;transform:translateY(-10px)}}
+@keyframes arrive044{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .site-header{view-transition-name:mofead-header}
+ #home-view .art,.section-trace{view-transition-name:mofead-form}
+ ::view-transition-group(*){animation-duration:520ms;animation-timing-function:var(--settle)}
+ ::view-transition-old(root){animation:exit044 210ms ease-in both}
+ ::view-transition-new(root){animation:arrive044 280ms 100ms ease-out both}
+ ::view-transition-old(mofead-header){animation:none;opacity:0}
+ ::view-transition-new(mofead-header){animation:none;mix-blend-mode:normal}
+ ::view-transition-old(mofead-form),::view-transition-new(mofead-form){object-fit:contain;mix-blend-mode:normal}
+ ::view-transition-old(mofead-form){animation:exit044 320ms ease-in both}
+ ::view-transition-new(mofead-form){animation:arrive044 300ms 120ms ease-out both}
+ html[data-intro=home] .brand{animation:clear044 360ms var(--settle) backwards}
+ html[data-intro=home] .desktop-nav a:nth-child(2){--lag:55ms}
+ html[data-intro=home] .desktop-nav a:nth-child(3){--lag:110ms}
+ html[data-intro=home] .nav-form{animation:clear044 360ms calc(65ms + var(--lag,0ms)) backwards}
+ html[data-intro=home] .desktop-nav a span{animation:sweep044 410ms calc(120ms + var(--lag,0ms)) var(--settle) backwards}
+ [data-intro=home] .home-copy .eyebrow{animation:rise044 .46s .09s var(--settle) backwards}
+ [data-intro=home] .home-copy .dot{animation:dot044 .46s .16s backwards}
+ [data-intro=home] #home-view #headline:not(.measured){animation:clear044 .45s .2s var(--settle) backwards!important}
+ [data-intro=home] .accent-rule{transform-origin:left;animation:rule044 .52s .36s var(--settle) backwards}
+ [data-intro=home] .description p{animation:rise044 .56s .44s var(--settle) backwards}
+ [data-intro=home] .signature{animation:rise044 .54s .53s var(--settle) backwards}
+ [data-intro=home] .home-end{animation:rise044 .5s .65s var(--settle) backwards}
+ [data-intro]:not([data-intro=home]) main :is(.living-kicker,.collection-intro>.eyebrow,.locale-empty>.locale-kicker){animation:clear044 .38s .07s backwards}
+ [data-intro]:not([data-intro=home]) main h1{animation:rise044 .54s .12s var(--settle) backwards}
+ [data-intro=ai] main h1{animation:sweep044 .62s .12s var(--settle) backwards}
+ [data-intro=design] main h1{animation:rise044 .44s .15s var(--settle) backwards}
+ [data-intro] :is(.living-deck,.intro-copy,.edition,.locale-preview-row){animation:rise044 .54s .22s var(--settle) backwards}
+ [data-intro] .collection-feature>div:first-child,[data-intro] .living-list>.living-row:nth-child(-n+4){animation:rise044 .5s calc(.23s + var(--row,0ms)) var(--settle) backwards}
+ [data-intro] .living-row:nth-child(2){--row:55ms}
+ [data-intro] .living-row:nth-child(3){--row:110ms}
+ [data-intro] .living-row:nth-child(4){--row:165ms}
+ [data-intro=explore] .research-motif{animation:clear044 .62s .27s backwards}
+ .site-header .nav-form,.living-row-arrow,.home-end .go svg{transition:transform .36s var(--settle),color .18s ease}
+ .desktop-nav a:is(:hover,:focus-visible) [data-form=sphere]{transform:rotate(32deg)}
+ .desktop-nav a:is(:hover,:focus-visible) [data-form=mobius]{transform:scale(1.1) rotate(-9deg)}
+ .desktop-nav a:is(:hover,:focus-visible) [data-form=cube]{transform:translateY(-2px) rotate(7deg)}
+ .living-row a:is(:hover,:focus-visible) .living-row-arrow{transform:translate(3px,-3px)}
+ .home-end:is(:hover,:focus-visible) .go svg{transform:translateX(3px)}
+ .site-search-dialog[open]{animation:arrive044 .22s ease-out}
+ .site-search-dialog[open] input{animation:rise044 .32s var(--settle)}
+ #mobile-panel:not([hidden]){animation:arrive044 .18s ease-out}
+ @media(max-width:760px){
+  ::view-transition-group(*){animation-duration:360ms}
+  [data-intro=home] .home-end{animation-delay:.43s}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
