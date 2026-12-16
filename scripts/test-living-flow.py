@@ -21,6 +21,12 @@ def capture_motion(page):
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
+  # Never stack readable outgoing and incoming title snapshots.
+  import re
+  motion=(root/'assets/interface.css').read_text()
+  old_end=int(re.search(r'::view-transition-old\(root\)\{animation:exit044 (\d+)ms',motion)[1])
+  new_start=int(re.search(r'::view-transition-new\(root\)\{animation:arrive044 \d+ms (\d+)ms',motion)[1])
+  assert old_end<=new_start
   # Browser evidence for line masks, shared navigation, and static preference.
   for width,theme in [(1440,'light'),(390,'dark')]:
    c=browser.new_context(viewport={'width':width,'height':844},service_workers='block',reduced_motion='no-preference')
@@ -41,7 +47,7 @@ try:
    page.wait_for_url(origin+'/ai/')
    page.wait_for_selector('.section-trace')
    assert page.evaluate("['.site-header','.section-trace'].map(s=>getComputedStyle(document.querySelector(s)).viewTransitionName)")==pair
-   page.wait_for_timeout(140)
+   page.wait_for_timeout(180)
    page.screenshot(path=str(out/f'{width}-transfer.png'))
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")

@@ -18,8 +18,8 @@
  .site-header{view-transition-name:mofead-header}
  #home-view .art,.section-trace{view-transition-name:mofead-form}
  ::view-transition-group(*){animation-duration:520ms;animation-timing-function:var(--settle)}
- ::view-transition-old(root){animation:exit044 210ms ease-in both}
- ::view-transition-new(root){animation:arrive044 280ms 100ms ease-out both}
+ ::view-transition-old(root){animation:exit044 135ms ease-out both}
+ ::view-transition-new(root){animation:arrive044 245ms 145ms ease-out both}
  ::view-transition-old(mofead-header){animation:none;opacity:0}
  ::view-transition-new(mofead-header){animation:none;mix-blend-mode:normal}
  ::view-transition-old(mofead-form),::view-transition-new(mofead-form){object-fit:contain;mix-blend-mode:normal}
