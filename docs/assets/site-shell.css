@@ -223,3 +223,5 @@ html body :is(main,footer) a:focus-visible{outline:2px solid var(--shell-focus);
  html body :is(main,footer) a:is(:hover,:focus-visible)>span[aria-hidden=true]:last-child,
  html body .living-row h2 a:is(:hover,:focus-visible) .living-row-arrow{transform:translate(3px,-3px)}
 }
+html body :is(.library-entry,.living-home-link) a:has(>span[aria-hidden=true]:last-child){text-decoration:none}
+html body :is(.library-entry,.living-home-link) a>span:first-child{text-decoration:underline 1px;text-underline-offset:.26em}

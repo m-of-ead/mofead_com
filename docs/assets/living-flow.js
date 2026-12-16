@@ -272,7 +272,16 @@
    }
   }
   function drag(x,y){q=turn(q,-y,x,0)}
-  function advance(dt){spin+=dt}
+  const rest=pose(shape);
+  function advance(dt){
+   spin+=dt;
+   if(shape!=='mobius')return;
+   // Ease back from an edge-on drag using the shortest quaternion arc.
+   const sign=q.reduce((v,n,i)=>v+n*rest[i],0)<0?-1:1;
+   const t=1-Math.exp(-2.65*dt);
+   const v=q.map((n,i)=>n+(sign*rest[i]-n)*t),length=Math.hypot(...v);
+   q=v.map(n=>n/length);
+  }
   function project(w,h,mobile,burst){
    const ribbon=shape==='mobius',sphere=shape==='sphere';
    const rot=matrix(ribbon?turn(q,.19*Math.sin(spin*.64),.38*Math.sin(spin*.52),.07*Math.sin(spin*.41)):
