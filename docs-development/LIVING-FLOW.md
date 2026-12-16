@@ -52,3 +52,6 @@ Use one accent for rollover labels and icons. Action motion must preserve the hi
 
 ## 046B — verify separation as well as contrast
 - [ ] Compare actual headline, standfirst, paragraph and metadata on both themes. For the neutral palette, adjacent sRGB channel differences must reach 40, 36 and 22 respectively. Check at least 84 steps between hero headline and description and 22 between description and signature. Retain 4.5:1 against the painted surface for small copy.
+
+## 046C — section labels
+- [ ] Use the orange text token for editorial labels such as Evidence and Interpretation, including localized labels and direct-reading claims. Keep titles, summaries, dates and citations neutral. Check the small text against the actual painted background at 4.5:1 or higher in each theme.

@@ -258,7 +258,16 @@ html[data-site-shell] main .reading :is(#sources,#connected) p:not(.status,.eyeb
 html[data-site-shell] main .reading :is(#sources,#connected) a:not(:hover,:focus-visible){color:var(--shell-text-lead)}
 html[data-site-shell] main article[data-object-id] :is(.kind,.limit,.digest){color:var(--shell-text-meta);line-height:1.65}
 html[data-site-shell] main :is(.reading,.record-head) :is(.eyebrow,.status){font-size:13px;line-height:1.65}
-html[data-site-shell] main .reading .eyebrow{margin-bottom:12px}
+/* Reserve orange for section labels. The full light accent is too bright for 13px text. */
+:root{--section-ink:color-mix(in srgb,var(--shell-accent) 91%,black)}
+:root[data-theme=dark]{--section-ink:var(--shell-accent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--section-ink:var(--shell-accent)}}
+html[data-site-shell] main .reading p.eyebrow,
+html[data-site-shell] main article[data-object-id] .claim[data-kind] > p.kind{
+ color:var(--section-ink);font-weight:550;letter-spacing:.085em;text-transform:uppercase;
+ font-size:13px;line-height:1.6;margin-bottom:12px
+}
+html[data-site-shell][lang=zh-CN] main .reading p.eyebrow{letter-spacing:.05em;font-weight:400}
 html[data-site-shell][lang=zh-CN] main :is(.reading,.record-head) :is(h1,h2,h3){line-height:1.35;letter-spacing:0}
 html[data-site-shell][lang=zh-CN][data-theme=dark] main :is(.reading,.record-head,.collection-feature,.collection-intro) :is(h1,h2,h3,p.intro-copy,p.lede){font-weight:400}
 

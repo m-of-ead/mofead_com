@@ -12,6 +12,17 @@ revision=hashlib.sha256(b'\0'.join((root/f).read_bytes() for f in ('assets/livin
 results=[];controls=[];plans={};captures={}
 def snap(page,name):return page.screenshot(path=str(out/(name+'.png')),full_page=True,animations='disabled')
 def fit(page):assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),page.url
+def check_section_ink(page):
+ labels=page.locator('.reading p.eyebrow:visible,article[data-object-id] .claim[data-kind]>p.kind:visible')
+ assert labels.count()>0,page.url
+ assert labels.evaluate_all("""labels=>labels.every(label=>{
+  const ctx=document.createElement('canvas').getContext('2d');
+  const rgb=value=>{ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return ctx.getImageData(0,0,1,1).data.slice(0,3)};
+  const lum=rgb=>Array.from(rgb,(c)=>c/255).reduce((s,c,i)=>s+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4),.05);
+  let bg=label;while(bg&&getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)')bg=bg.parentElement;
+  const ink=rgb(getComputedStyle(label).color),a=lum(ink),b=lum(rgb(getComputedStyle(bg).backgroundColor));
+  return ink[0]>ink[1]*2 && ink[1]>ink[2] && Math.max(a,b)/Math.min(a,b)>=4.5;
+ })"""),page.url
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'] if args.chromium else [])
@@ -159,6 +170,7 @@ try:
        const x=L(getComputedStyle(n).color),y=L(getComputedStyle(b).backgroundColor);
        return [n.tagName,(Math.max(x,y)+.05)/(Math.min(x,y)+.05)]})}""")
      assert any(n=='H1' and v>=7 for n,v in contrast) and all(v>=4.5 for _,v in contrast),(slug,theme,contrast)
+     check_section_ink(page)
      head.screenshot(path=str(out/f'{slug}-{width}-{theme}-header.png'))
      if slug=='software-for-one':
       levels=page.evaluate(r'''()=>['.record-head h1','.record-head .intro-copy','.reading #section-1 h2+p','.record-head .status'].map(sel=>{
@@ -180,6 +192,7 @@ try:
     for lang in ('en','zh'):
      page.goto(origin+'/explore/library/how-we-really-use-ai-2026-12/?lang='+lang)
      page.evaluate('document.fonts.ready')
+     check_section_ink(page)
      bars=page.locator('.data-track:visible')
      assert bars.count()==75 and bars.evaluate_all("""ts=>ts.every(t=>{
       const bar=t.firstElementChild,r=t.getBoundingClientRect(),b=bar.getBoundingClientRect();
@@ -189,6 +202,9 @@ try:
        t.nextElementSibling.getBoundingClientRect().left-r.right>=10
      })""")
      page.locator('.data-bars:visible').first.screenshot(path=str(out/f'chart-{width}-{theme}-{lang}.png'))
+    for legacy in ('beyond-the-page','beyond-the-prompt'):
+     page.goto(origin+'/knowledge/'+legacy+'/read/?lang=en')
+     check_section_ink(page)
     assert not errors,errors
     if width in (390,1440):
      for story in ('narrative-002','beyond-the-prompt'):
