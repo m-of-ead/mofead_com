@@ -30,6 +30,9 @@ try:
       page.wait_for_function("""()=>{const c=document.querySelector('.section-trace');return c && (!c.offsetWidth || c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))}""")
       assert page.evaluate("""()=>{const c=document.querySelector('.section-trace'),r=c.getBoundingClientRect(),h=document.querySelector('main [lang=en] h1'),t=document.createRange();t.selectNodeContents(h);return c.getAttribute('aria-hidden')==='true' && (r.width ? r.left-t.getBoundingClientRect().right>=15 && r.right<=innerWidth+1 : innerWidth<=390 && h.textContent==='Explorations.')}"""),name
       page.wait_for_function("()=>!document.documentElement.dataset.intro")
+      if route=='design':
+       # The visible front corner must reach the bottom center of the cube.
+       assert page.locator('.section-trace').evaluate('c=>c.getContext("2d").getImageData(c.width/2-3,c.height*.915,6,Math.ceil(c.height*.055)).data.some((v,i)=>i%4===3 && v>0)')
       page.screenshot(path=str(out/(name+'-arrival.png')))
      # All pages share the same measured nav glyph dimensions, text gap, hierarchy and active hue.
      if route=='ai':

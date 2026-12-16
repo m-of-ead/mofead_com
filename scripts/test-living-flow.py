@@ -38,6 +38,7 @@ try:
    page.locator(('.desktop-nav' if width>760 else '.living-mobile-nav')+' a[href$="ai/"]').click()
    page.wait_for_url(origin+'/ai/')
    page.wait_for_selector('.section-trace')
+   page.wait_for_timeout(195)
    page.screenshot(path=str(out/f'{width}-transfer.png'))
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")

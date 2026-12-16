@@ -4,15 +4,19 @@
  const section=document.currentScript.dataset.section, root=document.documentElement;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const home=section==='home', back=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
- const intro=!back && !reduce.matches && !location.hash && !root.dataset.edition;
+ const firstPaint=performance.getEntriesByName('first-contentful-paint')[0];
+ const late=firstPaint && performance.now()-firstPaint.startTime>230;
+ const intro=!late && !back && !reduce.matches && !location.hash && !root.dataset.edition;
  const $=selector=>document.querySelector(selector);
  let restore=()=>{};
  const stop=()=>{delete root.dataset.intro;restore()};
- if(intro){root.dataset.intro=section;setTimeout(stop,1500)}
+ if(intro){root.dataset.intro=section;setTimeout(stop,1500)}else stop()
  addEventListener('pagehide',stop);
  addEventListener('hashchange',stop);
  addEventListener('pageswap',e=>{
   stop();
+  const panel=$('#mobile-panel');
+  if(panel&&!panel.hidden)$('#menu-toggle')?.click();
   if(reduce.matches || e.activation?.navigationType==='traverse' || scrollY>innerHeight*.6)
    e.viewTransition?.skipTransition();
  });
@@ -23,7 +27,7 @@
  if(home){
   if(!intro)return;
   // Read the final balanced wrapping, including CJK. Never hardcode a break.
-  const h=$('#headline'),start=performance.now();
+  const h=$('#headline'),start=firstPaint?.startTime??performance.now();
   void h.offsetWidth;
   document.fonts.ready.then(()=>{
    if(!root.dataset.intro||performance.now()-start>240||!h?.offsetWidth||!h.animate)return;
@@ -88,7 +92,7 @@
   const project=(x,y,z)=>[.79*(x-z),.425*(x+z-1)-.95*(y-.5)];
   for(let k=0;k<=6;k++){
    const v=k/6,w=k===0||k===6?1:.45;
-   for(const fn of [t=>project(v,1,t),t=>project(t,1,v),t=>project(0,v,t),t=>project(0,t,v),t=>project(t,v,0),t=>project(v,t,0)])curve(fn,w,12);
+   for(const fn of [t=>project(v,1,t),t=>project(t,1,v),t=>project(1,v,t),t=>project(1,t,v),t=>project(t,v,1),t=>project(v,t,1)])curve(fn,w,12);
   }
  }
  let raf=0,began=0,ink,accent;
@@ -121,7 +125,7 @@
   const range=document.createRange();range.selectNodeContents(h);
   const bounds=box.getBoundingClientRect(),title=h.getBoundingClientRect(),style=getComputedStyle(box);
   const right=bounds.right-parseFloat(style.paddingRight);
-  let room=right-range.getBoundingClientRect().right-18;
+  const room=right-range.getBoundingClientRect().right-18;
 
   const ratio=section==='ai'?1.82:1.04;
   const height=Math.floor(Math.min(148,Math.max(46,innerWidth*.103),room/ratio,title.height+(innerWidth<760?6:16)));
