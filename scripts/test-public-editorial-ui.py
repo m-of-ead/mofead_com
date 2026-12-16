@@ -232,6 +232,12 @@ try:
      page.goto(origin+'/explore/library/how-we-really-use-ai-2026-12/?lang='+lang)
      page.evaluate('document.fonts.ready')
      check_section_ink(page)
+     if lang=='zh':
+      check_padding(page)
+      switch=page.locator('.record-head [data-switch-en]:visible')
+      assert switch.evaluate('e=>e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom>=20 && parseFloat(getComputedStyle(e).borderRadius)>=22')
+      page.locator('.record-head:visible').first.screenshot(path=str(out/f'zh-switch-{width}-{theme}.png'),animations='disabled')
+      fit(page)
      bars=page.locator('.data-track:visible')
      assert bars.count()==75 and bars.evaluate_all("""ts=>ts.every(t=>{
       const bar=t.firstElementChild,r=t.getBoundingClientRect(),b=bar.getBoundingClientRect();
@@ -244,6 +250,11 @@ try:
     for legacy in ('beyond-the-page','beyond-the-prompt'):
      page.goto(origin+'/knowledge/'+legacy+'/read/?lang=en')
      check_section_ink(page)
+    for path in ('knowledge','knowledge/beyond-the-page/read','knowledge/beyond-the-prompt/read','explore','explore/library','explore/library/form-grammar','explore/library/repeat-trip','explore/library/software-for-one'):
+     page.goto(origin+'/'+path+'/?lang=zh')
+     page.evaluate('document.fonts.ready')
+     check_padding(page)
+     fit(page)
     assert not errors,errors
     if width in (390,1440):
      for story in ('narrative-002','beyond-the-prompt'):

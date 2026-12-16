@@ -327,3 +327,5 @@ html body .trip-controls select{
  html body .trip-controls select:hover{border-color:var(--shell-accent)}
 }
 @media(forced-colors:active){html body .trip-controls select{appearance:auto;background-image:none;padding-right:12px}}
+html body .locale-empty [data-switch-en]+a{display:inline-flex;align-items:center;min-height:44px;margin:0}
+html body .locale-empty [data-switch-en]{margin-bottom:12px}
