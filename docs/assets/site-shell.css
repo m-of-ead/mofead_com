@@ -183,3 +183,9 @@ html body :is(.reading a,.record-head a,footer a):focus-visible{color:var(--shel
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  html body :is(.reading a,.record-head a,footer a):hover{text-underline-offset:.32em}
 }
+/* The select and its sibling caret must move in the same coordinate space. */
+html body .living-select-shell select:enabled:hover{translate:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .living-select-shell{transition:translate .21s var(--action-ease)}
+ .living-select-shell:has(select:enabled:hover){translate:0 -2px}
+}

@@ -80,6 +80,7 @@ try:
         const r=e.getBoundingClientRect(),a=e.closest('.living-select-shell').querySelector('svg').getBoundingClientRect(),s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=s.font;const text=c.measureText(e.selectedOptions[0].textContent).width;
         return {width:r.width,text,height:r.height,inset:r.right-a.right,top:a.top-r.top,bottom:r.bottom-a.bottom,gap:a.left-r.left-parseFloat(s.borderLeftWidth)-parseFloat(s.paddingLeft)-text,center:Math.abs((r.top+r.bottom-a.top-a.bottom)/2),pad:parseFloat(s.paddingLeft),appearance:s.appearance,round:parseFloat(s.borderTopRightRadius),pointer:getComputedStyle(e.closest('.living-select-shell').querySelector('svg')).pointerEvents};
        }""")
+       select.hover();page.wait_for_timeout(120);assert geo()['center']<=1,(name,key,geo())
        for opt in select.locator('option').evaluate_all('ns=>ns.map(n=>n.value)'):
         select.select_option(opt);m=geo()
         assert m['height']>=44 and m['appearance']=='none' and m['round']>=m['height']/2 and m['inset']>=13.5 and min(m['top'],m['bottom'])>=12 and m['gap']>=8 and m['pad']>=14 and m['center']<=1 and m['width']<=m['text']+74 and m['pointer']=='none',(name,key,opt,m)
