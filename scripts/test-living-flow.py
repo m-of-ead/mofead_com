@@ -47,6 +47,19 @@ try:
   assert not narrow_errors,narrow_errors
   c.close()
   print("PASS narrow Chinese navigation and live reduced motion",flush=True)
+  # A real mobile tap must navigate on the first activation, not become a hover-only gate.
+  c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
+  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+  page=c.new_page();page.goto(origin+'/');page.locator('#menu-toggle').tap()
+  page.locator('.living-mobile-nav [data-form="mobius"]').tap()
+  page.wait_for_url(origin+'/ai/');assert page.locator('h1:visible').count()==1 and page.locator('h1:visible').inner_text() in ('AI','人工智能')
+  c.close()
+  # Static fallback must be visible without JS; dot geometry is preserved.
+  c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
+  page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
+  assert page.locator('#art .fallback svg circle').count()>500
+  snap(page,'fallback');c.close();
+  print("PASS first-tap navigation and no-JS fallback",flush=True)
   for width,height in [(1440,900),(1024,768),(390,844),(320,740)]:
    for theme in ('light','dark'):
     mobile=width<=500;name=f'{width}-{theme}'
@@ -180,18 +193,7 @@ try:
     results.append({'case':name,'width':width,'height':height,'theme':theme,'input':'touch' if mobile else 'mouse','baselineDashes':baseline['dashCount'],'scatteredParticles':dispersed['particleCount'],'maxDisplacement':dispersed['maxDisplacement'],'settledParticles':settled['particleCount'],'repeatedActive':repeated['activeCount'],'screenshotDigests':images})
     context.close()
     print("PASS",name,flush=True)
-  # A real mobile tap must navigate on the first activation, not become a hover-only gate.
-  c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
-  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
-  page=c.new_page();page.goto(origin+'/');page.locator('#menu-toggle').tap()
-  page.locator('.living-mobile-nav [data-form="mobius"]').tap()
-  page.wait_for_url(origin+'/ai/');assert page.locator('h1').is_visible()
-  c.close()
-  # Static fallback must be visible without JS; dot geometry is preserved.
-  c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
-  page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
-  assert page.locator('#art .fallback svg circle').count()>500
-  snap(page,'fallback');c.close();browser.close()
+  browser.close()
 finally:server.shutdown()
 (out/'result.json').write_text(json.dumps({'revision':revision,'cases':results},indent=2))
 print('Living Flow:',len(results),'real desktop/mobile theme states; HiDPI sizing, About icons, multi-axis drag, cube/Möbius/sphere, randomized dust cycle, circle-only particles, mouse/touch scatter, return, repeat, route pause, reduced motion and fallback passed.')
