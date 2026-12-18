@@ -1,13 +1,13 @@
 /* Shared navigation and locale shell. */
 @font-face{font-family:Inter;src:url("./fonts/InterVariable-4.1.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"MofEAD CJK";src:url("./fonts/MofEAD-CJK-029.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+3000-9FFF,U+FF00-FFEF}
-:root{--shell-bg:#f5f5f5;--shell-fg:#111;--shell-muted:#525252;--shell-line:#d4d4d4;--shell-surface:#fff;--shell-hover:#eaeaea;--shell-focus:#ad391a;--shell-pad:clamp(22px,5vw,86px);--shell-height:calc(70px + env(safe-area-inset-top,0px));--shell-font:Inter,"MofEAD CJK","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-:root[data-theme=dark]{--shell-bg:#101010;--shell-fg:#f5f5f5;--shell-muted:#a3a3a3;--shell-line:#383838;--shell-surface:#171717;--shell-hover:#232323;--shell-focus:#ff8969}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-bg:#101010;--shell-fg:#f5f5f5;--shell-muted:#a3a3a3;--shell-line:#383838;--shell-surface:#171717;--shell-hover:#232323;--shell-focus:#ff8969}}
-html[data-site-shell]{scroll-padding-top:calc(var(--shell-height) + 12px);font-family:var(--shell-font);background:var(--shell-bg);color:var(--shell-fg);--ink:var(--shell-fg);--paper:var(--shell-bg);--blue:var(--shell-fg);--lime:var(--shell-hover);--lilac:var(--shell-surface);--coral:#ff633a}
+:root{--shell-accent:#d44822;--shell-icon:#686868;--shell-bg:#f5f5f5;--shell-fg:#111;--shell-muted:#525252;--shell-line:#d4d4d4;--shell-surface:#fff;--shell-hover:#eaeaea;--shell-focus:#ad391a;--shell-pad:clamp(22px,5vw,86px);--shell-height:calc(70px + env(safe-area-inset-top,0px));--shell-font:Inter,"MofEAD CJK","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+:root[data-theme=dark]{--shell-accent:#ff633a;--shell-icon:#a3a3a3;--shell-bg:#101010;--shell-fg:#f5f5f5;--shell-muted:#a3a3a3;--shell-line:#383838;--shell-surface:#171717;--shell-hover:#232323;--shell-focus:#ff8969}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-accent:#ff633a;--shell-icon:#a3a3a3;--shell-bg:#101010;--shell-fg:#f5f5f5;--shell-muted:#a3a3a3;--shell-line:#383838;--shell-surface:#171717;--shell-hover:#232323;--shell-focus:#ff8969}}
+html[data-site-shell]{scroll-padding-top:calc(var(--shell-height) + 12px);font-family:var(--shell-font);background:var(--shell-bg);color:var(--shell-fg);--ink:var(--shell-fg);--paper:var(--shell-bg);--blue:var(--shell-fg);--lime:var(--shell-hover);--lilac:var(--shell-surface);--coral:var(--shell-accent)}
 html[data-site-shell] body{margin:0;padding-top:var(--shell-height);font-family:var(--shell-font);background:var(--shell-bg);color:var(--shell-fg)}
 html[data-site-shell] body.research-report{--ink:var(--shell-fg);--paper:var(--shell-bg);--blue:var(--shell-fg);--lime:var(--shell-hover);background:var(--shell-bg);color:var(--shell-fg);font-family:var(--shell-font)}
-html[data-site-shell] .research-report .record-head{color:var(--shell-fg)}
+html[data-site-shell] main.record .record-head,html[data-site-shell] .record-head{background:var(--shell-surface);color:var(--shell-fg)}
 html[data-site-shell] .feature,html[data-site-shell] .evidence,html[data-site-shell] .experiment,html[data-site-shell] .trip-lab,html[data-site-shell] .next{background:var(--shell-surface);color:var(--shell-fg)}
 html[data-site-shell] .feature .eyebrow{color:var(--shell-muted)}
 html[data-site-shell] .feature .primary{color:var(--shell-bg);background:var(--shell-fg)}
@@ -21,12 +21,12 @@ header.site-header{position:fixed;inset:0 0 auto;z-index:40;height:var(--shell-h
 .site-header .desktop-tools{gap:4px}.site-header .desktop-nav{margin:0;padding:0;gap:clamp(16px,2vw,32px)}
 .site-header a,.site-header button,#theme-panel button,#mobile-panel a,#mobile-panel button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
 .site-header .living-nav-link{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font-weight:500;position:relative}
-.site-header .living-nav-link[aria-current=page]::after{content:"";position:absolute;height:2px;background:#ff633a;bottom:3px;left:0;right:0}
+.site-header .living-nav-link[aria-current=page]::after{content:"";position:absolute;height:2px;background:var(--shell-accent);bottom:3px;left:0;right:0}
 .site-header .icon-button,.site-header .language{display:grid;place-items:center;min-height:44px;min-width:44px;padding:0;position:relative}
 .site-header .icon-button:hover,.site-header .language:hover{background:var(--shell-hover);border-radius:4px}
 .site-header .icon-button svg,.site-header .language svg,#theme-panel svg,#mobile-panel svg{width:21px;height:21px;flex:none;display:block}
 .site-header .menu-toggle{display:none}
-.site-header .active-icon:after{position:absolute;bottom:2px;left:calc(50% - 6px);width:12px;height:2px;background:#ff633a;content:""}
+.site-header .active-icon:after{position:absolute;bottom:2px;left:calc(50% - 6px);width:12px;height:2px;background:var(--shell-accent);content:""}
 .site-header a:focus-visible,.site-header button:focus-visible,#theme-panel button:focus-visible,#mobile-panel a:focus-visible,#mobile-panel button:focus-visible,.site-search-dialog :focus-visible,.locale-empty button:focus-visible{outline:2px solid var(--shell-focus);outline-offset:3px}
 #theme-panel,#mobile-panel{position:fixed;top:calc(var(--shell-height) + 10px);right:var(--shell-pad);width:min(160px,calc(100vw - 2*var(--shell-pad)));max-height:calc(100dvh - var(--shell-height) - 22px);overflow:auto;z-index:45;padding:6px;border:1px solid var(--shell-line);background:var(--shell-surface);color:var(--shell-fg);box-shadow:0 8px 32px #00000015;font:400 14px/1.35 var(--shell-font);box-sizing:border-box}
 #theme-panel *,#mobile-panel *{box-sizing:border-box}
@@ -44,7 +44,7 @@ header.site-header{position:fixed;inset:0 0 auto;z-index:40;height:var(--shell-h
 .site-search-dialog .search-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 20px;border:0}
 .site-search-dialog button,.locale-empty button,[data-switch-en]{font:inherit;cursor:pointer;border:1px solid var(--shell-line);background:var(--shell-surface);color:var(--shell-fg);min-height:44px;padding:8px 13px;border-radius:3px}
 .site-search-dialog .search-close{font-size:24px;min-width:44px;padding:0}
-.site-search-dialog input{width:100%;font:inherit;color:inherit;background:var(--shell-bg);border:1px solid var(--shell-line);border-bottom:2px solid #ff633a;padding:14px;min-height:52px;box-sizing:border-box}
+.site-search-dialog input{width:100%;font:inherit;color:inherit;background:var(--shell-bg);border:1px solid var(--shell-line);border-bottom:2px solid var(--shell-accent);padding:14px;min-height:52px;box-sizing:border-box}
 .site-search-dialog label{display:block;font-size:13px;margin-bottom:6px;color:var(--shell-muted)}
 .site-search-dialog .search-status{font:400 13px/1.5 var(--shell-font);color:var(--shell-muted);margin:14px 0}
 .site-search-dialog .search-results a{display:block;min-height:44px;text-decoration:none;color:inherit;padding:14px 0;border-top:1px solid var(--shell-line);font-weight:600}
@@ -72,9 +72,9 @@ html[data-site-shell] .site-header .brand{color:var(--shell-fg)}
 .site-search-dialog a:focus-visible{outline-offset:-2px}
 
 /* Semantic text roles: use opaque theme tokens, never group opacity for readable content. */
-:root{--shell-text-primary:#111111;--shell-text-body:#343434;--shell-text-secondary:#525252;--shell-text-meta:#686868}
-:root[data-theme=dark]{--shell-text-primary:#f5f5f5;--shell-text-body:#c9c9c9;--shell-text-secondary:#ababab;--shell-text-meta:#969696}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-text-primary:#f5f5f5;--shell-text-body:#c9c9c9;--shell-text-secondary:#ababab;--shell-text-meta:#969696}}
+:root{--shell-text-primary:#000;--shell-text-lead:#303030;--shell-text-body:#585858;--shell-text-secondary:#646464;--shell-text-meta:#707070}
+:root[data-theme=dark]{--shell-text-primary:#fff;--shell-text-lead:#d2d2d2;--shell-text-body:#a5a5a5;--shell-text-secondary:#959595;--shell-text-meta:#8b8b8b}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--shell-text-primary:#fff;--shell-text-lead:#d2d2d2;--shell-text-body:#a5a5a5;--shell-text-secondary:#959595;--shell-text-meta:#8b8b8b}}
 
 /* Actual computed scheme is required by browser/assistive technology and DX capture. */
 html[data-site-shell]{color-scheme:light}
@@ -113,3 +113,219 @@ html[data-site-shell] .library-group{padding-block:32px;border-color:var(--shell
 html[data-site-shell] .editorial-question{border-color:var(--shell-line);border-radius:16px}
 html[data-site-shell] .editorial-question p:last-child{font-size:clamp(18px,2vw,28px);line-height:1.5;color:var(--shell-text-body)}
 html[lang=zh-CN][data-theme=dark] :is(.locale-empty,.collection-intro,.record-head,.reading) :is(h1,h2,h3,p){font-weight:400}
+
+/* 043G — calm secondary icon hierarchy, aligned label columns and one semantic accent.
+   The neutral glyphs are subordinate to labels; interaction state shares the particle hue. */
+.site-header .living-nav-link{gap:10px}
+.site-header .living-nav-link .nav-form{width:18px;height:18px;display:block;flex:none;color:var(--shell-icon);stroke-width:1.45}
+.site-header :is(.icon-button,.language)>svg{width:19px;height:19px;color:var(--shell-icon);stroke-width:1.5}
+.site-header :is(.icon-button,.language):is(:hover,:focus-visible,.active-icon)>svg{color:var(--shell-accent)}
+#mobile-panel .living-mobile-nav a{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;min-height:44px;padding:10px 12px}
+#mobile-panel .living-mobile-nav .nav-form{width:18px;height:18px;justify-self:center;color:var(--shell-icon);stroke-width:1.45}
+#mobile-panel .menu-item{grid-template-columns:20px minmax(0,1fr) 18px;gap:12px;padding:10px 12px}
+#mobile-panel .menu-item>svg:first-child{width:19px;height:19px;justify-self:center;color:var(--shell-icon);stroke-width:1.5}
+#mobile-panel .menu-item>svg:last-child{color:var(--shell-icon)}
+#mobile-panel .menu-item:is(:hover,:focus-visible)>svg:first-child{color:var(--shell-accent)}
+.site-header .living-nav-link:is(:hover,:focus-visible,[aria-current=page]) .nav-form,
+#mobile-panel .living-mobile-nav a:is(:hover,:focus-visible,[aria-current=page]) .nav-form{color:var(--shell-accent)}
+@media(min-width:761px) and (max-width:880px){
+ header.site-header{padding-inline:24px;gap:12px}
+ .site-header .desktop-nav{gap:14px}
+ .site-header .living-nav-link{gap:9px}
+ .site-header .header-right{gap:8px}
+}
+:root[lang=zh-CN][data-theme=dark] .site-header .living-nav-link{font-weight:400}
+
+/* Link and glyph respond together. Keep the neutral hierarchy at rest. */
+.site-header .desktop-nav .living-nav-link:is(:hover,:focus-visible)>span,
+#mobile-panel .living-mobile-nav a:is(:hover,:focus-visible)>span{color:var(--shell-accent)}
+@media(prefers-reduced-motion:no-preference){
+ .desktop-nav .living-nav-link>span,.living-mobile-nav a>span{transition:color .15s ease-out}
+}
+/* Shared action motion. Preserve intrinsic dimensions, native states and focus rings. */
+:root{--action-ease:cubic-bezier(.18,.78,.24,1);--action-tint:color-mix(in srgb,var(--shell-accent) 11%,var(--shell-surface))}
+html[data-site-shell] .trip-preview{border-radius:18px;border-color:var(--shell-line)}
+html[data-site-shell] .trip-preview>div{border-color:var(--shell-line)}
+html[data-site-shell] .data-bars dd{gap:12px}
+html[data-site-shell] .data-track,html[data-site-shell] .data-track>i{border-radius:999px}
+html[data-site-shell] .data-track{height:12px;background:color-mix(in srgb,var(--shell-fg) 9%,transparent);overflow:hidden}
+html[data-site-shell] .data-track>i{background:var(--shell-accent)}
+html[data-site-shell] .data-bars b{font-weight:500;font-variant-numeric:tabular-nums}
+html[lang=zh-CN][data-theme=dark] .data-bars :is(dt,b){font-weight:400}
+html body :is(.presets button,.trip-controls button,.trip-items button,.site-search-dialog button,.locale-empty button,.qr-action,.primary){border-radius:999px}
+html body :is(button,a[role=button],.primary,.links a,.icon-button,.social,.qr-action,.return-link,.project-link,.library-entry a,.home-end,.living-home-link a,.living-mobile-nav a,.menu-item,.search-results a,select):not(:disabled,[aria-disabled=true]){
+ transition:background-color .2s ease,color .16s ease,box-shadow .2s ease,translate .21s var(--action-ease),scale .16s var(--action-ease),border-color .2s ease
+}
+html body :is(button,.links a,.primary,.icon-button,.qr-action,.return-link,.project-link,.library-entry a,select):focus-visible{outline:2px solid var(--shell-focus);outline-offset:3px}
+html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-header :is(.icon-button,button)>svg{transition:transform .22s var(--action-ease),color .18s ease}
+@media(hover:hover){
+ html body :is(button,a[role=button],.primary,.links a,.qr-action,.return-link,.project-link,.library-entry a,.living-home-link a,select):not(:disabled,[aria-disabled=true],.menu-item,.icon-button,.language):hover{
+  translate:0 -2px;box-shadow:none
+ }
+ html body :is(.site-header .icon-button,.site-header button,.menu-item,.living-mobile-nav a,.search-results a):not(:disabled,[aria-disabled=true]):hover{color:var(--shell-accent);background-color:var(--action-tint)}
+ html body .site-header :is(.icon-button,button):not(:disabled):hover>svg{color:var(--shell-accent);transform:scale(1.09)}
+ 
+ html[data-site-shell] body main .links a.primary:hover,html body :is(.qr-action.primary,.primary):not(:disabled,[aria-disabled=true]):hover{background-color:var(--shell-accent);color:var(--action-ink)}
+ html[data-site-shell] body main :is(.feature,.library-row,.experiment-row,.related) .links a:not(.primary):hover,
+ html body :is(.locale-empty button,.site-search-dialog button,.living-reset,.social):not(:disabled,[aria-pressed=true]):hover{color:var(--shell-accent);background-color:var(--action-tint)}
+ html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a):hover{color:var(--shell-accent)}
+}
+html body :is(button,a[role=button],.primary,.links a,.icon-button,.qr-action,.return-link,.project-link,.library-entry a,.living-mobile-nav a):not(:disabled,[aria-disabled=true]):active{translate:0 0;box-shadow:inset 0 2px 5px #0002,inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+@media(prefers-reduced-motion:reduce){
+ html body :is(button,select,a),html body :is(button,a)>:is(span,svg){transition:none!important;translate:none!important;scale:none!important}
+ html body :is(.links a,.primary,.library-entry a)>span[aria-hidden=true],.site-header :is(.icon-button,button)>svg{transform:none!important}
+}
+html body :is(.home-end,.reading a,.record-head a,.change a,footer a,.living-row h2 a,.living-home a){
+ transition:color .18s ease,text-underline-offset .2s var(--action-ease)
+}
+html body :is(.reading a,.record-head a,footer a){text-underline-offset:.18em}
+html body :is(.reading a,.record-head a,footer a):focus-visible{color:var(--shell-accent);outline:2px solid currentColor;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html body :is(.reading a,.record-head a,footer a):hover{text-underline-offset:.32em}
+}
+/* The select and its sibling caret must move in the same coordinate space. */
+html body .living-select-shell select:enabled:hover{translate:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .living-select-shell{transition:translate .21s var(--action-ease)}
+ .living-select-shell:has(select:enabled:hover){translate:0 -2px}
+}
+
+/* 045A. Separate inline links from filled actions. Use the actual surface beneath text. */
+:root{--action-ink:#fff}
+:root[data-theme=dark]{--action-ink:#000}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--action-ink:#000}}
+html[data-site-shell] .trip-preview>div{padding-block:16px;align-items:baseline}
+html[data-site-shell] .trip-preview>p:last-child{margin:0;padding-top:16px;line-height:1.55;color:var(--shell-text-body)}
+html[data-site-shell] .trip-preview>.eyebrow{margin:0 0 8px}
+html body :is(.library-entry,.living-home-link) a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+html body :is(.library-entry,.living-home-link) a:is(:hover,:active){translate:none;box-shadow:none}
+html body :is(.links,.library-entry,.living-home-link) a{gap:8px}
+html body :is(main,footer) a:has(>span[aria-hidden=true]:last-child):not(.primary){
+ text-underline-offset:.24em;text-decoration-thickness:1px
+}
+html body :is(main,footer) a>span[aria-hidden=true]:last-child{
+ display:inline-block;text-decoration:none;color:inherit;opacity:1;line-height:1
+}
+html body :is(.reading,.claim) a>span[aria-hidden=true]:last-child{margin-inline-start:.16em}
+html body :is(main,footer) a:focus-visible{outline:2px solid var(--shell-focus);outline-offset:4px}
+@media(hover:hover){
+ html body :is(main,footer) a:has(>span[aria-hidden=true]:last-child):not(.primary):hover,
+ html body :is(.living-row h2,.living-home-link,.library-entry) a:hover{
+  box-shadow:none;color:var(--shell-accent);text-underline-offset:.32em
+ }
+ html[data-site-shell] body main a.primary:hover,html body :is(.qr-action.primary,.primary):enabled:hover{
+  background:var(--shell-accent);color:var(--action-ink);text-shadow:none;opacity:1;box-shadow:none
+ }
+ html body a.primary:hover>span[aria-hidden=true]{color:inherit;text-shadow:none;opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body :is(main,footer) a>span[aria-hidden=true]:last-child,.living-row-arrow{transition:transform .21s var(--action-ease),color .18s ease}
+ html body :is(main,footer) a:is(:hover,:focus-visible)>span[aria-hidden=true]:last-child,
+ html body .living-row h2 a:is(:hover,:focus-visible) .living-row-arrow{transform:translate(3px,-3px)}
+}
+html body :is(.library-entry,.living-home-link) a:has(>span[aria-hidden=true]:last-child){text-decoration:none}
+html body :is(.library-entry,.living-home-link) a>span:first-child{text-decoration:underline 1px;text-underline-offset:.26em}
+
+/* 046A. Order of emphasis: title, lead, body, supporting material, sources. */
+html[data-site-shell] main :is(.record-head,.reading,.collection-feature,.experiment-row,.library-row,.related,article[data-object-id]) :is(h1,h2,h3){
+ color:var(--shell-text-primary);text-wrap:balance
+}
+html[data-site-shell] .record-head h1{font-size:clamp(42px,5.8vw,96px);line-height:1.06;font-weight:620}
+html[data-site-shell] main .reading h2{font-size:clamp(26px,2.5vw,38px);line-height:1.19;font-weight:600;letter-spacing:-.025em}
+html[data-site-shell] main .reading h3{line-height:1.32}
+html[data-site-shell] main :is(.reading,.record-head,article[data-object-id]) p:not(.eyebrow,.status,.kind,.question,.intro-copy,.summary){
+ color:var(--shell-text-body);font-size:clamp(17px,1.28vw,20px);line-height:1.72;max-width:63ch
+}
+html[data-site-shell] main :is(.record-head,.collection-intro,.collection-feature,article[data-object-id]) p:is(.intro-copy,.lede,.summary):not(.status):not(.eyebrow){
+ color:var(--shell-text-lead);font-weight:480;font-size:clamp(20px,1.65vw,26px);line-height:1.43;max-width:50ch;text-wrap:pretty
+}
+html[data-site-shell] main .collection-feature h2{font-weight:610;line-height:1.09}
+html[data-site-shell] main :is(.archive,.evolution,.roles) p:not(.eyebrow,.status){color:var(--shell-text-body);line-height:1.65}
+html[data-site-shell] main .reading section{border-color:var(--shell-line);padding-block:clamp(26px,3vw,46px)}
+html[data-site-shell] main .reading :is(p.question,blockquote):not(.eyebrow):not(.status){
+ margin:0 0 6px;max-width:38ch;color:var(--shell-text-lead);
+ font-size:clamp(26px,2.45vw,39px);line-height:1.32;text-wrap:pretty
+}
+html[data-site-shell] main .reading :is(.question,blockquote)::before{
+ content:"";display:block;width:32px;height:2px;background:var(--shell-accent);margin-bottom:18px
+}
+html[data-site-shell] main .reading blockquote p:not(.status){font:inherit;color:inherit}
+html[data-site-shell] main .reading :is(#sources,#connected) h2{font-size:clamp(22px,1.8vw,28px)}
+html[data-site-shell] main .reading #sources h2+div{margin-top:20px}
+html[data-site-shell] main .reading :is(#sources,#connected) p:not(.status,.eyebrow){
+ color:var(--shell-text-secondary);font-size:clamp(15px,1.1vw,17px);line-height:1.65
+}
+html[data-site-shell] main .reading :is(#sources,#connected) a:not(:hover,:focus-visible){color:var(--shell-text-lead)}
+html[data-site-shell] main article[data-object-id] :is(.kind,.limit,.digest){color:var(--shell-text-meta);line-height:1.65}
+html[data-site-shell] main :is(.reading,.record-head) :is(.eyebrow,.status){font-size:13px;line-height:1.65}
+/* Reserve orange for section labels. The full light accent is too bright for 13px text. */
+:root{--section-ink:color-mix(in srgb,var(--shell-accent) 91%,black)}
+:root[data-theme=dark]{--section-ink:var(--shell-accent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--section-ink:var(--shell-accent)}}
+html[data-site-shell] main .reading p.eyebrow,
+html[data-site-shell] main article[data-object-id] .claim[data-kind] > p.kind{
+ color:var(--section-ink);font-weight:550;letter-spacing:.085em;text-transform:uppercase;
+ font-size:13px;line-height:1.6;margin-bottom:12px
+}
+html[data-site-shell][lang=zh-CN] main .reading p.eyebrow{letter-spacing:.05em;font-weight:400}
+html[data-site-shell][lang=zh-CN] main :is(.reading,.record-head) :is(h1,h2,h3){line-height:1.35;letter-spacing:0}
+html[data-site-shell][lang=zh-CN][data-theme=dark] main :is(.reading,.record-head,.collection-feature,.collection-intro) :is(h1,h2,h3,p.intro-copy,p.lede){font-weight:400}
+
+/* Use the editorial ramp on the hero too. Keep utility controls independent. */
+#home-view .headline,#about-view .identity h1{color:var(--shell-text-primary)}
+#home-view .description,#about-view .bio{color:var(--shell-text-body)}
+#home-view :is(.eyebrow,.description .signature,.entry small,.copyright){color:var(--shell-text-meta)}
+#about-view .role{color:var(--shell-text-lead)}
+html[data-site-shell] .trip-preview :is(.eyebrow,.status){color:var(--shell-text-secondary)}
+
+/* 047D — common touch targets, inner padding and space after copy. */
+:root{--control-size:44px;--control-inset:18px;--control-gap:12px;--copy-to-action:22px}
+#home-view .home-end{
+ justify-content:center;gap:var(--control-gap);padding-block:14px max(14px,env(safe-area-inset-bottom,0px));
+}
+#home-view .connect-icon{
+ box-sizing:border-box;display:grid;place-items:center;cursor:pointer;
+ width:46px;height:46px;padding:0;flex:none;border:1px solid var(--shell-line);
+ border-radius:50%;color:var(--shell-fg);background:var(--shell-surface)
+}
+#home-view .connect-icon svg{width:22px;height:22px}
+#home-view .connect-icon[data-channel=redbook] svg{width:26px;height:26px}
+#home-view .connect-icon:focus-visible{outline:2px solid var(--shell-accent);outline-offset:3px}
+@media(hover:hover){
+ #home-view .connect-icon:hover{background:var(--shell-accent);border-color:var(--shell-accent);color:var(--action-ink)}
+}
+html body :is([data-switch-en],.trip-controls button,.trip-controls select,.presets button,.trip-items button,.site-search-dialog button,.qr-action){
+ box-sizing:border-box;border-radius:999px;min-height:var(--control-size);max-width:100%;
+ padding:10px var(--control-inset);font:400 14px/1.5 var(--shell-font)
+}
+html body :is([data-switch-en],.trip-controls button,.trip-controls select,.presets button,.trip-items button){
+ border:1px solid var(--shell-line);color:var(--shell-fg);background:var(--shell-bg)
+}
+html body :is(.presets button,.trip-items button)[aria-pressed=true]{color:var(--shell-bg);background:var(--shell-fg)}
+html body :is(.trip-items button){font-size:13px;padding-inline:14px;max-width:45%}
+html body :is(.links,.presets,.qr-actions){gap:var(--control-gap);flex-wrap:wrap}
+html[data-site-shell] body main .links a{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+html body :is(.record-head,.locale-empty) [data-switch-en]{
+ display:flex;align-items:center;justify-content:center;width:fit-content;cursor:pointer;
+ margin:var(--copy-to-action) 0 0;padding:10px var(--control-inset);border-radius:999px
+}
+html body .record-head [data-switch-en]{background:var(--shell-fg);color:var(--shell-bg);border-color:transparent}
+html body .trip-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:18px 16px;align-items:end}
+html body .trip-controls[hidden]{display:none}
+html body .trip-controls label{min-width:0;gap:9px;font-weight:500}
+html body .trip-controls select{
+ appearance:none;-webkit-appearance:none;width:100%;cursor:pointer;padding-right:46px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23797979' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 16px center
+}
+@media(max-width:900px){html body .trip-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){html body .trip-controls{grid-template-columns:minmax(0,1fr)}}
+@media(hover:hover){
+ html body main :is(.record-head,.locale-empty,.trip-controls,.presets,.trip-items) button:not(:disabled,[aria-disabled=true]):hover{
+  background:var(--shell-accent);color:var(--action-ink);border-color:var(--shell-accent);text-shadow:none;opacity:1
+ }
+ html body .trip-controls select:hover{border-color:var(--shell-accent)}
+}
+@media(forced-colors:active){html body .trip-controls select{appearance:auto;background-image:none;padding-right:12px}}
+html body .locale-empty [data-switch-en]+a{display:inline-flex;align-items:center;min-height:44px;margin:0}
+html body .locale-empty [data-switch-en]{margin-bottom:12px}

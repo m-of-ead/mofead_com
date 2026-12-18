@@ -33,3 +33,75 @@ search.addEventListener("click",async e=>{if(!dialog.showModal)return;e.preventD
 close.addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener("close",()=>opener?.focus());input.addEventListener("input",render);
 new MutationObserver(()=>{sync();if(dialog.open)render()}).observe(root,{attributes:true,attributeFilter:["lang"]});sync();
 })();
+// A visible section starts one short sequence. Content remains native and readable
+// before observation, with JS disabled, when searching, and on history restoration.
+;(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduced.matches||!window.IntersectionObserver||!Element.prototype.animate||
+    performance.getEntriesByType('navigation')[0]?.type==='back_forward')return;
+ const nodes=document.querySelectorAll([
+  '.record-head','.reading > .question','.reading > section','.reading .data-figures > figure',
+  '.claim[data-kind]','.collection-feature','.experiment-row','.library-row','.living-row','.change'
+ ].join(','));
+ if(!nodes.length)return;
+ const active=new Map(),seen=new WeakSet();
+ const play=(node,frames,duration,delay,label)=>{
+  const a=node.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.22,.62,.25,1)'});
+  a.id='read-'+label;
+  active.set(a,node);
+  a.onfinish=a.oncancel=()=>active.delete(a);
+ };
+ function reveal(el,delay){
+  if(seen.has(el))return;
+  seen.add(el);
+  if(el.matches(':focus-within,:target')||el.querySelector(':target')||reduced.matches)return;
+  const row=el.matches('.living-row,.library-row,.experiment-row,.collection-feature,.change');
+  const direct=row?el.querySelector(':scope > div:first-child')||el:el;
+  const label=direct.querySelector(':scope > :is(.eyebrow,.kind,.living-meta,time)');
+  const title=direct.querySelector(':scope > :is(h1,h2,h3)');
+  const text=[...direct.children].filter(n=>n!==label&&n!==title&&n.matches('p,blockquote,ul,ol,nav')&&n.offsetHeight);
+  if(label)play(label,[{opacity:.08,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0% 0 0)'}],380,delay,'label');
+  if(title)play(title,[
+   {opacity:.05,maskPosition:'100% 0'},{opacity:1,maskPosition:'0% 0'}
+  ].map(k=>({...k,maskImage:'linear-gradient(90deg,#000 0% 45%,transparent 55%)',maskSize:'225% 100%',maskRepeat:'no-repeat'})),
+  620,delay+(label?110:0),'headline');
+  const paragraphs=label||title?text:[el];
+  paragraphs.forEach((p,i)=>play(p,[{opacity:0},{opacity:1}],440,
+   delay+(label||title?225:0)+Math.min(i,3)*85,'copy'));
+ }
+ function stop(){
+  observer.disconnect();
+  for(const a of active.keys())a.cancel();
+  active.clear();
+ }
+ const observer=new IntersectionObserver(entries=>{
+  let order=0;
+  for(const {target,isIntersecting,boundingClientRect:r} of entries){
+   if(!isIntersecting||!r.height)continue;
+   observer.unobserve(target);
+   if(r.top<0||location.hash&&target.matches(':target'))continue;
+   const lane=document.documentElement.hasAttribute('data-flight')?470:0;
+   reveal(target,lane+Math.min(order++,3)*105);
+  }
+ });
+ // Start after the other deferred scripts establish flight state. Unseen
+ // content stays available for print, find-in-page and deep links.
+ function start(){
+  if(reduced.matches)return;
+  let i=0;
+  const lane=document.documentElement.hasAttribute('data-flight')?470:45;
+  for(const el of nodes){
+   const r=el.getBoundingClientRect();
+   if(r.height&&r.top<innerHeight){
+    if(!location.hash&&r.top>=0)reveal(el,lane+Math.min(i++,3)*105);
+   }else observer.observe(el);
+  }
+ }
+ if(document.readyState==='complete')start();
+ else document.addEventListener('DOMContentLoaded',start,{once:true});
+ document.addEventListener('focusin',e=>{
+  for(const [a,n] of active)if(n.contains(e.target)||n.closest('section,article')?.contains(e.target))a.cancel();
+ });
+ for(const event of ['pagehide','beforeprint','hashchange'])addEventListener(event,stop);
+ reduced.addEventListener('change',stop);
+})();

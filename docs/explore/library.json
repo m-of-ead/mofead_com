@@ -36,7 +36,11 @@
           "target": "inquiry-002",
           "reason": "Separate a durable source from its changing expressions."
         }
-      ]
+      ],
+      "primarySection": "explore",
+      "secondarySection": "design",
+      "titleZh": "为一个人设计的软件",
+      "summaryZh": "如果可以按自己的生活习惯定制软件，日常会有哪些变化？"
     },
     {
       "id": "experiment-repeat-trip",
@@ -71,7 +75,10 @@
           "target": "inquiry-002",
           "reason": "The same scenario and rule source supports an interactive human view and agent-readable records."
         }
-      ]
+      ],
+      "primarySection": "explore",
+      "titleZh": "一份会变的行李清单",
+      "summaryZh": "同一个人再次出发，天气、行程和插座变了，清单应该跟着怎么变？"
     },
     {
       "id": "research-ai-usage-2026-12",
@@ -106,7 +113,12 @@
           "target": "inquiry-003",
           "reason": "Interaction and judgment are part of human–AI collaboration."
         }
-      ]
+      ],
+      "primarySection": "ai",
+      "titleZh": "全球人工智能使用现状",
+      "summaryZh": "哪些地方的人开始使用 AI？他们把哪些工作交给了它？",
+      "teaser": "Where is AI catching on, and which tasks are people actually handing over to it?",
+      "hasChinesePreview": true
     },
     {
       "id": "experiment-form-grammar",
@@ -141,7 +153,11 @@
           "target": "inquiry-002",
           "reason": "A model can support multiple views."
         }
-      ]
+      ],
+      "primarySection": "design",
+      "titleZh": "一个规则，多种形态",
+      "summaryZh": "调整每一层的间距和旋转角度，让一叠平板变成一座雕塑。",
+      "teaser": "Change the spacing and twist between layers to turn a stack of plates into a sculpture."
     }
   ],
   "knowledgeArchive": [
