@@ -45,7 +45,7 @@ assert 'nativeImages=networking?{"wechat":"https://networking.mofead.com/wechat?
 assert html.count('<link rel="manifest"')==1 and 'rel="apple-touch-icon"' in html
 assert 'content="041"' in html
 assert all(x not in html for x in ['navigator.geolocation','getCurrentPosition','watchPosition','navigator.permissions','refreshLocation','solarCalc','solarPlace','solarStatus','cityList'])
-for p in ['thoughtfield.html','explore/index.html','knowledge/index.html','narrative-002/index.html','beyond-the-prompt/index.html']:assert (SITE/p).is_file(),p
+for p in ['explore/index.html','ai/index.html','design/index.html','search/index.html','explore/library/index.html']:assert (SITE/p).is_file(),p
 s=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(SITE)));Thread(target=s.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{s.server_port}/'
 try:
  with sync_playwright() as pw:

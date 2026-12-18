@@ -1,46 +1,76 @@
 {
+  "publication": "website",
   "schemaVersion": 1,
-  "publication": "public-review",
   "records": [
     {
-      "id": "research-ai-usage-2026-12",
-      "path": "/explore/library/how-we-really-use-ai-2026-12/",
-      "title": "How We Really Use AI",
-      "summary": "A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.",
+      "id": "ai-after-hours",
+      "path": "/explore/library/ai-after-hours/",
+      "title": "Nine in ten AI conversations are about life outside work. What happens next?",
+      "summary": "A Sunday night question, a Monday phone call, and the product in between.",
       "zh": {
-        "title": "全球人工智能使用现状",
-        "summary": "基于现有研究的中文预览：采用率、用途、工作任务及地区差异。完整译本待审核。"
-      }
+        "title": "Google 发现九成 AI 对话与工作无关，下一款好产品藏在哪儿？",
+        "summary": "周日晚上问完 AI，周一早上还得办的那件事，可能就是一个产品机会。"
+      },
+      "primarySection": "explore",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "005"
     },
     {
-      "id": "experiment-repeat-trip",
-      "path": "/explore/library/repeat-trip/",
-      "title": "A checklist that adapts.",
-      "summary": "Compare a saved packing list with a context-sensitive version. Change the weather, plan or outlet standard and inspect why each item is suggested. A small working example of software that adapts to its user."
+      "id": "enterprise-usage-gap",
+      "path": "/explore/library/enterprise-usage-gap/",
+      "title": "The enterprise AI usage gap hit 8.1×. What are heavy users doing differently?",
+      "summary": "What changes when a team hands its backlog to agents and plans for review?",
+      "zh": {
+        "title": "企业 AI 用量相差 8.1 倍，用得多的公司在做什么？",
+        "summary": "用量领先的企业，怎样把积压项目交给 AI，又怎样验收？"
+      },
+      "primarySection": "ai",
+      "secondarySection": "explore",
+      "date": "2026-12-18",
+      "version": "005"
     },
     {
-      "id": "experiment-form-grammar",
-      "path": "/explore/library/form-grammar/",
-      "title": "One rule, many forms.",
-      "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion."
+      "id": "prototype-before-mockup",
+      "path": "/explore/library/prototype-before-mockup/",
+      "title": "If AI can build the product, do we still need mockups?",
+      "summary": "A working prototype changes who gets the mouse and what designers notice.",
+      "zh": {
+        "title": "AI 都能把产品做出来了，设计稿还要画吗？",
+        "summary": "第一版跑起来之后，设计师还要决定什么？"
+      },
+      "primarySection": "design",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "010"
     },
     {
-      "id": "research-software-for-one",
-      "path": "/explore/library/software-for-one/",
-      "title": "Software for one.",
-      "summary": "A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life."
+      "id": "three-ai-reports",
+      "path": "/explore/library/three-ai-reports/",
+      "title": "Why do salespeople ask Claude more about computing than sales?",
+      "summary": "A missing account in Monday’s spreadsheet reveals what a sales assistant should flag.",
+      "zh": {
+        "title": "销售人员用 Claude，为什么问技术比问销售还多？",
+        "summary": "对照两张表，找出自动化漏掉的客户。"
+      },
+      "primarySection": "ai",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "006"
     },
     {
-      "id": "inquiry-002",
-      "path": "/knowledge/beyond-the-page/read/",
-      "title": "What if the web no longer needed a page?",
-      "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface."
-    },
-    {
-      "id": "inquiry-003",
-      "path": "/knowledge/beyond-the-prompt/read/",
-      "title": "Beyond the Prompt",
-      "summary": "Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief."
+      "id": "productivity-and-pay",
+      "path": "/explore/library/productivity-and-pay/",
+      "title": "AI cut a four-day job to two. Who gets the two days?",
+      "summary": "A studio delivers early. Who gets paid for the extra work that follows?",
+      "zh": {
+        "title": "AI 把四天的活缩到两天，省下的两天归谁？",
+        "summary": "项目提前交稿，报价、工时和收入会怎样变？"
+      },
+      "primarySection": "explore",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "005"
     }
   ]
 }

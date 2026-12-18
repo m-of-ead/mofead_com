@@ -1,191 +1,76 @@
 {
-  "schemaVersion": "1.0",
-  "publication": "public-review",
-  "updated": "2026-12-11",
+  "publication": "website",
+  "schemaVersion": 1,
   "records": [
     {
-      "id": "research-software-for-one",
-      "slug": "software-for-one",
-      "type": "research",
-      "version": "001",
-      "date": "2026-12-01",
-      "title": "Software for one.",
-      "subtitle": "What changes when software can fit an individual?",
-      "summary": "A recent study of personal software suggests that needs become clearer as people build and use their own tools. The opportunity is not simply faster coding, but software that can evolve with daily life.",
-      "question": "How can small, individually shaped software remain useful and maintainable?",
-      "status": "Research interpretation · preprint",
-      "lenses": [
-        "Exploration",
-        "AI",
-        "Design"
-      ],
-      "representations": {
-        "read": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/record.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/software-for-one/versions/001/record.json"
+      "id": "ai-after-hours",
+      "path": "/explore/library/ai-after-hours/",
+      "title": "Nine in ten AI conversations are about life outside work. What happens next?",
+      "summary": "A Sunday night question, a Monday phone call, and the product in between.",
+      "zh": {
+        "title": "Google 发现九成 AI 对话与工作无关，下一款好产品藏在哪儿？",
+        "summary": "周日晚上问完 AI，周一早上还得办的那件事，可能就是一个产品机会。"
       },
-      "relations": [
-        {
-          "kind": "related-to",
-          "target": "experiment-form-grammar",
-          "reason": "Explore how one defined system can adapt to different inputs without losing its underlying rules."
-        },
-        {
-          "kind": "related-knowledge",
-          "target": "inquiry-002",
-          "reason": "Separate a durable source from its changing expressions."
-        }
-      ],
       "primarySection": "explore",
       "secondarySection": "design",
-      "titleZh": "为一个人设计的软件",
-      "summaryZh": "如果可以按自己的生活习惯定制软件，日常会有哪些变化？"
+      "date": "2026-12-18",
+      "version": "005"
     },
     {
-      "id": "experiment-repeat-trip",
-      "slug": "repeat-trip",
-      "type": "experiment",
-      "version": "001",
-      "date": "2026-12-02",
-      "title": "A checklist that adapts.",
-      "subtitle": "One familiar list, eight possible trips.",
-      "summary": "Compare a saved packing list with a context-sensitive version. Change the weather, plan or outlet standard and inspect why each item is suggested. A small working example of software that adapts to its user.",
-      "question": "Can context-sensitive suggestions help a reusable tool respond to changing needs without taking control away from its owner?",
-      "status": "Runnable design experiment · synthetic scenarios",
-      "lenses": [
-        "Exploration",
-        "AI",
-        "Design"
-      ],
-      "representations": {
-        "read": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/record.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/repeat-trip/versions/001/record.json"
+      "id": "enterprise-usage-gap",
+      "path": "/explore/library/enterprise-usage-gap/",
+      "title": "The enterprise AI usage gap hit 8.1×. What are heavy users doing differently?",
+      "summary": "What changes when a team hands its backlog to agents and plans for review?",
+      "zh": {
+        "title": "企业 AI 用量相差 8.1 倍，用得多的公司在做什么？",
+        "summary": "用量领先的企业，怎样把积压项目交给 AI，又怎样验收？"
       },
-      "relations": [
-        {
-          "kind": "related-to",
-          "target": "research-software-for-one",
-          "reason": "Turns the personal-software inquiry into a small, inspectable everyday-life experiment."
-        },
-        {
-          "kind": "related-knowledge",
-          "target": "inquiry-002",
-          "reason": "The same scenario and rule source supports an interactive human view and agent-readable records."
-        }
-      ],
-      "primarySection": "explore",
-      "titleZh": "一份会变的行李清单",
-      "summaryZh": "同一个人再次出发，天气、行程和插座变了，清单应该跟着怎么变？"
-    },
-    {
-      "id": "research-ai-usage-2026-12",
-      "slug": "how-we-really-use-ai-2026-12",
-      "type": "research",
-      "version": "001",
-      "date": "2026-12-11",
-      "title": "How We Really Use AI",
-      "subtitle": "Global AI usage status / 全球 AI 使用现状 · December 2026",
-      "summary": "A dated 2025–2026 evidence review of adoption, purposes and work tasks across the world, China, the US and Europe. Different measures are kept separate.",
-      "question": "How does AI use differ by purpose, intensity, region and product, and what does that mean for design?",
-      "status": "Research review · evidence cutoff 11 December 2026",
-      "lenses": [
-        "Exploration",
-        "AI",
-        "Design"
-      ],
-      "representations": {
-        "read": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/record.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/how-we-really-use-ai-2026-12/versions/001/record.json"
-      },
-      "relations": [
-        {
-          "kind": "related-to",
-          "target": "research-software-for-one",
-          "reason": "Personal software is one design response to changing everyday AI use."
-        },
-        {
-          "kind": "related-knowledge",
-          "target": "inquiry-003",
-          "reason": "Interaction and judgment are part of human–AI collaboration."
-        }
-      ],
       "primarySection": "ai",
-      "titleZh": "全球人工智能使用现状",
-      "summaryZh": "哪些地方的人开始使用 AI？他们把哪些工作交给了它？",
-      "teaser": "Where is AI catching on, and which tasks are people actually handing over to it?",
-      "hasChinesePreview": true
+      "secondarySection": "explore",
+      "date": "2026-12-18",
+      "version": "005"
     },
     {
-      "id": "experiment-form-grammar",
-      "slug": "form-grammar",
-      "type": "experiment",
-      "version": "001",
-      "date": "2026-12-01",
-      "title": "One rule, many forms.",
-      "subtitle": "A parametric sculpture study",
-      "summary": "Change the number, twist and spacing of stacked three-dimensional plates. One geometric grammar produces a family of related forms, with an independent camera and optional motion.",
-      "question": "How much visual variation can a single parametric system produce while retaining an identifiable structure?",
-      "status": "Runnable design experiment · procedural",
-      "lenses": [
-        "Exploration",
-        "Design",
-        "AI"
-      ],
-      "representations": {
-        "read": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/record.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/explore/library/form-grammar/versions/001/record.json"
+      "id": "prototype-before-mockup",
+      "path": "/explore/library/prototype-before-mockup/",
+      "title": "If AI can build the product, do we still need mockups?",
+      "summary": "A working prototype changes who gets the mouse and what designers notice.",
+      "zh": {
+        "title": "AI 都能把产品做出来了，设计稿还要画吗？",
+        "summary": "第一版跑起来之后，设计师还要决定什么？"
       },
-      "relations": [
-        {
-          "kind": "related-to",
-          "target": "research-software-for-one",
-          "reason": "A simple example of a system that can respond to input instead of delivering one fixed expression."
-        },
-        {
-          "kind": "related-knowledge",
-          "target": "inquiry-002",
-          "reason": "A model can support multiple views."
-        }
-      ],
       "primarySection": "design",
-      "titleZh": "一个规则，多种形态",
-      "summaryZh": "调整每一层的间距和旋转角度，让一叠平板变成一座雕塑。",
-      "teaser": "Change the spacing and twist between layers to turn a stack of plates into a sculpture."
-    }
-  ],
-  "knowledgeArchive": [
-    {
-      "id": "inquiry-002",
-      "label": "Beyond the Page",
-      "status": "experimental-draft",
-      "representations": {
-        "experience": "https://m-of-ead.github.io/mofead_com/narrative-002/",
-        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/read/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/object.json",
-        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/narrative.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/versions/0.1.0/010/c618478f9c32db16b965535cb9ab2915db2eade8/object.json"
-      }
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "010"
     },
     {
-      "id": "inquiry-003",
-      "label": "Beyond the Prompt",
-      "status": "Illustrative interactive inquiry, not a controlled study",
-      "representations": {
-        "experience": "https://m-of-ead.github.io/mofead_com/beyond-the-prompt/",
-        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/read/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/object.json",
-        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/narrative.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/versions/0.2.0-preview/010/6c9657782a50c37b7f149000a1cefa3b07375552/object.json"
-      }
+      "id": "three-ai-reports",
+      "path": "/explore/library/three-ai-reports/",
+      "title": "Why do salespeople ask Claude more about computing than sales?",
+      "summary": "A missing account in Monday’s spreadsheet reveals what a sales assistant should flag.",
+      "zh": {
+        "title": "销售人员用 Claude，为什么问技术比问销售还多？",
+        "summary": "对照两张表，找出自动化漏掉的客户。"
+      },
+      "primarySection": "ai",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "006"
+    },
+    {
+      "id": "productivity-and-pay",
+      "path": "/explore/library/productivity-and-pay/",
+      "title": "AI cut a four-day job to two. Who gets the two days?",
+      "summary": "A studio delivers early. Who gets paid for the extra work that follows?",
+      "zh": {
+        "title": "AI 把四天的活缩到两天，省下的两天归谁？",
+        "summary": "项目提前交稿，报价、工时和收入会怎样变？"
+      },
+      "primarySection": "explore",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "005"
     }
   ]
 }

@@ -16,7 +16,7 @@
 .pick-copy{padding-top:clamp(18px,1.7vw,30px)}
 .pick-cover{margin-top:clamp(16px,1.45vw,28px)}
 .pick-cover{aspect-ratio:3/2;overflow:hidden;isolation:isolate;border-radius:clamp(16px,1.45vw,30px);box-shadow:0 0 0 1px var(--shell-line)}
-.pick-cover svg{display:block;width:100%;height:100%;transition:transform .75s cubic-bezier(.19,.8,.22,1)}
+.pick-cover img{display:block;width:100%;height:100%;transition:transform .75s cubic-bezier(.19,.8,.22,1)}
 #living-home .pick-type{font-size:12px;line-height:1.5;letter-spacing:.075em;text-transform:uppercase;color:var(--shell-muted);display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:0 0 12px}
 #living-home h3{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;font-size:clamp(24px,2.1vw,40px);font-weight:550;letter-spacing:-.045em;line-height:1.14;text-wrap:balance;transition:color .18s ease}
 .pick-story .pick-arrow{width:.82em;height:.82em;margin-top:.15em}
@@ -40,11 +40,9 @@
 
  .pick-category:is(:hover,:focus-visible) .pick-arrow{transform:translateX(3px)}
  .pick-story:is(:hover,:focus-visible) .pick-arrow{transform:translate(3px,-3px)}
- .pick-story:is(:hover,:focus-visible) .pick-cover svg{transform:scale(1.065)}
- [data-pick=ai] .pick-story:is(:hover,:focus-visible) .pick-cover path{animation:signal-flow 1.2s linear infinite}
+ .pick-story:is(:hover,:focus-visible) .pick-cover img{transform:scale(1.065)}
  .pick.arriving .pick-cover{animation:pick-unfold .76s cubic-bezier(.21,.8,.18,1) var(--delay) backwards}
  .pick.arriving .pick-copy{animation:pick-unfold .6s ease calc(var(--delay) + .14s) backwards}
- @keyframes signal-flow{to{stroke-dashoffset:-12.2}}
  @keyframes pick-unfold{from{clip-path:inset(0 100% 0 0 round 12px)}to{clip-path:inset(0 0 0 0 round 0)}}
 }
 @media(prefers-reduced-motion:reduce){#living-home *{transition:none!important}}

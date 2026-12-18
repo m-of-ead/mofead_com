@@ -1,4 +1,9 @@
 from pathlib import Path
+import runpy
+if Path('knowledge/website.json').is_file():
+ runpy.run_path('qa/website-contract.py')
+ raise SystemExit(0)
+from pathlib import Path
 import json,subprocess
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
