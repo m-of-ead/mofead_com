@@ -224,7 +224,9 @@
     const xx=px+dx,yy=py+dy;
     // Smooth attenuation near the copy and page edges, no hard band or piled-up dots.
     if(stage!=='form'||blend||hit){
-     const air=ease(Math.min(xx,w-xx,yy,h-yy)/Math.max(28,Math.min(w,h)*.09));
+     // The bottom already fades separately. Keep the last 16px reachable during drift.
+     const edge=Math.max(28,Math.min(w,h)*.09);
+     const air=ease(Math.min(Math.min(xx,w-xx,yy)/edge,(h-yy)/Math.min(edge,32)));
      const focus=ease((yy-top*.45)/Math.max(1,top*.75));
      alpha*=air*(.26+.74*focus)*(.24+.76*ease((h-yy)/Math.max(1,h-bottom+45)));
     }

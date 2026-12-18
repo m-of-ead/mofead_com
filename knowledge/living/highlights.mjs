@@ -33,8 +33,9 @@ function plates(lang){
 }
 
 export function highlights(leads,icons,esc){
- function story(record,lang,i){
-  if(!record)return '';
+ function story(record,lang,i,cover){
+  const image=`<div class="pick-cover"><svg aria-hidden="true" viewBox="0 0 480 320" focusable="false">${cover(lang)}</svg></div>`;
+  if(!record)return image;
   const target='.'+record.path+(i?(record.hasChinesePreview?'?lang=zh':'?lang=en'):'');
   const title=i&&record.titleZh||record.title;
   const deck=i?(record.summaryZh||''):(record.teaser||record.subtitle||record.summary);
@@ -42,20 +43,22 @@ export function highlights(leads,icons,esc){
   const stamp=record.publishedAt||record.recordDate;
   const tag=i?'最新'+type+' · '+(record.hasChinesePreview?'中文摘要':'英文原文'):'Latest '+type;
   return `<a class="pick-story" href="${esc(target)}">
+    ${image}
+    <div class="pick-copy">
     <p class="pick-type"><span>${esc(tag)}</span><time datetime="${esc(stamp)}">${esc(stamp)}</time></p>
     <h3><span>${esc(title)}</span>${arrow(true)}</h3>
     ${deck?`<p class="pick-deck">${esc(deck)}</p>`:''}
+    </div>
    </a>`;
  }
  const locale=(lang,i)=>`<div data-locale-content="${lang}" lang="${i?'zh-CN':'en'}"><div class="pick-grid">${sections.map(([key,en,zh,cover])=>{
   const icon=icons[key].replace(/class="nav-form" data-form="[^"]+"/,'class="pick-icon"');
   return `<article class="pick" data-pick="${key}">
   <a class="pick-category" href="./${key}/">
-   <h2>${icon}${i?zh:en}</h2>
-   <div class="pick-cover"><svg aria-hidden="true" viewBox="0 0 480 320" focusable="false">${cover(lang)}</svg></div>
+   <h2>${icon}${i?zh:en}${arrow()}</h2>
   </a>
-  ${story(leads[key],lang,i)}
+  ${story(leads[key],lang,i,cover)}
  </article>`
  }).join('')}</div></div>`;
- return `<section id="living-home" aria-labelledby="mind-title"><p id="mind-title" lang="en">The Mind of</p>${locale('en',0)}${locale('zh',1)}</section>`;
+ return `<section id="living-home" aria-labelledby="mind-title"><p id="mind-title" lang="en">Mind of</p>${locale('en',0)}${locale('zh',1)}</section>`;
 }

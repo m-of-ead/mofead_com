@@ -8,10 +8,12 @@
 #living-home #mind-title{display:flex;justify-content:center;align-items:center;gap:clamp(20px,3vw,55px);margin:0 auto clamp(26px,3.1vw,56px);font:italic 400 clamp(52px,6.2vw,112px)/1.15 Instrument,Georgia,serif;letter-spacing:-.027em;text-align:center}
 #mind-title::before,#mind-title::after{content:"";height:1px;background:var(--shell-line);width:min(11vw,170px)}
 .pick-category{display:block}
-.pick-category h2{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;font-size:clamp(26px,2.45vw,48px);font-weight:550;letter-spacing:-.045em;line-height:1.25}
+.pick-category h2{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;font-size:clamp(26px,2.45vw,48px);font-weight:550;letter-spacing:-.045em;line-height:1.25}
 .pick-icon{width:.92em;height:.92em;color:var(--shell-accent)}
 .pick-arrow{flex:none;transition:transform .28s cubic-bezier(.18,.78,.24,1)}
-.pick-story{display:block;padding-top:clamp(18px,1.7vw,30px)}
+.pick-category .pick-arrow{margin-left:auto;width:.84em;height:.84em;flex:none}
+.pick-story{display:block}
+.pick-copy{padding-top:clamp(18px,1.7vw,30px)}
 .pick-cover{margin-top:clamp(16px,1.45vw,28px)}
 .pick-cover{aspect-ratio:3/2;overflow:hidden;isolation:isolate;border-radius:clamp(16px,1.45vw,30px);box-shadow:0 0 0 1px var(--shell-line)}
 .pick-cover svg{display:block;width:100%;height:100%;transition:transform .75s cubic-bezier(.19,.8,.22,1)}
@@ -30,16 +32,18 @@
  .pick-cover{margin-top:14px}
 }
 @media(min-width:620px) and (max-width:900px){
- .pick{display:grid;grid-template-columns:44% minmax(0,1fr);column-gap:32px;align-items:center}
- .pick-story{padding-top:58px}
+ .pick-story{display:grid;margin-top:14px;grid-template-columns:44% minmax(0,1fr);column-gap:32px;align-items:center}
+ .pick-story .pick-cover{margin-top:0}
+ .pick-copy{padding-top:0}
 }
 @media(prefers-reduced-motion:no-preference){
 
+ .pick-category:is(:hover,:focus-visible) .pick-arrow{transform:translateX(3px)}
  .pick-story:is(:hover,:focus-visible) .pick-arrow{transform:translate(3px,-3px)}
- .pick-category:is(:hover,:focus-visible) .pick-cover svg{transform:scale(1.065)}
- [data-pick=ai] .pick-category:is(:hover,:focus-visible) .pick-cover path{animation:signal-flow 1.2s linear infinite}
+ .pick-story:is(:hover,:focus-visible) .pick-cover svg{transform:scale(1.065)}
+ [data-pick=ai] .pick-story:is(:hover,:focus-visible) .pick-cover path{animation:signal-flow 1.2s linear infinite}
  .pick.arriving .pick-cover{animation:pick-unfold .76s cubic-bezier(.21,.8,.18,1) var(--delay) backwards}
- .pick.arriving .pick-story{animation:pick-unfold .6s ease calc(var(--delay) + .14s) backwards}
+ .pick.arriving .pick-copy{animation:pick-unfold .6s ease calc(var(--delay) + .14s) backwards}
  @keyframes signal-flow{to{stroke-dashoffset:-12.2}}
  @keyframes pick-unfold{from{clip-path:inset(0 100% 0 0 round 12px)}to{clip-path:inset(0 0 0 0 round 0)}}
 }

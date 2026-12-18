@@ -13,14 +13,20 @@
  if(intro){root.dataset.intro=section;setTimeout(stop,1900)}else stop()
  addEventListener('pagehide',stop);
  addEventListener('hashchange',stop);
+ function skipTransition(transition){
+  if(!transition)return;
+  // Intentionally skipping a pending transition rejects its ready promise.
+  transition.ready.catch(error=>{if(error.name!=='AbortError')throw error});
+  transition.skipTransition();
+ }
  addEventListener('pageswap',e=>{
   stop();
   const panel=$('#mobile-panel');
   if(panel&&!panel.hidden)$('#menu-toggle')?.click();
   if(reduce.matches || e.activation?.navigationType==='traverse' || scrollY>innerHeight*.6)
-   e.viewTransition?.skipTransition();
+   skipTransition(e.viewTransition);
  });
- addEventListener('pagereveal',e=>{if(reduce.matches||back)e.viewTransition?.skipTransition()});
+ addEventListener('pagereveal',e=>{if(reduce.matches||back)skipTransition(e.viewTransition)});
  reduce.addEventListener('change',stop);
  const locale=new MutationObserver(stop);
  locale.observe(root,{attributes:true,attributeFilter:['lang']});

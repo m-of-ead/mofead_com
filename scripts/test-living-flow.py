@@ -130,8 +130,11 @@ try:
     page=c.new_page();page.goto(origin+'/');page.evaluate('document.fonts.ready')
     picks=page.locator('#living-home .pick:visible')
     assert picks.count()==3 and 'Keep exploring.' not in page.locator('#living-home').inner_text()
-    assert page.evaluate('''()=>{const title=document.querySelector('#mind-title'),r=title.getBoundingClientRect(),bar=document.querySelector('#home-social').getBoundingClientRect();
-     return title.innerText==='The Mind of' && document.fonts.check('italic 60px Instrument') && Math.abs(r.left+r.width/2-innerWidth/2)<1 &&
+    assert page.evaluate('''()=>{const title=document.querySelector('#mind-title'),bar=document.querySelector('#home-social').getBoundingClientRect();
+     const range=document.createRange();range.selectNodeContents(title);
+     const text=range.getBoundingClientRect(),style=getComputedStyle(title);
+     return title.innerText==='Mind of' && style.fontStyle==='italic' && style.fontFamily.startsWith('Instrument') &&
+       document.fonts.check('italic 60px Instrument') && Math.abs(text.left+text.width/2-innerWidth/2)<1 &&
        bar.top>=document.querySelector('#living-home').getBoundingClientRect().bottom-1 && bar.top>innerHeight
     }''')
     assert picks.evaluate_all("""cards=>{
@@ -139,7 +142,9 @@ try:
      return cards.every((c,i)=>{
       const key=['explore','ai','design'][i];
       const link=c.querySelector('.pick-story'),nav=c.querySelector('.pick-category'),box=c.querySelector('.pick-cover').getBoundingClientRect();
-      return new URL(nav.href).pathname==='/'+key+'/' && new URL(link.href).pathname.startsWith('/explore/library/') && new Set(cards.map(card=>card.querySelector('.pick-story').href)).size===3 &&
+      const arrow=nav.querySelector('.pick-arrow').getBoundingClientRect(),icon=nav.querySelector('.pick-icon').getBoundingClientRect();
+      return link.contains(c.querySelector('.pick-cover')) && Math.abs(icon.left-rows[i].left)<1 && Math.abs(arrow.right-rows[i].right)<1 &&
+       new URL(nav.href).pathname==='/'+key+'/' && new URL(link.href).pathname.startsWith('/explore/library/') && new Set(cards.map(card=>card.querySelector('.pick-story').href)).size===3 &&
        nav.offsetHeight>=44 && box.top-nav.querySelector('h2').getBoundingClientRect().bottom>=9 && box.width>210 &&
        (!i||(innerWidth>900?rows[i].left-rows[i-1].right>=18:rows[i].top-rows[i-1].bottom>=32))
      }) && document.documentElement.scrollWidth<=innerWidth+1
@@ -192,6 +197,24 @@ try:
   page.locator('.living-mobile-nav [data-form="mobius"]').tap()
   page.wait_for_url(origin+'/ai/');assert page.locator('h1:visible').count()==1 and page.locator('h1:visible').inner_text() in ('AI','人工智能')
   c.close()
+  # Section headings and arrows open lists. Covers and story titles open records.
+  c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce',service_workers='block')
+  c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+  page=c.new_page()
+  errors=[]
+  page.on('pageerror',lambda e:errors.append(str(e)))
+  page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  for key in ('explore','ai','design'):
+   for selector in ('.pick-category h2','.pick-category .pick-arrow','.pick-cover','h3'):
+    page.goto(origin+'/')
+    link=page.locator(f'[data-pick="{key}"]:visible {selector}')
+    target=link.evaluate("e=>e.closest('a').href")
+    link.tap()
+    page.wait_for_url(target,timeout=4000)
+    assert page.locator('h1:visible').first.inner_text().strip(),target
+  assert not errors,errors
+  c.close()
+  print('PASS twelve mobile heading, arrow, cover and title taps',flush=True)
   # Static fallback must be visible without JS; dot geometry is preserved.
   c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
   page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
