@@ -41,21 +41,38 @@
  .pick-category:is(:hover,:focus-visible) .pick-arrow{transform:translateX(3px)}
  .pick-story:is(:hover,:focus-visible) .pick-arrow{transform:translate(3px,-3px)}
  .pick-story:is(:hover,:focus-visible) .pick-cover img{transform:scale(1.065)}
+ .pick.arriving{animation:pick-rise .58s cubic-bezier(.21,.8,.18,1) var(--delay) backwards}
+ @keyframes pick-rise{from{opacity:0;transform:translateY(20px)}}
  .pick.arriving .pick-cover{animation:pick-unfold .76s cubic-bezier(.21,.8,.18,1) var(--delay) backwards}
  .pick.arriving .pick-copy{animation:pick-unfold .6s ease calc(var(--delay) + .14s) backwards}
  @keyframes pick-unfold{from{clip-path:inset(0 100% 0 0 round 12px)}to{clip-path:inset(0 0 0 0 round 0)}}
 }
 @media(prefers-reduced-motion:reduce){#living-home *{transition:none!important}}
 
-#home-social{margin:0 var(--pad);padding:clamp(24px,3vw,48px) 0 max(30px,env(safe-area-inset-bottom));border-top:1px solid var(--shell-line);display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.2vw,18px)}
+main{--footer-space:calc(82px + env(safe-area-inset-bottom,0px))}
+#home-view .art{height:calc(100% - var(--footer-space))}
+#home-social{
+ position:sticky;bottom:0;z-index:2;box-sizing:border-box;height:var(--footer-space);
+ margin:0 var(--pad);padding-bottom:env(safe-area-inset-bottom,0px);
+ border-top:1px solid var(--shell-line);background:var(--shell-bg);color:var(--shell-fg);
+ display:flex;align-items:center;justify-content:space-between
+}
+#home-social .connect-links{display:flex;gap:clamp(10px,1vw,16px);margin-left:-10px}
+#home-social small{font-size:clamp(12px,.94vw,14px);line-height:1.5;opacity:.72;text-align:right}
+@media(max-width:600px){
+ main{--footer-space:calc(94px + env(safe-area-inset-bottom,0px))}
+ #home-social{flex-direction:column;justify-content:center;gap:4px}
+ #home-social .connect-links{margin-left:0}
+ #home-social small{text-align:center}
+}
 #home-social .connect-icon{
  box-sizing:border-box;display:grid;place-items:center;cursor:pointer;
- width:46px;height:46px;padding:0;flex:none;border:1px solid var(--shell-line);
- border-radius:50%;color:var(--shell-fg);background:var(--shell-surface)
+ width:46px;height:46px;padding:0;flex:none;border:0;
+ border-radius:50%;color:var(--shell-fg);background:transparent
 }
 #home-social .connect-icon svg{width:22px;height:22px}
 #home-social .connect-icon[data-channel=redbook] svg{width:26px;height:26px}
 #home-social .connect-icon:focus-visible{outline:2px solid var(--shell-accent);outline-offset:3px}
 @media(hover:hover){
- #home-social .connect-icon:hover{background:var(--shell-accent);border-color:var(--shell-accent);color:var(--action-ink)}
+ #home-social .connect-icon:hover{color:var(--shell-accent)}
 }

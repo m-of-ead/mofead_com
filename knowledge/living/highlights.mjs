@@ -23,7 +23,7 @@ export function highlights(leads,icons,esc){
    </a>`;
  }
  const locale=(lang,i)=>`<div data-locale-content="${lang}" lang="${i?'zh-CN':'en'}"><div class="pick-grid">${sections.map(([key,en,zh])=>{
-  const icon=icons[key].replace(/class="nav-form" data-form="[^"]+"/,'class="pick-icon"');
+  const icon=icons[key].replace('class="nav-form"','class="pick-icon"');
   return `<article class="pick" data-pick="${key}">
   <a class="pick-category" href="./${key}/">
    <h2>${icon}${i?zh:en}${arrow()}</h2>

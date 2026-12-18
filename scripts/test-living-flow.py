@@ -41,7 +41,8 @@ try:
    page.wait_for_timeout(300)
    assert title.locator('[data-face]').count()>0
    assert title.locator('[data-digit]').count()==0
-   assert page.evaluate("['interface.js','interface.css','living.css','site-shell.css'].every(f=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')].some(e=>(e.src||e.href).endsWith('/'+f+'?v=047d1')))")
+   assert page.evaluate("['interface.js','living.css','site-shell.css'].every(f=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')].some(e=>(e.src||e.href).endsWith('/'+f+'?v=047d1')))")
+   assert page.locator('link[href*="interface.css?v=051"]').count()==1
    assert title.evaluate("e=>[...e.querySelectorAll('[data-face]')].every(i=>i.getAttribute('aria-hidden')==='true' && /^[A-Za-z]$/.test(i.dataset.face)) && e.textContent===e.dataset.en")
    page.screenshot(path=str(out/f'{width}-reveal.png'))
    wait(page,"!document.querySelector('.reveal-line')")
@@ -135,7 +136,16 @@ try:
      const text=range.getBoundingClientRect(),style=getComputedStyle(title);
      return title.innerText==='Mind of' && style.fontStyle==='italic' && style.fontFamily.startsWith('Instrument') &&
        document.fonts.check('italic 60px Instrument') && Math.abs(text.left+text.width/2-innerWidth/2)<1 &&
-       bar.top>=document.querySelector('#living-home').getBoundingClientRect().bottom-1 && bar.top>innerHeight
+       Math.abs(bar.bottom-innerHeight)<2 && document.querySelector('#living-home').getBoundingClientRect().top>=innerHeight-1 &&
+       document.querySelector('#home-social small').innerText==='© Mind of Exploration, AI, Design' &&
+       (innerWidth<=600
+        ? ['.connect-links','small'].every(selector=>{
+           const rect=document.querySelector('#home-social '+selector).getBoundingClientRect();
+           return Math.abs(rect.left+rect.width/2-innerWidth/2)<1;
+          })
+        : Math.abs(document.querySelector('#home-social small').getBoundingClientRect().right-bar.right)<2 &&
+          Math.abs(document.querySelector('.connect-icon svg').getBoundingClientRect().left-bar.left)<4) &&
+       [...document.querySelectorAll('#home-social button')].every(b=>getComputedStyle(b).borderTopWidth==='0px')
     }''')
     assert picks.evaluate_all("""cards=>{
      const rows=cards.map(c=>c.getBoundingClientRect());
@@ -149,9 +159,23 @@ try:
        (!i||(innerWidth>900?rows[i].left-rows[i-1].right>=18:rows[i].top-rows[i-1].bottom>=32))
      }) && document.documentElement.scrollWidth<=innerWidth+1
     }"""),(width,lang)
+    if lang=='zh' and width in (1440,390):
+     wait(page,'!document.documentElement.dataset.intro')
+     page.screenshot(path=str(out/f'hero-{width}.png'))
+    page.evaluate("scrollTo({top:100,behavior:'instant'})")
+    page.wait_for_function("document.querySelector('#home-social').getBoundingClientRect().top>=innerHeight-1",timeout=2000)
     assert not page.locator('.pick.arriving').count()
     page.locator('#living-home').evaluate("e=>e.scrollIntoView({behavior:'instant'})")
     page.wait_for_selector('.pick.arriving',state='attached',timeout=2500)
+    page.evaluate("scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})")
+    page.wait_for_function("Math.abs(document.querySelector('#home-social').getBoundingClientRect().bottom-innerHeight)<2",timeout=2000)
+    if lang=='zh' and width in (1440,390):
+     page.wait_for_selector('.pick.arriving',state='detached')
+     page.screenshot(path=str(out/f'end-{width}.png'))
+     page.locator('#home-social button').first.click()
+     page.locator('#qr-close').click()
+     page.wait_for_url('**/#home')
+     assert page.evaluate("scrollY>0 && Math.abs(document.querySelector('#home-social').getBoundingClientRect().bottom-innerHeight)<2")
     page.emulate_media(reduced_motion='reduce')
     for mode in ('light','dark'):
      page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
