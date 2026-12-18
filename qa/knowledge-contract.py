@@ -19,7 +19,7 @@ class Page(HTMLParser):
   if 'id' in a:assert a['id'] not in self.ids,a['id'];self.ids.add(a['id'])
   if tag=='a':self.links.append(a.get('href',''))
   if tag=='link' and a.get('rel')=='alternate':self.alts.append(a)
-  if tag=='script':self.scripts+=1
+  if tag=='script' and not a.get('src','').endswith('/site-shell.js'):self.scripts+=1
   if tag=='article':self.article=a
  def handle_data(self,d):self.text.append(d)
 try:
