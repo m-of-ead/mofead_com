@@ -1,4 +1,11 @@
 from pathlib import Path
+import os,runpy
+if Path('knowledge/website.json').is_file():
+ os.environ.setdefault('BROWSERS','chromium,firefox,webkit')
+ os.environ.setdefault('QA_OUT','qa-evidence')
+ runpy.run_path('scripts/website-browser.py')
+ raise SystemExit(0)
+from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
 import hashlib, json, threading

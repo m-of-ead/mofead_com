@@ -1,10 +1,6 @@
 # M of EAD
-
-> Public review prototypes exploring human–AI co-creation, design and knowledge representation. Findings are draft, illustrative or source-qualified; read limitations. No training or reuse permission is granted by this index.
-
-## Knowledge inquiries
-- [Beyond the Page](https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md): A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.
-- [Beyond the Prompt](https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md): Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief.
-
-## Optional
-- [Structured catalog](https://m-of-ead.github.io/mofead_com/catalog.json): IDs, versions, direct reading, JSON, narrative definitions and related inquiries.
+- [Nine in ten AI conversations are about life outside work. What happens next?](https://mofead.com/explore/library/ai-after-hours/)
+- [The enterprise AI usage gap hit 8.1×. What are heavy users doing differently?](https://mofead.com/explore/library/enterprise-usage-gap/)
+- [If AI can build the product, do we still need mockups?](https://mofead.com/explore/library/prototype-before-mockup/)
+- [Why do salespeople ask Claude more about computing than sales?](https://mofead.com/explore/library/three-ai-reports/)
+- [AI cut a four-day job to two. Who gets the two days?](https://mofead.com/explore/library/productivity-and-pay/)

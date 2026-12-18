@@ -1,5 +1,76 @@
 {
+  "publication": "website",
   "schemaVersion": 1,
-  "publication": "released",
-  "records": []
+  "records": [
+    {
+      "id": "ai-after-hours",
+      "path": "/explore/library/ai-after-hours/",
+      "title": "Nine in ten AI conversations are about life outside work. What happens next?",
+      "summary": "A Sunday night question, a Monday phone call, and the product in between.",
+      "zh": {
+        "title": "Google 发现九成 AI 对话与工作无关，下一款好产品藏在哪儿？",
+        "summary": "周日晚上问完 AI，周一早上还得办的那件事，可能就是一个产品机会。"
+      },
+      "primarySection": "explore",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "005"
+    },
+    {
+      "id": "enterprise-usage-gap",
+      "path": "/explore/library/enterprise-usage-gap/",
+      "title": "The enterprise AI usage gap hit 8.1×. What are heavy users doing differently?",
+      "summary": "What changes when a team hands its backlog to agents and plans for review?",
+      "zh": {
+        "title": "企业 AI 用量相差 8.1 倍，用得多的公司在做什么？",
+        "summary": "用量领先的企业，怎样把积压项目交给 AI，又怎样验收？"
+      },
+      "primarySection": "ai",
+      "secondarySection": "explore",
+      "date": "2026-12-18",
+      "version": "005"
+    },
+    {
+      "id": "prototype-before-mockup",
+      "path": "/explore/library/prototype-before-mockup/",
+      "title": "If AI can build the product, do we still need mockups?",
+      "summary": "A working prototype changes who gets the mouse and what designers notice.",
+      "zh": {
+        "title": "AI 都能把产品做出来了，设计稿还要画吗？",
+        "summary": "第一版跑起来之后，设计师还要决定什么？"
+      },
+      "primarySection": "design",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "010"
+    },
+    {
+      "id": "three-ai-reports",
+      "path": "/explore/library/three-ai-reports/",
+      "title": "Why do salespeople ask Claude more about computing than sales?",
+      "summary": "A missing account in Monday’s spreadsheet reveals what a sales assistant should flag.",
+      "zh": {
+        "title": "销售人员用 Claude，为什么问技术比问销售还多？",
+        "summary": "对照两张表，找出自动化漏掉的客户。"
+      },
+      "primarySection": "ai",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "006"
+    },
+    {
+      "id": "productivity-and-pay",
+      "path": "/explore/library/productivity-and-pay/",
+      "title": "AI cut a four-day job to two. Who gets the two days?",
+      "summary": "A studio delivers early. Who gets paid for the extra work that follows?",
+      "zh": {
+        "title": "AI 把四天的活缩到两天，省下的两天归谁？",
+        "summary": "项目提前交稿，报价、工时和收入会怎样变？"
+      },
+      "primarySection": "explore",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "005"
+    }
+  ]
 }

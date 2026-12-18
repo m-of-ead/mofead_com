@@ -1,54 +1,76 @@
 {
-  "schemaVersion": "1.0",
-  "publication": "public-review",
-  "objects": [
+  "publication": "website",
+  "schemaVersion": 1,
+  "records": [
     {
-      "id": "inquiry-002",
-      "version": "0.1.0",
-      "title": "What if the web no longer needed a page?",
-      "label": "Beyond the Page",
-      "status": "experimental-draft",
-      "summary": "A page can be one expression of an idea, rather than the idea itself. A shared, attributable source can serve human experiences and machine readers without requiring a single interface.",
-      "summaryKind": "concept-summary",
-      "representations": {
-        "experience": "https://m-of-ead.github.io/mofead_com/narrative-002/",
-        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/read/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/object.json",
-        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/narrative.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-page/versions/0.1.0/010/c618478f9c32db16b965535cb9ab2915db2eade8/object.json"
+      "id": "ai-after-hours",
+      "path": "/explore/library/ai-after-hours/",
+      "title": "Nine in ten AI conversations are about life outside work. What happens next?",
+      "summary": "A Sunday night question, a Monday phone call, and the product in between.",
+      "zh": {
+        "title": "Google 发现九成 AI 对话与工作无关，下一款好产品藏在哪儿？",
+        "summary": "周日晚上问完 AI，周一早上还得办的那件事，可能就是一个产品机会。"
       },
-      "relations": [
-        {
-          "target": "inquiry-003",
-          "kind": "related-to",
-          "reason": "Explore how human–AI collaboration shapes creative decisions."
-        }
-      ]
+      "primarySection": "explore",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "005"
     },
     {
-      "id": "inquiry-003",
-      "version": "0.2.0-preview",
-      "title": "Beyond the Prompt",
-      "label": "Beyond the Prompt",
-      "status": "Illustrative interactive inquiry, not a controlled study",
-      "summary": "Constructive questioning may help when the problem is underspecified and the benefit justifies the additional effort. Straightforward execution can be appropriate for a clear brief.",
-      "summaryKind": "hypothesis",
-      "representations": {
-        "experience": "https://m-of-ead.github.io/mofead_com/beyond-the-prompt/",
-        "read": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/read/",
-        "markdown": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/index.md",
-        "json": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/object.json",
-        "narrative": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/narrative.json",
-        "versionedJson": "https://m-of-ead.github.io/mofead_com/knowledge/beyond-the-prompt/versions/0.2.0-preview/010/6c9657782a50c37b7f149000a1cefa3b07375552/object.json"
+      "id": "enterprise-usage-gap",
+      "path": "/explore/library/enterprise-usage-gap/",
+      "title": "The enterprise AI usage gap hit 8.1×. What are heavy users doing differently?",
+      "summary": "What changes when a team hands its backlog to agents and plans for review?",
+      "zh": {
+        "title": "企业 AI 用量相差 8.1 倍，用得多的公司在做什么？",
+        "summary": "用量领先的企业，怎样把积压项目交给 AI，又怎样验收？"
       },
-      "relations": [
-        {
-          "target": "inquiry-002",
-          "kind": "related-to",
-          "reason": "Explore how one knowledge source can support different expressions."
-        }
-      ]
+      "primarySection": "ai",
+      "secondarySection": "explore",
+      "date": "2026-12-18",
+      "version": "005"
+    },
+    {
+      "id": "prototype-before-mockup",
+      "path": "/explore/library/prototype-before-mockup/",
+      "title": "If AI can build the product, do we still need mockups?",
+      "summary": "A working prototype changes who gets the mouse and what designers notice.",
+      "zh": {
+        "title": "AI 都能把产品做出来了，设计稿还要画吗？",
+        "summary": "第一版跑起来之后，设计师还要决定什么？"
+      },
+      "primarySection": "design",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "010"
+    },
+    {
+      "id": "three-ai-reports",
+      "path": "/explore/library/three-ai-reports/",
+      "title": "Why do salespeople ask Claude more about computing than sales?",
+      "summary": "A missing account in Monday’s spreadsheet reveals what a sales assistant should flag.",
+      "zh": {
+        "title": "销售人员用 Claude，为什么问技术比问销售还多？",
+        "summary": "对照两张表，找出自动化漏掉的客户。"
+      },
+      "primarySection": "ai",
+      "secondarySection": "design",
+      "date": "2026-12-18",
+      "version": "006"
+    },
+    {
+      "id": "productivity-and-pay",
+      "path": "/explore/library/productivity-and-pay/",
+      "title": "AI cut a four-day job to two. Who gets the two days?",
+      "summary": "A studio delivers early. Who gets paid for the extra work that follows?",
+      "zh": {
+        "title": "AI 把四天的活缩到两天，省下的两天归谁？",
+        "summary": "项目提前交稿，报价、工时和收入会怎样变？"
+      },
+      "primarySection": "explore",
+      "secondarySection": "ai",
+      "date": "2026-12-18",
+      "version": "005"
     }
   ]
 }
