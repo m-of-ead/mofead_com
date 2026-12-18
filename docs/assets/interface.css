@@ -9,7 +9,7 @@
 #headline .reveal-line i[data-face]:first-of-type{color:var(--shell-accent);opacity:1!important}
 .living-deck,.collection-intro .intro-copy{text-wrap:pretty}
 .section-trace{position:absolute;display:block;cursor:grab;touch-action:none;user-select:none}
-.site-header .nav-form{transform-origin:50% 50%}
+.site-header .nav-form,.pick-category .pick-icon{transform-origin:50% 50%}
 @keyframes rise044{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
 @keyframes clear044{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
 @keyframes rule044{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -65,10 +65,10 @@
  [data-intro=design] main h1{animation:rise044 .44s .15s var(--settle) backwards}
  [data-intro] :is(.living-deck,.intro-copy,.edition,.locale-preview-row){animation:rise044 .54s var(--lane-delay,.22s) var(--settle) backwards}
  [data-intro=explore] .research-motif{animation:clear044 .62s .27s backwards}
- .site-header .nav-form,.living-row-arrow,.home-end .go svg{transition:transform .36s var(--settle),color .18s ease}
- .desktop-nav a:is(:hover,:focus-visible) [data-form=sphere]{transform:rotate(32deg)}
- .desktop-nav a:is(:hover,:focus-visible) [data-form=mobius]{transform:scale(1.1) rotate(-9deg)}
- .desktop-nav a:is(:hover,:focus-visible) [data-form=cube]{transform:translateY(-2px) rotate(7deg)}
+ .site-header .nav-form,.pick-category .pick-icon,.living-row-arrow,.home-end .go svg{transition:transform .36s var(--settle),color .18s ease}
+ :is(.desktop-nav a,.pick-category):is(:hover,:focus-visible) [data-form=sphere]{transform:rotate(32deg)}
+ :is(.desktop-nav a,.pick-category):is(:hover,:focus-visible) [data-form=mobius]{transform:scale(1.1) rotate(-9deg)}
+ :is(.desktop-nav a,.pick-category):is(:hover,:focus-visible) [data-form=cube]{transform:translateY(-2px) rotate(7deg)}
  .living-row a:is(:hover,:focus-visible) .living-row-arrow{transform:translate(3px,-3px)}
  .home-end:is(:hover,:focus-visible) .go svg{transform:translateX(3px)}
  .site-search-dialog[open]{animation:arrive044 .22s ease-out}

@@ -33,8 +33,8 @@ function page(folder,k,titles,body){
  const root='../'.repeat(folder.split('/').length),assets=root+'assets/';
  const title=i=>esc(titles[i])+' — M of EAD';
  put(folder+'/index.html',`<!doctype html><html lang="en" data-site-shell="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="canonical" href="${base}/${folder}/"><title data-title-en="${title(0)}" data-title-zh="${title(1)}">${title(0)}</title><link rel="icon" href="${root}icons/icon.svg">
- <link rel="stylesheet" href="${assets}site-shell.css?v=047d1"><link rel="stylesheet" href="${assets}website.css?v=050"><script defer src="${assets}site-shell.js?v=050"></script>
- ${names[folder]?`<link rel="stylesheet" href="${assets}interface.css?v=047d1"><script defer data-particles src="${assets}living-flow.js?v=046a1"></script><script defer data-section="${k}" src="${assets}interface.js?v=047d1"></script>`:''}
+ <link rel="stylesheet" href="${assets}site-shell.css?v=047d1"><link rel="stylesheet" href="${assets}website.css?v=051"><script defer src="${assets}site-shell.js?v=050"></script>
+ ${names[folder]?`<link rel="stylesheet" href="${assets}interface.css?v=051"><script defer data-particles src="${assets}living-flow.js?v=046a1"></script><script defer data-section="${k}" src="${assets}interface.js?v=047d1"></script>`:''}
  <script defer src="${assets}analytics.js"></script></head><body>${shellFor(root,false,k)}<main id="main">${body}</main></body></html>`);
 }
 const entry=(r,l,i,related=false,root='../')=>`<a class="${related?'related':'entry'}" href="${root+r.path.slice(1)}${i?'?lang=zh':''}">
@@ -42,7 +42,7 @@ const entry=(r,l,i,related=false,root='../')=>`<a class="${related?'related':'en
  <div><span class="meta">${names[r.primarySection][i]}　·　${esc(r.date)}</span><h3>${esc(i?r.zh.title:r.title)}</h3>${related?'':'<p>'+esc(i?r.zh.summary:r.summary)+'</p>'}</div><span aria-hidden="true">↗</span></a>`;
 for(const [k,titles] of Object.entries(names)){
  const primary=docs.filter(r=>r.primarySection===k),related=docs.filter(r=>r.secondarySection===k);
- page(k,k,titles,locales((l,i)=>`<div class="mast"><h1>${titles[i]}</h1></div><section class="primary">${primary.map(r=>entry(r,l,i)).join('')}</section>
+ page(k,k,titles,locales((l,i)=>`<div class="mast"><h1>${titles[i]}</h1></div><section class="section-articles">${primary.map(r=>entry(r,l,i)).join('')}</section>
  ${related.length?`<section class="more"><h2>${i?'延伸阅读':'Related reading'}</h2>${related.map(r=>entry(r,l,i,true)).join('')}</section>`:''}`));
 }
 for(const folder of ['search','explore/library']){
@@ -70,7 +70,7 @@ for(const r of articles){
 put('llms.txt','# M of EAD\n'+docs.map(r=>'- ['+r.title+']('+base+r.path+')').join('\n'));
 put('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/explore/','/ai/','/design/',...docs.map(r=>r.path)].map(p=>'<url><loc>'+base+p+'</loc></url>').join('')+'</urlset>');
 put('feed.xml','<rss version="2.0"><channel><title>M of EAD</title><link>'+base+'/</link><description>Exploration, AI, Design</description>'+docs.map(r=>'<item><title>'+esc(r.title)+'</title><link>'+base+r.path+'</link><description>'+esc(r.summary)+'</description></item>').join('')+'</channel></rss>');
-put('sw.js',fs.readFileSync('docs/sw.js','utf8').replace(/CACHE=PREFIX\+'[^']+'/, "CACHE=PREFIX+'050-"+digest.slice(0,12)+"'"));
+put('sw.js',fs.readFileSync('docs/sw.js','utf8').replace(/CACHE=PREFIX\+'[^']+'/, "CACHE=PREFIX+'053-"+digest.slice(0,12)+"'"));
 for(const [file,s] of pages){
  if(verify){if(fs.readFileSync(file,'utf8')!==s)throw Error('Stale '+file)}
  else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,s)}
