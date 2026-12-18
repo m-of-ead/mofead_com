@@ -102,21 +102,48 @@ try:
     page.wait_for_url('**/#home',timeout=3000)
     assert page.locator('#home-view').is_visible()
    # Verify title and arrow use the same accent as the tested pill.
-   row=page.locator('#living-home .living-latest .living-row:visible').first
-   assert 'How We Really Use AI' in row.locator('h2').inner_text()
+   row=page.locator('#living-home [data-pick=ai]:visible')
+   assert 'How We Really Use AI' in row.locator('h3').inner_text()
    for mode in ('light','dark'):
     page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
-    row.locator('h2 a').hover(timeout=6000)
+    row.locator('.pick-story').hover(timeout=6000)
     page.wait_for_timeout(380)
     assert row.evaluate("""r=>{
      const ctx=document.createElement('canvas').getContext('2d');
      const norm=v=>(ctx.fillStyle=v.trim(),ctx.fillStyle);
      const accent=norm(getComputedStyle(r).getPropertyValue('--shell-accent'));
-     return ['.living-title-text','.living-row-arrow'].every(q=>norm(getComputedStyle(r.querySelector(q)).color)===accent)
+     return ['h3 span','h3 .pick-arrow'].every(q=>norm(getComputedStyle(r.querySelector(q)).color)===accent)
     }"""),(width,mode)
     row.screenshot(path=str(out/f'{width}-{mode}-highlight.png'))
    c.close()
   print("PASS responsive line masks, title restoration, native transfer and motion preference",flush=True)
+  # One unique editorial destination and one independent section link per card.
+  for width in (1440,1024,761,390,320):
+   for lang in ('en','zh'):
+    c=browser.new_context(viewport={'width':width,'height':844},service_workers='block')
+    c.add_init_script("localStorage.setItem('mofead-language',"+json.dumps(lang)+")")
+    page=c.new_page();page.goto(origin+'/');page.evaluate('document.fonts.ready')
+    picks=page.locator('#living-home .pick:visible')
+    assert picks.count()==3 and 'Keep exploring.' not in page.locator('#living-home').inner_text()
+    assert picks.evaluate_all("""cards=>{
+     const rows=cards.map(c=>c.getBoundingClientRect());
+     return cards.every((c,i)=>{
+      const key=['explore','ai','design'][i],slug=['software-for-one','how-we-really-use-ai-2026-12','form-grammar'][i];
+      const link=c.querySelector('.pick-story'),nav=c.querySelector('.pick-category'),box=c.querySelector('.pick-cover').getBoundingClientRect();
+      return new URL(nav.href).pathname==='/'+key+'/' && new URL(link.href).pathname==='/explore/library/'+slug+'/' &&
+       nav.offsetHeight>=44 && box.top-nav.getBoundingClientRect().bottom>=9 && box.width>210 &&
+       (!i||(innerWidth>900?rows[i].left-rows[i-1].right>=18:rows[i].top-rows[i-1].bottom>=32))
+     }) && document.documentElement.scrollWidth<=innerWidth+1
+    }"""),(width,lang)
+    assert not page.locator('.pick.arriving').count()
+    page.locator('#living-home').evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+    page.wait_for_selector('.pick.arriving',state='attached',timeout=2500)
+    page.emulate_media(reduced_motion='reduce')
+    for mode in ('light','dark'):
+     page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
+     page.mouse.move(1,1)
+     page.locator('.pick-grid:visible').screenshot(path=str(out/f'picks-{width}-{lang}-{mode}.png'),animations='disabled')
+    c.close()
   # Narrow desktop, including longer translated labels and keyboard-only selection.
   c=browser.new_context(viewport={'width':761,'height':820},service_workers='block',reduced_motion='no-preference')
   c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
@@ -159,6 +186,7 @@ try:
   c=browser.new_context(viewport={'width':390,'height':844},java_script_enabled=False,service_workers='block')
   page=c.new_page();page.goto(origin+'/');assert page.locator('#art .fallback').is_visible()
   assert page.locator('#art .fallback svg circle').count()>500
+  assert page.locator('.pick-story:visible').count()==3
   snap(page,'fallback');c.close();
   print("PASS first-tap navigation and no-JS fallback",flush=True)
   for width,height in [(1440,900),(1024,768),(390,844),(320,740)]:

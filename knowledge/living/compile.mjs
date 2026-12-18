@@ -1,4 +1,5 @@
-import {applySitePage,homeLocale,searchPreview} from './site-shell.mjs';
+import {applySitePage,navForms,searchPreview} from './site-shell.mjs';
+import {highlights} from "./highlights.mjs";
 const glyphs={"caret-down":"M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z","magnifying-glass":"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z","arrow-up-right":"M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"};
 function refineLivingMarkup(html){
  const glyph=(cls,d)=>`<svg class="${cls}" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
@@ -38,8 +39,7 @@ export function living(library,catalog,edition,projection,brand){
  }
  for(const key of series){const list=sorted.filter(r=>r.seriesIds.includes(key));out[`docs/series/${key}/index.html`]=page(projection.series[key].en,`/series/${key}/`,`<p class="living-kicker">Series / Public review</p><h1>${esc(projection.series[key].en)}</h1><div class="living-list">${list.map(r=>row(r,"../../")).join("")}</div>`,"../../")}
  if(series.length)out["docs/series/index.html"]=page("Series","/series/",`<p class="living-kicker">Living library</p><h1>Series</h1>${series.map(k=>`<p><a href="${k}/">${esc(projection.series[k].en)}</a></p>`).join("")}`,"../");
- const feature=records.find(r=>r.id===edition.featured),latest=sorted.filter(r=>r.recordDate||r.updatedAt).slice(0,6);
- const home=`<section id="living-home" class="living-home" aria-labelledby="living-home-title"><p class="living-kicker" data-en="LIVING LIBRARY / PUBLIC REVIEW" data-zh="持续更新的内容库 / 公开预览">LIVING LIBRARY / PUBLIC REVIEW</p><h2 id="living-home-title" data-en="Keep exploring." data-zh="持续探索。">Keep exploring.</h2>${feature?`<div class="living-feature"><p class="living-kicker" data-en="Featured" data-zh="精选">Featured</p>${row(feature,"./")}</div>`:""}${latest.length?`<div class="living-latest"><p class="living-kicker" data-en="Latest" data-zh="最新">Latest</p>${latest.map(r=>row(r,"./")).join("")}</div>`:""}${series.length?`<p><a href="./series/">Active series</a></p>`:""}<p class="living-home-link"><a href="./explore/"><span data-en="All explorations" data-zh="全部探索">All explorations</span> <span aria-hidden="true">↗</span></a></p></section>`;
+ const home=highlights(records,navForms,esc);
  // Released discovery metadata is deliberately separate from public-review navigation.
  const published=released.map(({relations,kind,status,recordDate,...r})=>r);
  out["docs/content-index.json"]=json({schemaVersion:1,publication:"released",records:published});
@@ -47,7 +47,7 @@ export function living(library,catalog,edition,projection,brand){
  out["docs/feed.xml"]=`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>M of EAD</title><link>https://mofead.com/</link><description>Original research and explorations</description>${released.map(r=>`<item><title>${esc(r.title)}</title><link>https://mofead.com${esc(r.path)}</link><guid isPermaLink="true">https://mofead.com${esc(r.path)}</guid><description>${esc(r.summary)}</description><pubDate>${new Date(r.publishedAt+"T00:00:00Z").toUTCString()}</pubDate></item>`).join("")}</channel></rss>\n`;
  for(const key of Object.keys(out))if(key.endsWith("/index.html"))out[key]=applySitePage(refineLivingMarkup(out[key]),key);
  out["docs/assets/preview-search.json"]=searchPreview(sorted);
- return {out,home:homeLocale(refineLivingMarkup(home)),records};
+ return {out,home,records};
 }
 export function patchHome(html,home){
  if(!html.includes("<!-- living-home:start -->"))throw Error("Missing home marker");
