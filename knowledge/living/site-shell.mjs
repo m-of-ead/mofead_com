@@ -27,7 +27,7 @@ function englishResearch(html,r){
  const han=s=>/[\u3400-\u9fff]/.test(s);let h=html.replace(esc(r.subtitle),"Global AI usage status · December 2026");for(const s of r.sections)for(const p of s.paragraphs.filter(han))h=h.replace(`<p>${esc(p)}</p>`,"");for(const p of r.limitations.filter(han))h=h.replace(`<p>${esc(p)}</p>`,"");
  return h.replace(/<p lang="zh-CN">[\s\S]*?<\/p>/g,"").replace(/ <small lang="zh-CN">[\s\S]*?<\/small>/g,"").replaceAll("Evidence / 数据","Evidence").replaceAll(" / 请在每张图的统计范围内比较。","").replaceAll("Underlying figures / 指标数据 JSON","Underlying figures JSON").replaceAll("Distribution / 跨平台版本","Distribution").replaceAll("同一篇研究的不同平台版本。","").replaceAll(" 暂无已核验的渠道版本。","").replaceAll("CNNIC — 生成式人工智能应用发展报告（2025）","CNNIC — Report on the Development of Generative AI Applications (2025)").replaceAll("CNNIC — 生成式人工智能应用发展报告（2026）","CNNIC — Report on the Development of Generative AI Applications (2026)")
 }
-export function applySitePage(html,file,records=[]){
+export function applySitePage(html,file,records=[],sectionItems=null){
  const parts=file.replace(/^docs\//,"").split("/"),prefix="../".repeat(parts.length-1)||"./",route=parts[0],active=["explore","ai","design"].includes(route)?route:"",isPilot=file==="docs/explore/library/how-we-really-use-ai-2026-12/index.html",r=isPilot?records.find(x=>x.id==="research-ai-usage-2026-12"):null;
  if(isPilot&&(!r||r.version!=="001"))throw Error("pilot localization must be reviewed against new version");
  if(r)html=englishResearch(html,r);
@@ -36,7 +36,8 @@ export function applySitePage(html,file,records=[]){
  html=html.replace(/<main([^>]*)>/,(whole,attrs)=>`<main${/\bid=/.test(attrs)?"":' id="main"'}${attrs}>`);
  const collection=["docs/explore/index.html","docs/explore/library/index.html","docs/ai/index.html","docs/design/index.html","docs/search/index.html","docs/knowledge/index.html"].includes(file);
  const heading=({ai:"人工智能",design:"设计",search:"搜索",knowledge:"知识库"})[route]||"探索";
- const cn=r?zhReport(r):collection?zhCollection(prefix,route!=="design"&&route!=="knowledge",heading):`<section class="locale-empty"><p class="locale-kicker">中文内容</p><h1>这篇内容暂未提供已审核的完整中文译本。</h1><button type="button" data-switch-en>阅读英文原文</button><a href="${prefix}explore/">返回探索</a></section>`;
+ const sectionZh=()=>`<section class="locale-empty" lang="zh-CN"><p class="locale-kicker">内容库 · 中文预览</p><h1>${heading}</h1>${sectionItems.map(x=>`<article class="locale-preview-row"><p class="locale-kicker">${x.hasChinesePreview?'中文摘要':'英文原文'}</p><h2><a href="${prefix}explore/library/${esc(x.slug||x.path.split('/').at(-2))}/?lang=${x.hasChinesePreview?'zh':'en'}">${esc(x.titleZh||x.title)}</a></h2>${x.summaryZh?'<p>'+esc(x.summaryZh)+'</p>':''}</article>`).join('')}<button type="button" data-switch-en>查看英文内容</button></section>`;
+ const cn=r?zhReport(r):sectionItems?sectionZh():collection?zhCollection(prefix,route!=="design"&&route!=="knowledge",heading):`<section class="locale-empty"><p class="locale-kicker">中文内容</p><h1>这篇内容暂未提供已审核的完整中文译本。</h1><button type="button" data-switch-en>阅读英文原文</button><a href="${prefix}explore/">返回探索</a></section>`;
  html=html.replace(/(<main[^>]*>)([\s\S]*?)(<\/main>)/,(all,a,b,c)=>a+`<div data-locale-content="en" lang="en">${b}</div><div data-locale-content="zh" lang="zh-CN">${cn}</div>`+c).replace(/(<footer(?:\s[^>]*)?>)([\s\S]*?)(<\/footer>)/,(all,a,b,c)=>a+`<div data-locale-content="en">${b}</div><div data-locale-content="zh" lang="zh-CN">M of EAD · 探索 / 人工智能 / 设计 · 公开预览</div>`+c).replace(/<a class="(skip|living-skip)" href="#main">Skip to content<\/a>/g,'<a class="$1" href="#main" data-en="Skip to content" data-zh="跳至正文">Skip to content</a>');
  return html;
 }

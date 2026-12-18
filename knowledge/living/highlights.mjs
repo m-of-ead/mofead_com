@@ -1,15 +1,10 @@
-// A record can have several lenses. Choose a distinct lead for each desk.
-const picks = [
- {key:'explore', id:'research-software-for-one', label:['Exploration','探索'],
-  title:'为一个人设计的软件', kind:['Research','研究 · 英文原文'],
-  deck:['What changes when you can build software around your own daily routines?', '如果可以按自己的生活习惯定制软件，日常会有哪些变化？']},
- {key:'ai', id:'research-ai-usage-2026-12', label:['AI','人工智能'],
-  title:'全球人工智能使用现状', kind:['Research','研究 · 中文摘要'],
-  deck:['Where is AI catching on, and which tasks are people actually handing over to it?', '哪些地方的人开始使用 AI？他们把哪些工作交给了它？']},
- {key:'design', id:'experiment-form-grammar', label:['Design','设计'],
-  title:'一个规则，多种形态', kind:['Interactive experiment','互动实验 · 英文原文'],
-  deck:['Change the spacing and twist between layers to turn a stack of plates into a sculpture.', '调整每一层的间距和旋转角度，让一叠平板变成一座雕塑。']}
+// Covers belong to sections. Story data is supplied by the editorial build.
+const sections=[
+ ['explore','Exploration','探索',contours],
+ ['ai','AI','人工智能',signals],
+ ['design','Design','设计',plates]
 ];
+const kinds={research:['Research','研究'],experiment:['Experiment','实验'],perspective:['Perspective','观点'],method:['Method','方法'],practice:['Practice','实践']};
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const round=x=>Math.round(x*10)/10;
 const arrow=(diagonal=false)=>`<svg class="pick-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${diagonal?'M5 19 19 5M6 5h13v13':'M3 12h17m-7-7 7 7-7 7'}"/></svg>`;
@@ -36,26 +31,31 @@ function plates(lang){
   return `<g transform="translate(0 ${-i*14})"><g transform="translate(0 5)">${tile} fill="${hot?'#942d14':'#252525'}"/></g>${tile} fill="${hot?'#ff633a':'url(#'+id+')'}" stroke="${hot?'#ff8866':'#f8f8f8'}" stroke-width="1.3"/></g>`
  })+'</g>'
 }
-export function highlights(records,icons,esc){
- const used=new Set();
- const leads=picks.map(p=>{
-  const record=records.find(r=>r.id===p.id);
-  if(!record||used.has(p.id)||(p.key==='explore'?record.kind!=='editorial':!record.fields.includes(p.key)))throw Error('Check homepage selection '+p.id);
-  used.add(p.id);
-  return {...p,record};
- });
- const locale=(lang,i)=>`<div data-locale-content="${lang}" lang="${i?'zh-CN':'en'}"><div class="pick-grid">${leads.map(({key,record,label,title,kind,deck},pos)=>{
+
+export function highlights(leads,icons,esc){
+ function story(record,lang,i){
+  if(!record)return '';
+  const target='.'+record.path+(i?(record.hasChinesePreview?'?lang=zh':'?lang=en'):'');
+  const title=i&&record.titleZh||record.title;
+  const deck=i?(record.summaryZh||''):(record.teaser||record.subtitle||record.summary);
+  const type=(kinds[record.primaryType]||['Article','文章'])[i];
+  const stamp=record.publishedAt||record.recordDate;
+  const tag=i?'最新'+type+' · '+(record.hasChinesePreview?'中文摘要':'英文原文'):'Latest '+type;
+  return `<a class="pick-story" href="${esc(target)}">
+    <p class="pick-type"><span>${esc(tag)}</span><time datetime="${esc(stamp)}">${esc(stamp)}</time></p>
+    <h3><span>${esc(title)}</span>${arrow(true)}</h3>
+    ${deck?`<p class="pick-deck">${esc(deck)}</p>`:''}
+   </a>`;
+ }
+ const locale=(lang,i)=>`<div data-locale-content="${lang}" lang="${i?'zh-CN':'en'}"><div class="pick-grid">${sections.map(([key,en,zh,cover])=>{
   const icon=icons[key].replace(/class="nav-form" data-form="[^"]+"/,'class="pick-icon"');
-  const href='.'+record.path+(i?(key==='ai'?'?lang=zh':'?lang=en'):'');
   return `<article class="pick" data-pick="${key}">
-  <h2><a class="pick-category" href="./${key}/">${icon}${label[i]}${arrow()}</a></h2>
-  <a class="pick-story" href="${esc(href)}" aria-labelledby="lead-${key}-${lang}">
-   <div class="pick-cover"><svg aria-hidden="true" viewBox="0 0 480 320" focusable="false">${[contours,signals,plates][pos](lang)}</svg></div>
-   <p class="pick-type">${kind[i]}</p>
-   <h3><span id="lead-${key}-${lang}">${esc(i?title:record.title)}</span>${arrow(true)}</h3>
-   <p class="pick-deck">${deck[i]}</p>
+  <a class="pick-category" href="./${key}/">
+   <h2>${icon}${i?zh:en}</h2>
+   <div class="pick-cover"><svg aria-hidden="true" viewBox="0 0 480 320" focusable="false">${cover(lang)}</svg></div>
   </a>
+  ${story(leads[key],lang,i)}
  </article>`
  }).join('')}</div></div>`;
- return `<section id="living-home" aria-label="Exploration · AI · Design">${locale('en',0)}${locale('zh',1)}</section>`;
+ return `<section id="living-home" aria-labelledby="mind-title"><p id="mind-title" lang="en">The Mind of</p>${locale('en',0)}${locale('zh',1)}</section>`;
 }

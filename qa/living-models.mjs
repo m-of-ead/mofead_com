@@ -29,3 +29,21 @@ for(const p of ['index.html','networking/index.html',...lib.records.map(r=>'expl
  assert(entries.length>=2 && entries.every(m=>m[1]===glyph),'Inconsistent About entry in '+p);
 }
 console.log('PASS shared navigation and exact locale chart value parity');
+
+// The next item should replace only its own primary section on the next build.
+const {placement,latestBySection}=await import('../knowledge/editorial/sections.mjs');
+const leads=latestBySection(result.records);
+assert.equal(new Set(Object.values(leads).map(r=>r.id)).size,3);
+for(const [section,lead] of Object.entries(leads)){
+ const eligible=result.records.filter(r=>r.primarySection===section);
+ assert(eligible.every(r=>(r.publishedAt||r.recordDate)<=(lead.publishedAt||lead.recordDate)));
+ assert(result.home.includes('href=".'+lead.path+'"'));
+ const newer={...lead,id:'fixture-newer',recordDate:'2099-01-01',publishedAt:null,secondarySection:'ai'};
+ const changed=latestBySection([newer,...result.records]);
+ assert.equal(changed[section].id,newer.id);
+ for(const key of Object.keys(leads))if(key!==section)assert.equal(changed[key].id,leads[key].id);
+}
+assert.throws(()=>placement({id:'ambiguous',lenses:['AI','Exploration','Design']}));
+assert.throws(()=>placement({primarySection:'ai',secondarySection:'ai'}));
+assert.deepEqual(latestBySection([...result.records].reverse()),leads);
+console.log('PASS unique primary-section leads, automatic replacement, stable ties and ambiguous section rejection');

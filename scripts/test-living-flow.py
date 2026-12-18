@@ -85,25 +85,30 @@ try:
    page.emulate_media(reduced_motion='reduce');page.goto(origin+'/')
    assert page.locator('#home-view .description .signature').evaluate("s=>s.getAnimations().length===0 && getComputedStyle(s).opacity==='1'")
    assert page.locator('.reveal-line').count()==0 and page.evaluate("!document.documentElement.dataset.intro")
-   # Four large social targets use the same QR panel and return to the hero.
-   buttons=page.locator('#home-view .home-end button')
-   assert buttons.evaluate_all("""bs=>bs.map(b=>b.dataset.channel).join(',')==='linkedin,x,github,redbook' && bs.every((b,i)=>{
+   # Five shared QR destinations return to the footer, not the hero.
+   buttons=page.locator('footer#home-social button')
+   assert buttons.evaluate_all("""bs=>bs.map(b=>b.dataset.channel).join(',')==='linkedin,x,github,instagram,redbook' && bs.every((b,i)=>{
     const r=b.getBoundingClientRect(),v=b.querySelector('svg').getBoundingClientRect();
     return b.getAttribute('aria-label') && r.width>=44 && r.height>=44 && v.left-r.left>=9 && v.top-r.top>=9 && (!i||r.left-bs[i-1].getBoundingClientRect().right>=10)
    })""")
    for mode in ('light','dark'):
     page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
-    page.locator('.home-end').screenshot(path=str(out/f'connect-{width}-{mode}.png'))
+    page.locator('#home-social').screenshot(path=str(out/f'connect-{width}-{mode}.png'))
    for b in buttons.all():
     b.click(timeout=4000)
     page.wait_for_url('**/#connect/'+b.get_attribute('data-channel'),timeout=3000)
     page.locator('#qr-overlay').wait_for(state='visible',timeout=3000)
+    if b.get_attribute('data-channel')=='instagram':
+     assert page.locator('#open-profile').get_attribute('href')=='https://www.instagram.com/mofead/'
+     page.wait_for_function("document.querySelector('#qr-img').naturalWidth>100",timeout=3500)
+     page.screenshot(path=str(out/f'instagram-{width}.png'))
     page.locator('#qr-close').click(timeout=3000)
     page.wait_for_url('**/#home',timeout=3000)
     assert page.locator('#home-view').is_visible()
+    page.wait_for_function("document.querySelector('#home-social').getBoundingClientRect().top<innerHeight",timeout=2500)
    # Verify title and arrow use the same accent as the tested pill.
    row=page.locator('#living-home [data-pick=ai]:visible')
-   assert 'How We Really Use AI' in row.locator('h3').inner_text()
+   assert row.locator('h3').inner_text().strip()
    for mode in ('light','dark'):
     page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
     row.locator('.pick-story').hover(timeout=6000)
@@ -125,13 +130,17 @@ try:
     page=c.new_page();page.goto(origin+'/');page.evaluate('document.fonts.ready')
     picks=page.locator('#living-home .pick:visible')
     assert picks.count()==3 and 'Keep exploring.' not in page.locator('#living-home').inner_text()
+    assert page.evaluate('''()=>{const title=document.querySelector('#mind-title'),r=title.getBoundingClientRect(),bar=document.querySelector('#home-social').getBoundingClientRect();
+     return title.innerText==='The Mind of' && document.fonts.check('italic 60px Instrument') && Math.abs(r.left+r.width/2-innerWidth/2)<1 &&
+       bar.top>=document.querySelector('#living-home').getBoundingClientRect().bottom-1 && bar.top>innerHeight
+    }''')
     assert picks.evaluate_all("""cards=>{
      const rows=cards.map(c=>c.getBoundingClientRect());
      return cards.every((c,i)=>{
-      const key=['explore','ai','design'][i],slug=['software-for-one','how-we-really-use-ai-2026-12','form-grammar'][i];
+      const key=['explore','ai','design'][i];
       const link=c.querySelector('.pick-story'),nav=c.querySelector('.pick-category'),box=c.querySelector('.pick-cover').getBoundingClientRect();
-      return new URL(nav.href).pathname==='/'+key+'/' && new URL(link.href).pathname==='/explore/library/'+slug+'/' &&
-       nav.offsetHeight>=44 && box.top-nav.getBoundingClientRect().bottom>=9 && box.width>210 &&
+      return new URL(nav.href).pathname==='/'+key+'/' && new URL(link.href).pathname.startsWith('/explore/library/') && new Set(cards.map(card=>card.querySelector('.pick-story').href)).size===3 &&
+       nav.offsetHeight>=44 && box.top-nav.querySelector('h2').getBoundingClientRect().bottom>=9 && box.width>210 &&
        (!i||(innerWidth>900?rows[i].left-rows[i-1].right>=18:rows[i].top-rows[i-1].bottom>=32))
      }) && document.documentElement.scrollWidth<=innerWidth+1
     }"""),(width,lang)
@@ -142,7 +151,8 @@ try:
     for mode in ('light','dark'):
      page.evaluate("mode=>document.documentElement.dataset.theme=mode",mode)
      page.mouse.move(1,1)
-     page.locator('.pick-grid:visible').screenshot(path=str(out/f'picks-{width}-{lang}-{mode}.png'),animations='disabled')
+     page.locator('#living-home').screenshot(path=str(out/f'picks-{width}-{lang}-{mode}.png'),animations='disabled')
+     if lang=='en' and width in (1440,390,320):page.screenshot(full_page=True,path=str(out/f'complete-{width}-{mode}.png'),animations='disabled')
     c.close()
   # Narrow desktop, including longer translated labels and keyboard-only selection.
   c=browser.new_context(viewport={'width':761,'height':820},service_workers='block',reduced_motion='no-preference')
